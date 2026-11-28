@@ -32,3 +32,6 @@ Second pass on every game. Speech is never cut off: a new line waits for the cur
 Apple Tree: the fruit (apples, oranges, pears, lemons, plums, peaches), the animal to feed (eight) and the sky (night, dusk, day) change every round; a bird flies by. Shopping: seven aisles she can browse (Fruit, Veggies, Meat, Dairy, Bakery, Sweets, Pantry), 63 foods, a cart that fills, a bag button to check out; list mode can send her across aisles. Count With Me: a different treat each round flies to the bear. ABC Pop: adds "A is for apple" picture rounds. Number Pop: adds "How many?" counting rounds; modes for missing number and count back. Shape Adventure and Color Splash collect what she found along the bottom; colors are shown on different objects. Memory Match: flip cards, animals one round and food the next. Drawing Pad: picture stamps and a rainbow color. Apple Pop Classic is unchanged.
 
 The spoken lines changed in this version, so do not generate voice packs until the voice script is final.
+
+## V5.1
+All game pictures are now drawn artwork in art.js (100 illustrations: 63 foods, animals, alphabet pictures, stamps). No emoji anywhere. New file: art.js.

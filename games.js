@@ -8,7 +8,9 @@ const rand=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=a=>a[rand(a.length)];
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-const em=(c,cls='')=>`<span class="em ${cls}" aria-hidden="true">${c}</span>`;
+const ART=window.GameArt||{};
+/* em(key) draws one picture from art.js, sized by the font-size around it */
+const em=k=>`<svg class="em" viewBox="0 0 100 100" aria-hidden="true">${ART[k]||''}</svg>`;
 
 /* ---------- content ---------- */
 const letters=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
@@ -18,20 +20,20 @@ const colors={red:'#ff515f',blue:'#4299ff',yellow:'#ffda4b',green:'#52dc88',purp
 const praise=['Great job, Rye-ah Jo!','You did it!','Amazing work!','Well done!','Way to go!','Super job!'];
 const APPLE_PATH='M50 28C9 5 3 50 24 79Q37 95 50 84Q63 95 76 79C97 50 91 5 50 28';
 /* A is for apple… */
-const ABC={A:['🍎','apple'],B:['🐻','bear'],C:['🐱','cat'],D:['🐶','dog'],E:['🥚','egg'],F:['🐟','fish'],G:['🍇','grapes'],H:['🎩','hat'],I:['🍦','ice cream'],J:['🧃','juice'],K:['🪁','kite'],L:['🦁','lion'],M:['🌙','moon'],N:['👃','nose'],O:['🐙','octopus'],P:['🐷','pig'],Q:['👸','queen'],R:['🌈','rainbow'],S:['☀️','sun'],T:['🐢','turtle'],U:['☂️','umbrella'],V:['🚐','van'],W:['🐳','whale'],X:['🩻','x-ray'],Y:['🪀','yo-yo'],Z:['🦓','zebra']};
+const ABC={A:['apple','apple'],B:['bear','bear'],C:['cat','cat'],D:['dog','dog'],E:['egg','egg'],F:['fish','fish'],G:['grapes','grapes'],H:['hat','hat'],I:['icecream','ice cream'],J:['juice','juice'],K:['kite','kite'],L:['lion','lion'],M:['moon','moon'],N:['nut','nut'],O:['orange','orange'],P:['pig','pig'],Q:['queen','queen'],R:['rainbow','rainbow'],S:['sun','sun'],T:['tomato','tomato'],U:['umbrella','umbrella'],V:['van','van'],W:['watermelon','watermelon'],X:['xylophone','xylophone'],Y:['yoyo','yo-yo'],Z:['zebra','zebra']};
 const isFor=L=>`${L} is for ${ABC[L][1]}.`;
 /* The grocery store: 7 aisles, 9 foods each. [picture, name] */
 const AISLES=[
- ['Fruit','🍎','#FFE3E0',[['🍎','Apples'],['🍌','Bananas'],['🍇','Grapes'],['🍓','Strawberries'],['🍊','Oranges'],['🍉','Watermelon'],['🍍','Pineapple'],['🍑','Peaches'],['🫐','Blueberries']]],
- ['Veggies','🥕','#DFF3D8',[['🥕','Carrots'],['🌽','Corn'],['🥦','Broccoli'],['🥒','Cucumbers'],['🍅','Tomatoes'],['🥔','Potatoes'],['🫑','Peppers'],['🥬','Lettuce'],['🍄','Mushrooms']]],
- ['Meat','🍗','#FCE1D2',[['🍗','Chicken'],['🥩','Steak'],['🥓','Bacon'],['🍔','Burgers'],['🌭','Hot dogs'],['🐟','Fish'],['🍤','Shrimp'],['🍖','Ham'],['🦞','Lobster']]],
- ['Dairy','🧀','#DCEBFA',[['🥛','Milk'],['🧀','Cheese'],['🥚','Eggs'],['🧈','Butter'],['🍦','Ice cream'],['🧃','Juice'],['🥤','Smoothie'],['🍯','Honey'],['☕','Cocoa']]],
- ['Bakery','🍞','#F6E6CC',[['🍞','Bread'],['🥐','Croissants'],['🥖','Baguette'],['🥨','Pretzels'],['🥯','Bagels'],['🧇','Waffles'],['🥞','Pancakes'],['🥧','Pie'],['🍕','Pizza']]],
- ['Sweets','🍭','#FBDDF0',[['🍬','Candy'],['🍭','Lollipops'],['🍫','Chocolate'],['🍩','Donuts'],['🍪','Cookies'],['🧁','Cupcakes'],['🍰','Cake'],['🎂','Birthday cake'],['🍿','Popcorn']]],
- ['Pantry','🥫','#EDE4F7',[['🥜','Peanuts'],['🍝','Pasta'],['🍚','Rice'],['🥫','Soup'],['🧂','Salt'],['🥣','Cereal'],['🫘','Beans'],['🌮','Tacos'],['🥪','Sandwiches']]]
+ ['Fruit','apple','#FFE3E0',[['apple','Apples'],['banana','Bananas'],['grapes','Grapes'],['strawberry','Strawberries'],['orange','Oranges'],['watermelon','Watermelon'],['pineapple','Pineapple'],['peach','Peaches'],['blueberries','Blueberries']]],
+ ['Veggies','carrot','#DFF3D8',[['carrot','Carrots'],['corn','Corn'],['broccoli','Broccoli'],['cucumber','Cucumbers'],['tomato','Tomatoes'],['potato','Potatoes'],['pepper','Peppers'],['lettuce','Lettuce'],['mushroom','Mushrooms']]],
+ ['Meat','chicken','#FCE1D2',[['chicken','Chicken'],['steak','Steak'],['bacon','Bacon'],['burger','Burgers'],['hotdog','Hot dogs'],['fish','Fish'],['shrimp','Shrimp'],['ham','Ham'],['lobster','Lobster']]],
+ ['Dairy','cheese','#DCEBFA',[['milk','Milk'],['cheese','Cheese'],['eggs','Eggs'],['butter','Butter'],['icecream','Ice cream'],['juice','Juice'],['smoothie','Smoothie'],['honey','Honey'],['cocoa','Cocoa']]],
+ ['Bakery','bread','#F6E6CC',[['bread','Bread'],['croissant','Croissants'],['baguette','Baguette'],['pretzel','Pretzels'],['bagel','Bagels'],['waffle','Waffles'],['pancakes','Pancakes'],['pie','Pie'],['pizza','Pizza']]],
+ ['Sweets','lollipop','#FBDDF0',[['candy','Candy'],['lollipop','Lollipops'],['chocolate','Chocolate'],['donut','Donuts'],['cookie','Cookies'],['cupcake','Cupcakes'],['cake','Cake'],['bdaycake','Birthday cake'],['popcorn','Popcorn']]],
+ ['Pantry','soup','#EDE4F7',[['peanuts','Peanuts'],['pasta','Pasta'],['rice','Rice'],['soup','Soup'],['salt','Salt'],['cereal','Cereal'],['beans','Beans'],['taco','Tacos'],['sandwich','Sandwiches']]]
 ];
 const ALLFOOD=AISLES.flatMap((a,i)=>a[3].map(f=>({e:f[0],name:f[1],say:f[1]+'.',aisle:i})));
-const ANIMALS=[['🐶','Dog'],['🐱','Cat'],['🐷','Pig'],['🐮','Cow'],['🦆','Duck'],['🐸','Frog'],['🦁','Lion'],['🐻','Bear'],['🦊','Fox'],['🦉','Owl'],['🐝','Bee'],['🐟','Fish']].map(a=>({e:a[0],name:a[1],say:a[1]+'.'}));
+const ANIMALS=[['dog','Dog'],['cat','Cat'],['pig','Pig'],['cow','Cow'],['duck','Duck'],['frog','Frog'],['lion','Lion'],['bear','Bear'],['fox','Fox'],['owl','Owl'],['bee','Bee'],['fish','Fish']].map(a=>({e:a[0],name:a[1],say:a[1]+'.'}));
 /* Apple Tree: what grows on the tree, and who comes to eat */
 const FRUITS=[
  {name:'apples',color:'#E8505B',body:`<path fill="currentColor" d="${APPLE_PATH}"/><ellipse cx="30" cy="42" rx="7" ry="12" fill="#fff" opacity=".5"/>`},
@@ -43,10 +45,11 @@ const FRUITS=[
  {name:'peaches',color:'#FFA07A',body:'<path fill="currentColor" d="M50 28C20 20 10 52 22 74Q34 94 50 88Q66 94 78 74C90 52 80 20 50 28Z"/><path d="M50 30Q42 58 50 86" fill="none" stroke="#E0714B" stroke-width="3" stroke-linecap="round"/><ellipse cx="32" cy="46" rx="7" ry="11" fill="#fff" opacity=".4"/>'}
 ];
 const fruitSvg=f=>`<svg viewBox="0 0 100 100" aria-hidden="true">${f.body}<path fill="none" stroke="#7A4B2C" stroke-width="6" stroke-linecap="round" d="M50 28Q49 15 56 7"/><path fill="#8FE0A4" d="M53 18Q66 1 84 9Q76 27 53 18"/></svg>`;
-const FRIENDS=[['🦔','hedgehog'],['🐰','bunny'],['🐿️','squirrel'],['🐷','pig'],['🦊','fox'],['🐻','bear'],['🐭','mouse'],['🦌','deer']];
-const BEARFOOD=['🍎','🍯','🐟','🍓','🍪','🥕','🫐','🍌'];
-const HOWMANY=['🦆','🐸','⭐','🐟','🎈','🍪','🐞','🌸'];
-const STAMPS=['⭐','❤️','🌈','🦄','🐶','🌸','🦋','🍎'];
+const FRIENDS=[['hedgehog','hedgehog'],['bunny','bunny'],['squirrel','squirrel'],['pig','pig'],['fox','fox'],['bear','bear'],['mouse','mouse'],['deer','deer']];
+const BEARFOOD=['apple','honey','fish','strawberry','cookie','carrot','blueberries','banana'];
+const HOWMANY=['duck','frog','star','fish','balloon','cookie','ladybug','flower'];
+const STAMPS=['star','heart','rainbow','flower','butterfly','apple','sun','moon'];
+const STAMP_IMG={};for(const k of STAMPS){const im=new Image();im.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200">${ART[k]||''}</svg>`);STAMP_IMG[k]=im}
 
 /* What each game says. The instruction plays once when a game opens (and on Listen); after that only the target is spoken. */
 const N20=nums.map(x=>`${x}.`);
@@ -108,11 +111,11 @@ function art(g){
  if(g==='number')return svg('<g fill="#fff" fill-opacity=".7" stroke="#4FB6C2" stroke-width="4"><circle cx="32" cy="38" r="26"/><circle cx="70" cy="64" r="24"/></g><g font-family="Arial,sans-serif" font-weight="900" text-anchor="middle" fill="#0B6B78"><text x="32" y="49" font-size="30">1</text><text x="70" y="74" font-size="28">2</text></g>');
  if(g==='shape')return svg('<circle cx="30" cy="34" r="22" fill="#F7A531"/><rect x="54" y="12" width="38" height="38" rx="5" fill="#E8505B"/><path d="M50 54 82 94H18Z" fill="#2F7D4E"/>');
  if(g==='color')return svg(PAINTABLE[0]('#ff759c').replace('M50 9','M50 9')+'<circle cx="80" cy="22" r="14" fill="#72d8ff"/><circle cx="20" cy="82" r="12" fill="#ffdf73"/>');
- if(g==='memory')return `<div class="tileEm">${em('🐶')}${em('🍓')}</div>`;
+ if(g==='memory')return `<div class="tileEm">${em('dog')}${em('strawberry')}</div>`;
  if(g==='count')return svg(BEAR_FACE);
  if(g==='classic')return apple();
  if(g==='tree')return svg('<rect x="43" y="56" width="14" height="38" rx="4" fill="#7A4B2C"/><circle cx="50" cy="40" r="34" fill="#2F8F6B"/><circle cx="34" cy="30" r="16" fill="#3AA57C"/><circle cx="64" cy="46" r="18" fill="#3AA57C"/><circle cx="36" cy="34" r="8" fill="#E8505B"/><circle cx="62" cy="28" r="8" fill="#FF9F2E"/><circle cx="54" cy="54" r="8" fill="#FFD93B"/><circle cx="88" cy="12" r="8" fill="#FFD86B"/>');
- if(g==='shop')return `<div class="tileEm cartEm">${em('🍌')}${em('🧀')}${em('🧁')}<svg viewBox="0 0 340 150" aria-hidden="true">${CART_SVG}</svg></div>`;
+ if(g==='shop')return `<div class="tileEm cartEm">${em('banana')}${em('cheese')}${em('cupcake')}<svg viewBox="0 0 340 150" aria-hidden="true">${CART_SVG}</svg></div>`;
  if(g==='draw')return svg('<rect x="12" y="12" width="76" height="76" rx="13" fill="white"/><path d="M23 65Q40 14 55 54T78 32" fill="none" stroke="#c66aff" stroke-width="8" stroke-linecap="round"/><path d="M69 13 74 25 87 26 77 34 80 47 69 40 58 47 61 34 51 26 64 25Z" fill="#ffcc49"/>');
  if(g==='Balloon pop'||g==='Bubble pop')return svg(`<defs><radialGradient id="${g==='Balloon pop'?'ball':'bub'}" cx="30%" cy="25%"><stop stop-color="#fff"/><stop offset=".3" stop-color="${g==='Balloon pop'?'#ff98bf':'#c1f1ff'}"/><stop offset="1" stop-color="${g==='Balloon pop'?'#c13f8d':'#8476db'}" stop-opacity=".85"/></radialGradient></defs><ellipse cx="50" cy="43" rx="29" ry="${g==='Balloon pop'?35:29}" fill="url(#${g==='Balloon pop'?'ball':'bub'})" stroke="#fff8"/>${g==='Balloon pop'?'<path d="M50 78Q40 87 52 98" fill="none" stroke="#fff"/>':''}`);
  if(g==='Confetti party')return svg(Array.from({length:18},(_,i)=>`<rect x="${12+(i*29)%80}" y="${8+(i*37)%84}" width="9" height="4" rx="1" fill="${Object.values(colors)[i%8]}" transform="rotate(${i*31} ${12+(i*29)%80} ${8+(i*37)%84})"/>`).join(''));
@@ -287,7 +290,7 @@ function drawing(){
  for(const s of STAMPS){const b=button('',()=>{stampCh=s;select(stampRow,b)});b.innerHTML=em(s);b.setAttribute('aria-label','Stamp '+s);b.classList.toggle('selected',s===stampCh);stampRow.append(b)}stampRow.hidden=true;
  const actions=div('drawTools'),undo=button('Undo',()=>{if(pointer!==null||!history.length)return;c.putImageData(history.pop(),0,0);undo.disabled=!history.length});undo.disabled=true;actions.append(undo,button('New page',()=>{if(pointer!==null)return;if(!confirm('Start a new blank drawing?'))return;snapshot();c.fillStyle='white';c.fillRect(0,0,720,960)}));
  function point(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*720/r.width,y:(e.clientY-r.top)*960/r.height}}
- function stamp(p){c.globalAlpha=1;c.font='84px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#000';c.fillText(stampCh,p.x,p.y);sound('tap')}
+ function stamp(p){const im=STAMP_IMG[stampCh];c.globalAlpha=1;if(im&&im.complete&&im.naturalWidth)c.drawImage(im,p.x-48,p.y-48,96,96);sound('tap')}
  function line(a,b){c.globalAlpha=pen==='Crayon'?.55:1;c.lineWidth={Pen:7,Marker:23,Crayon:15,Eraser:40}[pen]||12;c.strokeStyle=pen==='Eraser'?'white':color==='rainbow'?`hsl(${hue=(hue+5)%360},92%,55%)`:color;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x+.01,b.y+.01);c.stroke();c.globalAlpha=1}
  canvas.onpointerdown=e=>{if(pointer!==null)return;e.preventDefault();snapshot();pointer=e.pointerId;canvas.setPointerCapture(pointer);last=point(e);if(pen==='Stamp')stamp(last);else line(last,last)};
  canvas.onpointermove=e=>{if(e.pointerId!==pointer)return;let p=point(e);if(pen==='Stamp'){let d=Math.hypot(p.x-last.x,p.y-last.y);while(d>=96){last={x:last.x+(p.x-last.x)*96/d,y:last.y+(p.y-last.y)*96/d};stamp(last);d=Math.hypot(p.x-last.x,p.y-last.y)}}else{line(last,p);last=p}};
@@ -300,7 +303,7 @@ const MOON='<svg aria-hidden="true" width="72" height="72" viewBox="0 0 72 72"><
 const SUN='<svg aria-hidden="true" width="72" height="72" viewBox="0 0 72 72"><g stroke="#FFC93C" stroke-width="5" stroke-linecap="round"><path d="M36 2v8M36 62v8M2 36h8M62 36h8M12 12l6 6M54 54l6 6M60 12l-6 6M18 54l-6 6"/></g><circle cx="36" cy="36" r="22" fill="#FFD93B"/><path d="M26 34q4 4 8 0M38 34q4 4 8 0M29 42q7 6 14 0" fill="none" stroke="#8A5A00" stroke-width="2.6" stroke-linecap="round"/></svg>';
 const TREE_HTML=`<svg class="tStars" width="390" height="470" aria-hidden="true"></svg>
 <button class="tMoon" aria-label="Sky"></button>
-<button class="tBird" aria-label="Bird">${em('🐦')}</button>
+<button class="tBird" aria-label="Bird">${em('bird')}</button>
 <svg class="tHill" width="390" height="200" aria-hidden="true"><path d="M0 40Q195 -12 390 40V200H0Z"/><path d="M0 120Q195 86 390 120V200H0Z"/></svg>
 <svg class="tTrunk" width="90" height="190" aria-hidden="true"><path d="M14 190Q34 100 8 0H82Q56 100 76 190Z" fill="#7A4B2C"/><path d="M40 60q6 40 0 90" fill="none" stroke="#5E381F" stroke-width="5" stroke-linecap="round"/></svg>
 <svg class="tCanopy" viewBox="0 0 350 320" aria-hidden="true"><g fill="#2F8F6B"><ellipse cx="175" cy="160" rx="172" ry="150"/><circle cx="72" cy="82" r="72"/><circle cx="278" cy="82" r="72"/><circle cx="70" cy="238" r="70"/><circle cx="280" cy="238" r="70"/></g><g fill="#3AA57C"><circle cx="96" cy="96" r="58"/><circle cx="252" cy="88" r="62"/><circle cx="176" cy="210" r="76"/><circle cx="72" cy="226" r="42"/><circle cx="290" cy="220" r="44"/></g><g fill="#2A7F5F"><circle cx="176" cy="76" r="10"/><circle cx="118" cy="182" r="8"/><circle cx="246" cy="170" r="9"/><circle cx="40" cy="150" r="7"/><circle cx="312" cy="146" r="7"/></g></svg>
@@ -374,7 +377,7 @@ let SH=null;
 function shopBuild(host){host.replaceChildren();host.className='shopHost';
  host.innerHTML=`<div class="aisles"></div><div class="shelf"></div><div class="shopList" hidden></div>
  <div class="shopBottom"><div class="cart"><svg class="cartBack" viewBox="0 0 340 150" aria-hidden="true"><path d="M52 34H290L262 100H62Z" fill="#fff" fill-opacity=".7"/></svg><div class="cartPile"></div><svg class="cartFront" viewBox="0 0 340 150" aria-hidden="true">${CART_SVG}</svg><div class="cartBadge">0</div></div>
- <button class="payBtn" aria-label="Check out" disabled>${em('🛍️')}</button></div>`;
+ <button class="payBtn" aria-label="Check out" disabled>${em('bag')}</button></div>`;
  SH={host,aisle:SH?SH.aisle:0,n:0,list:[],got:new Set()};
  const tabs=host.querySelector('.aisles');AISLES.forEach((a,i)=>{let b=document.createElement('button');b.className='aisle';b.innerHTML=em(a[1])+`<span>${a[0]}</span>`;b.style.setProperty('--tint',a[2]);b.setAttribute('aria-label',a[0]+' aisle');b.onclick=()=>{if(locked||SH.aisle===i)return;sound('tap');shopAisle(i,true)};tabs.append(b)});
  host.querySelector('.payBtn').onclick=()=>{if(!locked&&SH.n)shopCheckout()}}
