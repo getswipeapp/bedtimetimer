@@ -25,3 +25,10 @@ Timers and Messages: night-sky skin and a progress ring around the clock (skin.c
 Per-game voice packs. In Playtime > Grown-up settings, "Voice pack for" chooses All games (default voice) or one game. A game with its own pack uses it; missing lines fall back to the default pack, then the device voice. Prepare voice pack generates through the API for whichever is selected.
 
 Free route (no API): with a game selected, the panel shows that game's lines in parts of 10. Copy a part's script, generate it on the ElevenLabs website with the Eleven Multilingual v2 model (the script uses break tags, which v3 ignores), download the MP3 and import it; the app cuts it at the pauses and saves one clip per line. Tap the lines to check them. Export game packs / Import game packs moves packs between devices (for example computer to iPhone).
+
+## V5.0
+Second pass on every game. Speech is never cut off: a new line waits for the current one and only the newest waiting line is kept. Instructions are spoken once per game (and on Listen); rounds speak only the target; a wrong tap is a soft sound, and the target repeats after the second miss.
+
+Apple Tree: the fruit (apples, oranges, pears, lemons, plums, peaches), the animal to feed (eight) and the sky (night, dusk, day) change every round; a bird flies by. Shopping: seven aisles she can browse (Fruit, Veggies, Meat, Dairy, Bakery, Sweets, Pantry), 63 foods, a cart that fills, a bag button to check out; list mode can send her across aisles. Count With Me: a different treat each round flies to the bear. ABC Pop: adds "A is for apple" picture rounds. Number Pop: adds "How many?" counting rounds; modes for missing number and count back. Shape Adventure and Color Splash collect what she found along the bottom; colors are shown on different objects. Memory Match: flip cards, animals one round and food the next. Drawing Pad: picture stamps and a rainbow color. Apple Pop Classic is unchanged.
+
+The spoken lines changed in this version, so do not generate voice packs until the voice script is final.
