@@ -17,7 +17,7 @@ const letters=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
 const nums=Array.from({length:20},(_,i)=>String(i+1));
 const shapes=['circle','square','triangle','star','heart','rectangle','oval','diamond','pentagon','hexagon','octagon','crescent'];
 const colors={red:'#ff515f',blue:'#4299ff',yellow:'#ffda4b',green:'#52dc88',purple:'#b68aff',orange:'#ff9a45',pink:'#ff89cb',brown:'#ae795a',white:'#fff',black:'#181827',gray:'#9299aa',cyan:'#43e4e9',lime:'#b4ef46',navy:'#253b91',peach:'#ffbd99',lavender:'#d9bdfb'};
-const praise=['Great job, Rye-ah Jo!','You did it!','Amazing work!','Well done!','Way to go!','Super job!'];
+const praise=['Great job!','You did it!','Amazing work!','Well done!','Way to go!','Super job!'];
 const APPLE_PATH='M50 28C9 5 3 50 24 79Q37 95 50 84Q63 95 76 79C97 50 91 5 50 28';
 /* A is for apple… */
 const ABC={A:['apple','apple'],B:['bear','bear'],C:['cat','cat'],D:['dog','dog'],E:['egg','egg'],F:['fish','fish'],G:['grapes','grapes'],H:['hat','hat'],I:['icecream','ice cream'],J:['juice','juice'],K:['kite','kite'],L:['lion','lion'],M:['moon','moon'],N:['nut','nut'],O:['orange','orange'],P:['pig','pig'],Q:['queen','queen'],R:['rainbow','rainbow'],S:['sun','sun'],T:['tomato','tomato'],U:['umbrella','umbrella'],V:['van','van'],W:['watermelon','watermelon'],X:['xylophone','xylophone'],Y:['yoyo','yo-yo'],Z:['zebra','zebra']};
@@ -51,12 +51,22 @@ const HOWMANY=['duck','frog','star','fish','balloon','cookie','ladybug','flower'
 const STAMPS=['star','heart','rainbow','flower','butterfly','apple','sun','moon'];
 const STAMP_IMG={};for(const k of STAMPS){const im=new Image();im.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200">${ART[k]||''}</svg>`);STAMP_IMG[k]=im}
 
+/* Christmas Tree: the ornament box */
+const ballArt=c=>`<rect x="42" y="6" width="16" height="14" rx="3" fill="#C9A227"/><circle cx="50" cy="58" r="36" fill="${c}"/><ellipse cx="38" cy="44" rx="8" ry="12" fill="#fff" opacity=".45"/><path d="M17 64Q50 78 83 64" fill="none" stroke="#fff" stroke-width="4" opacity=".55"/>`;
+const ORNS=[...[['Red','#E8453C'],['Blue','#3F7FE8'],['Gold','#FFC93C'],['Purple','#8B5CF6'],['Pink','#FF8FB8'],['Orange','#FF9F2E'],['Silver','#C9D6E2']].map(([n,c])=>({say:`${n} ball.`,svg:ballArt(c)})),
+ {say:'Star.',svg:ART.star},{say:'Heart.',svg:ART.heart},{say:'Bell.',svg:ART.bell},{say:'Candy cane.',svg:ART.cane},{say:'Snowflake.',svg:ART.snowflake},{say:'Bow.',svg:ART.bow}];
+/* Feed the Zoo: [animal, food picture, food word, pen color] */
+const ZOO=[['monkey','banana','bananas','#BFE3A8'],['elephant','peanuts','peanuts','#EAD9B0'],['giraffe','lettuce','lettuce','#F3E7A1'],['lion','steak','steak','#F6D08A'],['penguin','fish','fish','#CFEAF7'],['bear','honey','honey','#C9E2C0'],['bunny','carrot','carrots','#D6F0C4'],['pig','corn','corn','#F3D6C6']];
+const zooSay=z=>`The ${z[0]} wants ${z[2]}.`;
+
 /* What each game says. The instruction plays once when a game opens (and on Listen); after that only the target is spoken. */
 const N20=nums.map(x=>`${x}.`);
 const GAME_WORDS={
  tree:[...new Set(FRUITS.map(f=>`Pick the ${f.name}.`)),...FRIENDS.map(f=>`Feed the ${f[1]}.`),'All gone!',...N20,...praise],
  classic:['Tap each apple.',...N20,...praise],
  shop:['Find the food I say.','Fill up the cart.','Time to check out!',...AISLES.map(a=>a[0]+'.'),...ALLFOOD.map(f=>f.say),...N20,...praise],
+ xmas:['Decorate the tree.','Tap the star.','Merry Christmas!',...ORNS.map(o=>o.say),...N20,...praise],
+ zoo:[...ZOO.map(zooSay),...N20,...praise],
  count:['Count with me.','Count down.','All gone!',...N20,...praise],
  abc:['Find the letter I say.','Tap a letter to hear it.',...letters.map(x=>`The letter ${x}.`),...letters.map(x=>`Lowercase ${x}.`),...letters.map(isFor),...praise],
  number:['Find the number I say.','How many?','Which number is missing?','What comes next?','Tap a number to hear it.',...N20,...praise],
@@ -76,6 +86,8 @@ const GAMES={
  tree:{name:'Apple Tree',levels:['Up to 5','Up to 10','Up to 20'],modes:[['Count up','up'],['Up, then down','updown']],level:1,mode:'updown'},
  classic:{name:'Apple Pop Classic',levels:LV},
  shop:{name:'Shopping',levels:LV,modes:[['Find the food','list'],['Free shop','free']],mode:'list'},
+ xmas:{name:'Christmas Tree',levels:['5 ornaments','10 ornaments','15 ornaments'],level:1},
+ zoo:{name:'Feed the Zoo',levels:['1 to 5','4 to 10','8 to 20']},
  count:{name:'Count With Me',levels:['1 to 5','6 to 10','11 to 20'],modes:[['Count up','up'],['Count down','down']],mode:'up'},
  abc:{name:'ABC Pop',levels:LV,modes:[MIX,FIND,['A is for…','pic'],LEARN],mode:'mix'},
  number:{name:'Number Pop',levels:['1 to 5','1 to 10','1 to 20'],modes:[FIND,['How many?','many'],MIX,['Missing number','missing'],['Count back','back'],LEARN],mode:'find',level:0},
@@ -113,6 +125,8 @@ function art(g){
  if(g==='color')return svg(PAINTABLE[0]('#ff759c').replace('M50 9','M50 9')+'<circle cx="80" cy="22" r="14" fill="#72d8ff"/><circle cx="20" cy="82" r="12" fill="#ffdf73"/>');
  if(g==='memory')return `<div class="tileEm">${em('dog')}${em('strawberry')}</div>`;
  if(g==='count')return svg(BEAR_FACE);
+ if(g==='zoo')return `<div class="tileEm">${em('monkey')}${em('banana')}</div>`;
+ if(g==='xmas')return svg('<rect x="44" y="80" width="12" height="14" fill="#7A4B2C"/><path d="M50 12 84 82H16Z" fill="#1F7A4D"/><path d="M50 12 72 50H28Z" fill="#2C9A62"/><circle cx="40" cy="62" r="6" fill="#E8453C"/><circle cx="60" cy="70" r="6" fill="#FFC93C"/><circle cx="52" cy="42" r="5" fill="#3F7FE8"/><path d="M50 2 53 10 61 10 55 15 57 23 50 18 43 23 45 15 39 10 47 10Z" fill="#FFD93B"/>');
  if(g==='classic')return apple();
  if(g==='tree')return svg('<rect x="43" y="56" width="14" height="38" rx="4" fill="#7A4B2C"/><circle cx="50" cy="40" r="34" fill="#2F8F6B"/><circle cx="34" cy="30" r="16" fill="#3AA57C"/><circle cx="64" cy="46" r="18" fill="#3AA57C"/><circle cx="36" cy="34" r="8" fill="#E8505B"/><circle cx="62" cy="28" r="8" fill="#FF9F2E"/><circle cx="54" cy="54" r="8" fill="#FFD93B"/><circle cx="88" cy="12" r="8" fill="#FFD86B"/>');
  if(g==='shop')return `<div class="tileEm cartEm">${em('banana')}${em('cheese')}${em('cupcake')}<svg viewBox="0 0 340 150" aria-hidden="true">${CART_SVG}</svg></div>`;
@@ -218,9 +232,11 @@ function newRound(){
  locked=false;first=null;matched=new Set();counted=new Set();misses=0;el('gameFeedback').textContent='';
  if(game==='tree'){treeRound();return}
  if(game==='shop'){shopRound();return}
+ if(game==='xmas'){xmasRound();return}
  let list=el('gameChoices');list.replaceChildren();list.className='gameChoices';el('gamePrompt').className='gamePrompt';
  if(game==='memory'){memory();return}
  if(game==='count'){count();return}
+ if(game==='zoo'){zoo();return}
  if(game==='classic'){classicCount();return}
  if(game==='draw'){drawing();return}
  findRound(list)}
@@ -427,26 +443,90 @@ function shopAisle(i,say){SH.aisle=i;const a=AISLES[i],shelf=SH.host.querySelect
  if(!calm())shelf.animate([{opacity:.3,transform:`translateX(${SH.dir<0?-24:24}px)`},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});
  if(say)speak(a[0]+'.');shopNeed()}
 function shopAsk(){const f=SH.list[SH.at],card=SH.host.querySelector('.shopAsk');card.hidden=false;card.innerHTML=em(f.e)+`<span>${f.name}</span>`;wobble(card,.06);shopNeed();ask('Find the food I say.',[f.say])}
+/* one aisle's worth of things to find */
+function shopLoad(){SH.list=shuffle(ALLFOOD.filter(f=>f.aisle===SH.aisle)).slice(0,[5,5,6][level]);SH.at=0;shopAsk()}
 function shopRound(){const host=el('gameChoices');if(!SH||SH.host!==host||!host.querySelector('.shelf'))shopBuild(host);
  const free=gmode==='free',pay=host.querySelector('.payBtn'),P=el('gamePrompt'),card=host.querySelector('.shopAsk');
  host.querySelector('.cartPile').replaceChildren();host.querySelector('.cart').classList.remove('away');host.querySelector('.cartBadge').textContent='0';
- SH.n=0;SH.at=0;SH.list=[];SH.dir=1;pay.disabled=true;pay.classList.remove('go');card.hidden=true;P.className='gamePrompt';P.textContent='';
+ SH.n=0;SH.at=0;SH.list=[];SH.dir=1;SH.aislesDone=0;SH.trip=[2,3,3][level];pay.disabled=true;pay.classList.remove('go');card.hidden=true;P.className='gamePrompt';P.textContent='';
  if(free){SH.goal=[6,12,20][level];P.textContent='Fill the cart';shopAisle(SH.aisle,false);ask('Fill up the cart.')}
- else{const here=ALLFOOD.filter(f=>f.aisle===SH.aisle),other=(SH.aisle+1+rand(AISLES.length-1))%AISLES.length;
-  const from=level===0?here:level===1?[...here,...ALLFOOD.filter(f=>f.aisle===other)]:ALLFOOD;SH.list=shuffle(from).slice(0,[3,4,6][level]);shopAisle(SH.aisle,false);shopAsk()}}
+ else{shopAisle(SH.aisle,false);shopLoad()}}
 function shopTap(b,f){if(locked||Date.now()-(SH.swiped||0)<350)return;const free=gmode==='free',host=SH.host;
  if(!free&&f!==SH.list[SH.at]){miss(b,[SH.list[SH.at].say]);return}
  el('gameFeedback').textContent='';misses=0;const n=++SH.n,it=div('cartItem',em(f.e)),pay=host.querySelector('.payBtn');it.style.visibility='hidden';host.querySelector('.cartPile').append(it);
  note(n-1,n>10?196:392);wobble(b,.12);if(free)speak(f.say);
  flyTo(b.querySelector('.em'),it,em(f.e),()=>{it.style.visibility='';thunk();wobble(host.querySelector('.cart'),.04)});
  const badge=host.querySelector('.cartBadge');badge.textContent=n;wobble(badge,.3);
- if(free){pay.disabled=false;if(n>=SH.goal)pay.classList.add('go');if(n>=20){locked=true;later(shopCheckout,1100)}}
- else{SH.at++;if(SH.at>=SH.list.length){locked=true;host.querySelector('.shopAsk').hidden=true;later(shopCheckout,1200)}else later(shopAsk,850)}}
+ if(free){pay.disabled=false;if(n>=SH.goal)pay.classList.add('go');if(n>=20){locked=true;later(shopCheckout,1100)}return}
+ if(++SH.at<SH.list.length){later(shopAsk,850);return}
+ /* this aisle is done: walk to the next one, or check out at the end of the trip */
+ if(++SH.aislesDone>=SH.trip){locked=true;host.querySelector('.shopAsk').hidden=true;later(shopCheckout,1200);return}
+ locked=true;later(()=>{locked=false;SH.dir=1;shopAisle((SH.aisle+1)%AISLES.length,true);shopLoad()},1000)}
 function shopCheckout(){locked=true;clearTimeout(timer);const host=SH.host,pay=host.querySelector('.payBtn'),items=[...host.querySelector('.cartPile').children],n=items.length,step=n>10?170:260;
  pay.classList.remove('go');speak(['Time to check out!']);hud(0);
  items.forEach((it,i)=>after(()=>{flyTo(it,pay,it.innerHTML);it.style.visibility='hidden';beep();hud(i+1);wobble(pay,.12);host.querySelector('.cartBadge').textContent=n-i-1},1300+i*step));
  later(()=>{sound('correct');speak([`${n}.`,pick(praise)]);reward(pay);stars();el('gameFeedback').textContent='Great job!';
   later(()=>{host.querySelector('.cart').classList.add('away');later(()=>{if(gmode==='list')SH.aisle=(SH.aisle+1)%AISLES.length;newRound()},700)},2400)},1300+n*step+300)}
+
+/* ---------- Christmas Tree: hang ornaments anywhere, then light the star ---------- */
+const X_TIERS=[[70,210,8,95],[160,330,35,135],[280,470,55,170]],X_SLOTS=[40,102,164,226,288,350],X_GREENS=[['#1F7A4D','#258A57','#2C9A62'],['#1C6E72','#22808A','#2A949C'],['#2E7D4F','#3F9A62','#58B77C']];
+let X=null;
+const xInside=(x,y,m=12)=>X_TIERS.some(([a,b,h1,h2])=>y>=a+m&&y<=b-4&&Math.abs(x-195)<=h1+(h2-h1)*(y-a)/(b-a)-m);
+function xmasFit(){if(!X||!X.st.isConnected)return;const h=X.st.parentNode,w=h.clientWidth,hh=h.clientHeight;X.K=Math.min(w/390,hh/670)||1;X.st.style.transform=`translate(${(w-390*X.K)/2}px,${(hh-670*X.K)/2}px) scale(${X.K})`}
+addEventListener('resize',xmasFit);
+function xPos(o,x,y){o.x=x;o.y=y;o.el.style.left=x+'px';o.el.style.top=y+'px'}
+function xSpot(){for(let t=0;t<60;t++){const [a,b,h1,h2]=X_TIERS[rand(3)],y=a+26+Math.random()*(b-a-44),hw=h1+(h2-h1)*(y-a)/(b-a)-26,x=195+(Math.random()*2-1)*Math.max(0,hw);
+  if(xInside(x,y)&&X.orns.every(o=>!o.hung||Math.hypot(o.x-x,o.y-y)>(t<40?44:30)))return [x,y]}return [195,300]}
+function xFill(slot){if(X.count+X.orns.filter(o=>!o.hung).length>=20)return;const d=pick(ORNS),o={say:d.say,slot,hung:false,x:0,y:0,el:document.createElement('button')};o.el.className='xOrn';o.el.innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true">${d.svg}</svg>`;o.el.setAttribute('aria-label',d.say);
+ X.st.append(o.el);X.orns.push(o);xPos(o,X_SLOTS[slot],606);if(!calm())o.el.animate([{scale:'0'},{scale:'1.2',offset:.7},{scale:'1'}],{duration:300,easing:'ease-out'});
+ let sx=0,sy=0,ox=0,oy=0,moved=false,down=false;
+ o.el.addEventListener('pointerdown',e=>{if(X.phase!=='play')return;e.preventDefault();e.stopPropagation();down=true;moved=false;sx=e.clientX;sy=e.clientY;ox=o.x;oy=o.y;try{o.el.setPointerCapture(e.pointerId)}catch{}o.el.classList.add('lift')});
+ o.el.addEventListener('pointermove',e=>{if(!down)return;const dx=(e.clientX-sx)/X.K,dy=(e.clientY-sy)/X.K;if(Math.hypot(dx,dy)>8)moved=true;if(moved)xPos(o,ox+dx,oy+dy)});
+ const up=()=>{if(!down)return;down=false;o.el.classList.remove('lift');
+  if(!moved){if(o.hung){tone(1500+rand(700),{d:.5,g:.06});speak(o.say);if(!calm())o.el.animate([{rotate:'0deg'},{rotate:'-18deg'},{rotate:'14deg'},{rotate:'0deg'}],{duration:500})}else{const [x,y]=xSpot();xGlide(o,x,y,()=>xHang(o))}return}
+  if(xInside(o.x,o.y)){if(o.hung)thunk();else xHang(o)}else xGlide(o,ox,oy)};
+ o.el.addEventListener('pointerup',up);o.el.addEventListener('pointercancel',up);o.el.addEventListener('click',e=>{if(e.detail===0&&!o.hung&&X.phase==='play'){const [x,y]=xSpot();xGlide(o,x,y,()=>xHang(o))}})}
+function xGlide(o,x,y,done){const S=session;o.el.style.transition=calm()?'':'left .4s ease-out,top .4s ease-out';xPos(o,x,y);setTimeout(()=>{o.el.style.transition='';if(S===session&&done)done()},calm()?0:420)}
+function xHang(o){if(o.hung||X.phase!=='play')return;o.hung=true;o.el.classList.add('hung');const n=++X.count;hud(n);note(n-1,n>10?196:392);tone(1600+rand(500),{d:.4,g:.05});speak(o.say);xFill(o.slot);
+ if(n===X.goal){X.st.querySelector('.xStar').classList.add('ready');lastPrompt=['Tap the star.'];speak(lastPrompt)}
+ if(n>=20)X.orns.filter(p=>!p.hung).forEach(p=>{p.el.remove()})}
+function xmasBuild(host){host.replaceChildren();host.className='treeHost';const st=div('treeStage xmas',`<svg class="xSky" width="390" height="500" aria-hidden="true"></svg>
+<svg class="xTree" viewBox="0 0 390 520" width="390" height="520" aria-hidden="true"><rect x="175" y="460" width="40" height="52" rx="6" fill="#7A4B2C"/><path class="g0" d="M195 280 365 470H25Z"/><path class="g1" d="M195 160 330 330H60Z"/><path class="g2" d="M195 70 290 210H100Z"/><g fill="none" stroke="#F4E3A1" stroke-width="3" stroke-linecap="round"><path d="M122 186Q195 228 268 184"/><path d="M86 300Q195 356 304 296"/><path d="M52 434Q195 502 338 430"/></g><g class="bulbs"></g></svg>
+<button class="xStar" aria-label="Star: light the tree"><svg viewBox="0 0 100 100" aria-hidden="true">${ART.star}</svg></button>
+<div class="xBox" aria-hidden="true"></div><div class="xGifts" aria-hidden="true"></div>`);
+ host.append(st);X={st,K:1,orns:[],count:0,goal:10,phase:''};
+ let s='';for(let i=0;i<26;i++)s+=`<circle cx="${8+rand(374)}" cy="${rand(470)}" r="${1+Math.random()*1.6}" fill="#fff" style="animation-delay:-${(Math.random()*3).toFixed(2)}s"/>`;st.querySelector('.xSky').innerHTML=s;
+ const cols=['#E8453C','#FFC93C','#3F7FE8','#FF8FB8','#5DB85A'];let b='',k=0;for(const [x0,y0,cx,cy,x1,y1] of [[122,186,195,228,268,184],[86,300,195,356,304,296],[52,434,195,502,338,430]])for(let t=.1;t<.95;t+=.2){const u=1-t;b+=`<circle cx="${(u*u*x0+2*u*t*cx+t*t*x1).toFixed(1)}" cy="${(u*u*y0+2*u*t*cy+t*t*y1+5).toFixed(1)}" r="6" style="--c:${cols[k%5]};animation-delay:-${(k++%3)*.3}s"/>`}st.querySelector('.bulbs').innerHTML=b;
+ const star=st.querySelector('.xStar'),go=()=>{if(X.phase!=='play')return;if(!X.count){notYet(star);return}xmasDone()};
+ star.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();go()});star.addEventListener('click',e=>{if(e.detail===0)go()});
+ st.addEventListener('pointerdown',e=>{if(X.phase!=='play')return;const r=st.getBoundingClientRect(),x=(e.clientX-r.left)/X.K,y=(e.clientY-r.top)/X.K;if(xInside(x,y,0)){rustle();if(!calm())st.querySelector('.xTree').animate([{transform:'rotate(0)'},{transform:'rotate(-1.2deg)'},{transform:'rotate(1.2deg)'},{transform:'rotate(0)'}],{duration:300})}});
+ xmasFit()}
+function xmasRound(){const host=el('gameChoices');if(!X||!X.st.isConnected||X.st.parentNode!==host)xmasBuild(host);const st=X.st;
+ st.querySelectorAll('.xOrn,.xFlake').forEach(e=>e.remove());st.classList.remove('lit');st.querySelector('.xStar').classList.remove('lit','ready');st.querySelector('.xGifts').replaceChildren();
+ X.orns=[];X.count=0;X.goal=[5,10,15][level];X.phase='play';const g=X_GREENS[rounds%X_GREENS.length];g.forEach((c,i)=>st.querySelector('.g'+i).setAttribute('fill',c));
+ for(let i=0;i<6;i++)xFill(i);hud(0);ask('Decorate the tree.')}
+function xmasDone(){const st=X.st,n=X.count;X.phase='done';st.querySelectorAll('.xOrn:not(.hung)').forEach(e=>e.remove());st.classList.add('lit');st.querySelector('.xStar').classList.remove('ready');st.querySelector('.xStar').classList.add('lit');
+ fanfare();bell();hud(n);speak([`${n}.`,'Merry Christmas!',pick(praise)],true);stars();
+ if(!calm())for(let i=0;i<22;i++){const f=div('xFlake');f.style.cssText=`left:${rand(390)}px;animation-duration:${3+Math.random()*3}s;animation-delay:-${Math.random()*3}s;width:${5+rand(6)}px`;st.append(f)}
+ const gifts=st.querySelector('.xGifts');['#3F7FE8','#E8453C','#8B5CF6'].forEach((c,i)=>{const d=div('xGift',`<svg viewBox="0 0 100 100">${ART.gift.replace('#3F7FE8',c).replace('#5C97F2',c)}</svg>`);gifts.append(d);if(!calm())d.animate([{scale:'0'},{scale:'1.2',offset:.7},{scale:'1'}],{duration:400,delay:500+i*250,fill:'backwards',easing:'ease-out'})});
+ later(newRound,7500)}
+
+/* ---------- Feed the Zoo: each animal wants one food; feed it, counting, until it is full ---------- */
+let zooOrder=[];
+function zoo(){const host=el('gameChoices');host.className='zooHost';if(!zooOrder.length)zooOrder=shuffle(ZOO);const z=zooOrder.shift(),[lo,hi]=[[1,5],[4,10],[8,20]][level],n=lo+rand(hi-lo+1);let fed=0;
+ host.innerHTML=`<div class="pen" style="--pen:${z[3]}"><div class="zooWant">${em(z[1])}</div><button class="zooAnimal" aria-label="${z[0]}">${em(z[0])}</button></div><div class="zooPlates${n>10?' dense':''}">${'<i></i>'.repeat(n)}</div><div class="zooTray"></div>`;
+ const pen=host.querySelector('.pen'),animal=host.querySelector('.zooAnimal'),plates=host.querySelector('.zooPlates').children,tray=host.querySelector('.zooTray');
+ if(!calm())pen.animate([{transform:'translateX(60px)',opacity:0},{transform:'none',opacity:1}],{duration:380,easing:'ease-out'});
+ el('gamePrompt').className='gamePrompt';el('gamePrompt').textContent='';lastPrompt=[zooSay(z)];speak(lastPrompt);
+ animal.onclick=()=>{if(locked)return;squeak();if(!calm())animal.animate([{transform:'translateY(0)'},{transform:'translateY(-22px)'},{transform:'translateY(0)'}],{duration:380,easing:'ease-out'});speak(lastPrompt)};
+ shuffle([z[1],...shuffle(ZOO.filter(q=>q!==z).map(q=>q[1])).slice(0,3)]).forEach(f=>{let b=document.createElement('button');b.className='zooFood';b.innerHTML=em(f);b.setAttribute('aria-label',f);
+  b.onclick=()=>{if(locked)return;
+   if(f!==z[1]){sound('retry');if(!calm())animal.animate([{transform:'rotate(0)'},{transform:'rotate(-9deg)'},{transform:'rotate(9deg)'},{transform:'rotate(0)'}],{duration:320});b.classList.add('retry');setTimeout(()=>b.classList.remove('retry'),350);if(++misses>=2){misses=0;speak(lastPrompt)}return}
+   if(waiting()){notYet(b);return}misses=0;const k=++fed;wobble(b,.12);note(k-1,n>10?196:392);
+   flyTo(b.querySelector('.em'),animal,em(f),()=>{munch();animal.classList.add('chomp');setTimeout(()=>animal.classList.remove('chomp'),200)});
+   plates[k-1].innerHTML=em(f);plates[k-1].classList.add('full');sayNum([`${k}.`]);
+   if(k===n){locked=true;later(()=>{if(!calm())animal.animate([{transform:'translateY(0) rotate(0)'},{transform:'translateY(-34px) rotate(-10deg)'},{transform:'translateY(0) rotate(0)'},{transform:'translateY(-20px) rotate(8deg)'},{transform:'translateY(0) rotate(0)'}],{duration:900,easing:'ease-out'});squeak();success(animal,null,2600)},1100)}};
+  tray.append(b)})}
 
 /* ---------- shell: options, open, leave ---------- */
 function controls(){const G=GAMES[game],l=el('gameLevels'),m=el('gameModes');l.replaceChildren();m.replaceChildren();el('gameRepeat').hidden=game==='draw';el('gameGear').hidden=!(G.levels||G.modes);
@@ -456,7 +536,7 @@ function setOpt(o){if('level' in o)level=o.level;if('mode' in o)gmode=o.mode;opt
 function open(g){if(mode==='announcing'||building)return;silence();FX.unlock();sound('tap');session++;game=g;const G=GAMES[g],o=opts[g]||{};
  level=Number.isInteger(o.level)&&G.levels&&o.level<G.levels.length?o.level:(G.level||0);gmode=G.modes?(G.modes.some(m=>m[1]===o.mode)?o.mode:(G.mode||G.modes[0][1])):'find';
  rounds=0;target='';lastInstr='';misses=0;roundKind='';gate=0;delete el('gameScreen').dataset.sky;el('gameMenu').hidden=true;el('gameScreen').hidden=false;el('gameOpts').hidden=true;el('gameTitle').textContent=G.name;el('gameScreen').dataset.game=g;el('gameProgress').textContent='';document.body.classList.add('inGame');resetScene();controls();newRound()}
-function leave(){if(building)cancelBuild=true;session++;clearTimeout(timer);clearTimeout(hintT);silence();game='';if(T)T.phase='';if(standalone){FX.stop();standalone=false}el('gameMenu').hidden=false;el('gameScreen').hidden=true;el('gameOpts').hidden=true;document.body.classList.remove('inGame');document.querySelectorAll('.flyer,.gameSpark').forEach(e=>e.remove())}
+function leave(){if(building)cancelBuild=true;session++;clearTimeout(timer);clearTimeout(hintT);silence();game='';if(T)T.phase='';if(X)X.phase='';if(standalone){FX.stop();standalone=false}el('gameMenu').hidden=false;el('gameScreen').hidden=true;el('gameOpts').hidden=true;document.body.classList.remove('inGame');document.querySelectorAll('.flyer,.gameSpark').forEach(e=>e.remove())}
 function interrupt(){leave()}
 el('gameBack').onclick=leave;el('gameRepeat').onclick=()=>speak(lastPrompt,true);
 {let h=0;const g=el('gameGear'),end=()=>{clearTimeout(h);g.classList.remove('hold')},show=()=>{end();el('gameOpts').hidden=false};

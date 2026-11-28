@@ -44,3 +44,6 @@ Counting never skips or cuts a number: in Apple Tree and Count With Me the next 
 
 ## V5.4
 Shopping screen simplified: one large card shows the food being asked for (tap it to hear it again); the aisle buttons and the item list are gone. A slim sign names the current aisle with left/right arrows; swiping the shelf also changes aisle, and an arrow pulses when the food is in another aisle. Food labels no longer get cut off.
+
+## V5.5
+Two new games. Christmas Tree: drag or tap ornaments from the box onto the tree (seven ball colors, star, heart, bell, candy cane, snowflake, bow); each is named as it is hung; tap the star to light the tree, count the ornaments and get presents. Feed the Zoo: each animal (monkey, elephant, giraffe, lion, penguin, bear, bunny, pig) wants one food; feed it one at a time, counted, until its plates are full. Praise lines no longer try to say her name. Shopping asks for 5 foods per aisle and walks through 2 aisles (3 on Medium and Hard) before checkout, always asking for food in the current aisle.

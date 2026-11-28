@@ -10,6 +10,8 @@
 .t-classic{background:linear-gradient(145deg,#504575,#343154);color:#fff;box-shadow:0 6px 0 #0d0f2a80,inset 0 0 0 1px #ffffff40}
 .t-shop{background:#F3FAF1;color:#23324A;border-top:12px solid #D0272D}
 .t-count{background:#DDF1E4;color:#1E3B2F}
+.t-xmas{background:#B3242C;color:#fff}
+.t-zoo{background:#FFE08A;color:#4A3500}
 .t-abc{background:#fff;color:#1B1B1F;border:4px solid #1B1B1F;box-shadow:0 6px 0 #1B1B1F}
 .t-number{background:#D6F4F5;color:#0E4A52}
 .t-shape{background:#BFE3F2;color:#23324A}
@@ -196,6 +198,46 @@ body.inGame{overflow:hidden}
 .payBtn:disabled{opacity:.35}
 .payBtn.go{animation:pay .7s ease-in-out infinite alternate}
 @keyframes pay{to{transform:scale(1.12)}}
+
+/* ---------- Christmas Tree ---------- */
+#gameScreen[data-game=xmas]{--bg:#1B2A5A;--ground:#EAF4FB}
+#gameScreen[data-game=xmas] .gamePrompt.bigNum{color:#FFD93B;text-shadow:0 4px 0 #0C1130}
+#gameScreen[data-game=xmas] .gameFeedback{display:none}
+#gameScreen[data-game=xmas] .gameFoot{z-index:3;color:#23324A}
+.treeStage.xmas::before{top:500px}
+.xSky{left:0;top:0;pointer-events:none}.xSky circle{animation:tw 3s ease-in-out infinite alternate}
+.xTree{left:0;top:0;z-index:2;transform-origin:50% 100%;pointer-events:none}
+.bulbs circle{fill:#6B7A6F}
+.treeStage.lit .bulbs circle{fill:var(--c);animation:blink .7s ease-in-out infinite alternate;filter:drop-shadow(0 0 5px var(--c))}
+@keyframes blink{from{opacity:.45}to{opacity:1}}
+.xStar{left:159px;top:14px;width:72px;height:72px;z-index:6;opacity:.45;filter:grayscale(1);transition:opacity .3s,filter .3s}
+.xStar svg{width:100%;height:100%;display:block}
+.xStar.ready{opacity:1;filter:none;animation:pay .5s ease-in-out infinite alternate}
+.xStar.lit{opacity:1;filter:drop-shadow(0 0 16px #FFD93B) drop-shadow(0 0 6px #fff);transform:scale(1.15)}
+.xBox{left:8px;top:566px;width:374px;height:82px;border-radius:22px;background:#B3242C;box-shadow:0 6px 0 #7A141B,inset 0 0 0 4px #FFC93C;z-index:3}
+.treeStage .xOrn{width:54px;height:54px;margin:-27px;z-index:5;touch-action:none;filter:drop-shadow(0 3px 0 #0003)}
+.xOrn svg{width:100%;height:100%;display:block;overflow:visible}
+.treeStage .xOrn.hung{width:46px;height:46px;margin:-23px;z-index:4}
+.treeStage .xOrn.lift{z-index:12;scale:1.25}
+.xGifts{left:95px;top:452px;width:200px;height:64px;display:flex;justify-content:space-between;z-index:3;pointer-events:none}
+.xGift{width:58px;height:58px}.xGift svg{width:100%;height:100%}
+.xFlake{top:-12px;aspect-ratio:1;border-radius:50%;background:#fff;z-index:11;pointer-events:none;animation:snow 5s linear infinite}
+@keyframes snow{to{transform:translate(30px,700px)}}
+
+/* ---------- Feed the Zoo ---------- */
+#gameScreen[data-game=zoo]{--bg:#FFF1C2;--ink:#4A3500;font-family:Fredoka,ui-rounded,system-ui,sans-serif}
+.zooHost{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:0}
+.pen{position:relative;flex:1;min-height:0;border-radius:32px;background:linear-gradient(#0000 78%,#0000001a 0),var(--pen,#BFE3A8);display:grid;place-items:center;overflow:hidden;box-shadow:inset 0 0 0 5px #7A4B2C,inset 0 -14px 0 5px #A9714B}
+.zooAnimal{border:0;background:none;padding:0;min-height:0;font-size:min(56vw,30vh);line-height:0;transition:transform .12s;transform-origin:50% 100%}
+.zooAnimal.chomp{transform:scale(1.08,.93)}
+.zooWant{position:absolute;right:12px;top:12px;width:84px;height:84px;border-radius:50% 50% 50% 12px;background:#fff;display:grid;place-items:center;font-size:56px;box-shadow:0 4px 0 #0000001f}
+.zooPlates{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.zooPlates i{width:40px;height:40px;border-radius:50%;background:#fff;border:3px dashed #C9A85A;display:grid;place-items:center;font-size:28px;font-style:normal}
+.zooPlates i.full{border:3px solid #5DB85A;animation:pop .25s ease-out}
+.zooPlates.dense i{width:28px;height:28px;font-size:19px;border-width:2px}
+.zooTray{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.zooFood{aspect-ratio:1;min-height:0;border:0;border-radius:24px;background:#fff;box-shadow:0 6px 0 #D9B95A;display:grid;place-items:center;padding:0;font-size:min(17vw,76px);transition:transform .12s}
+.zooFood:active{transform:translateY(4px)}
 
 /* ---------- 4. Count With Me — Sleepy Bear ---------- */
 #gameScreen[data-game=count]{--bg:#DDF1E4;--ink:#1E3B2F;font-family:Fredoka,ui-rounded,system-ui,sans-serif}
