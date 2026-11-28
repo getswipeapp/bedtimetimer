@@ -30,6 +30,9 @@
 .packMove{margin-top:16px}.packMove button{font-size:14px}
 nav button{flex:1;max-width:180px}#playtime{padding-bottom:12px}
 
+/* no double-tap zoom anywhere */
+*{touch-action:manipulation}
+
 /* ---------- shell shared by every game ---------- */
 body.inGame{overflow:hidden}
 #gameScreen{--bg:#1c1f45;--ink:#fff;position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 10px);background:var(--bg);color:var(--ink);overflow:hidden;font-family:Nunito,ui-rounded,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -159,6 +162,7 @@ body.inGame{overflow:hidden}
 .food:active{transform:scale(.93)}
 .shopList{flex:none;display:flex;justify-content:center;gap:8px;padding:6px 10px;border-radius:16px;background:#FFF6C9;box-shadow:0 3px 0 #E5D48A;align-self:center}
 .listItem{width:44px;height:44px;border-radius:12px;background:#fff;border:2px dashed #C9B768;display:grid;place-items:center;font-size:28px;transition:transform .2s}
+.listItem.now{border:3px solid #D0272D;transform:scale(1.15)}
 .listItem.done{background:#0B7A3B;border:2px solid #0B7A3B}.listItem.done .em{opacity:.35}
 .shopBottom{flex:none;display:flex;align-items:flex-end;gap:8px;margin-top:38px}
 .cart{flex:1;position:relative;max-width:300px;aspect-ratio:340/150;transition:transform .6s ease-in}
@@ -207,6 +211,9 @@ body.inGame{overflow:hidden}
 #gameScreen[data-game=number] .gameChoice{min-height:0;aspect-ratio:1;width:min(100%,21vh,160px);border-radius:50%;background:#ffffff99;border:5px solid #4FB6C2;color:#0B6B78;font-weight:700;animation:bob 2.6s ease-in-out infinite alternate}
 #gameScreen[data-game=number] .gameChoice:nth-child(even){animation-delay:-1.3s}
 #gameScreen[data-game=number] .gameChoice::after{content:'';position:absolute;left:18%;top:14%;width:26%;height:16%;border-radius:50%;background:#fff;transform:rotate(-30deg)}
+#gameScreen[data-game=number] .gameChoice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1}
+#gameScreen[data-game=number] .gameChoice b{font-weight:700}
+.pips{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:66%}.pips i{width:11px;height:11px;border-radius:50%;background:#FF7A66}
 #gameScreen[data-game=number] .gameChoice.good{background:#FFD23F;border-color:#E0A800;color:#4A3500}
 
 /* ---------- 7. Shape Adventure — Paper Sunset ---------- */
@@ -228,16 +235,16 @@ body.inGame{overflow:hidden}
 
 /* ---------- 9. Memory Match — Garden ---------- */
 #gameScreen[data-game=memory]{--ink:#fff;font-family:Fredoka,ui-rounded,system-ui,sans-serif;background:radial-gradient(circle at 10% 20%,#3A9463 0 60px,transparent 61px),radial-gradient(circle at 92% 70%,#3A9463 0 80px,transparent 81px),radial-gradient(circle at 30% 96%,#256B43 0 70px,transparent 71px),#2E7D4F}
-.gameChoices.memoryGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;perspective:900px}
+.gameChoices.memoryGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .gameChoices.memoryGrid.m8{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-#gameScreen[data-game=memory] .card{min-height:104px;background:none;overflow:visible;transform-style:preserve-3d;transition:transform .35s}
+#gameScreen[data-game=memory] .card{min-height:104px;background:#F6C445;color:#7A5A12;box-shadow:0 6px 0 #B98A14;font-size:44px;overflow:visible;transition:none}
 #gameScreen[data-game=memory] .m6 .card,#gameScreen[data-game=memory] .m8 .card{min-height:92px}
-.card .back,.card .face{position:absolute;inset:0;border-radius:20px;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.card .back{background:#F6C445;color:#7A5A12;box-shadow:0 6px 0 #B98A14;font-size:44px}
-.card .face{background:#fff;box-shadow:0 6px 0 #1F5A39;transform:rotateY(180deg);font-size:clamp(40px,12vw,58px)}
-.m8 .card .face{font-size:clamp(32px,9vw,44px)}
-.card.up{transform:rotateY(180deg)}
-.card.matched .face{background:#D9F7E2}
+.card .face{display:none;font-size:clamp(46px,14vw,64px)}
+.m8 .card .face{font-size:clamp(36px,10vw,48px)}
+#gameScreen[data-game=memory] .card.up{background:#fff;box-shadow:0 6px 0 #1F5A39}
+.card.up .back{display:none}.card.up .face{display:block}
+#gameScreen[data-game=memory] .card.matched{background:#D9F7E2;box-shadow:0 0 0 4px #FFD23F,0 6px 0 #1F5A39;z-index:2}
+#gameScreen[data-game=memory] .card:disabled{opacity:1}
 
 /* ---------- 10. Drawing Pad — Art Desk ---------- */
 #gameScreen[data-game=draw]{--ink:#3B2415;font-family:'Baloo 2',ui-rounded,system-ui,sans-serif;background:repeating-linear-gradient(90deg,#E7C9A0 0 46px,#E0BF92 46px 48px)}

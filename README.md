@@ -35,3 +35,6 @@ The spoken lines changed in this version, so do not generate voice packs until t
 
 ## V5.1
 All game pictures are now drawn artwork in art.js (100 illustrations: 63 foods, animals, alphabet pictures, stamps). No emoji anywhere. New file: art.js.
+
+## V5.2
+Shopping defaults back to "Find the food": one food is asked at a time, with its picture. Swipe the shelf left or right to change aisle. Device-voice lines no longer stall. Page zoom is disabled (viewport + touch-action). Memory Match uses a simple flip, shows a mismatch longer, and highlights each matched pair before moving on. Number Pop starts at 1 to 5 with dots under each number, three choices, and says the number she tapped when it is wrong.

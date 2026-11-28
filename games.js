@@ -56,7 +56,7 @@ const N20=nums.map(x=>`${x}.`);
 const GAME_WORDS={
  tree:[...new Set(FRUITS.map(f=>`Pick the ${f.name}.`)),...FRIENDS.map(f=>`Feed the ${f[1]}.`),'All gone!',...N20,...praise],
  classic:['Tap each apple.',...N20,...praise],
- shop:["Let's go shopping!",'Find the food on your list.','Fill up the cart.','Time to check out!',...AISLES.map(a=>a[0]+'.'),...ALLFOOD.map(f=>f.say),...N20,...praise],
+ shop:['Find the food I say.','Fill up the cart.','Time to check out!',...AISLES.map(a=>a[0]+'.'),...ALLFOOD.map(f=>f.say),...N20,...praise],
  count:['Count with me.','Count down.','All gone!',...N20,...praise],
  abc:['Find the letter I say.','Tap a letter to hear it.',...letters.map(x=>`The letter ${x}.`),...letters.map(x=>`Lowercase ${x}.`),...letters.map(isFor),...praise],
  number:['Find the number I say.','How many?','Which number is missing?','What comes next?','Tap a number to hear it.',...N20,...praise],
@@ -75,10 +75,10 @@ const LV=['Easy','Medium','Hard'],MIX=['Mix it up','mix'],FIND=['Find it','find'
 const GAMES={
  tree:{name:'Apple Tree',levels:['Up to 5','Up to 10','Up to 20'],modes:[['Count up','up'],['Up, then down','updown']],level:1,mode:'updown'},
  classic:{name:'Apple Pop Classic',levels:LV},
- shop:{name:'Shopping',levels:LV,modes:[['Shopping list','list'],['Free shop','free']],mode:'free'},
+ shop:{name:'Shopping',levels:LV,modes:[['Find the food','list'],['Free shop','free']],mode:'list'},
  count:{name:'Count With Me',levels:['1 to 5','6 to 10','11 to 20'],modes:[['Count up','up'],['Count down','down']],mode:'up'},
  abc:{name:'ABC Pop',levels:LV,modes:[MIX,FIND,['A is for…','pic'],LEARN],mode:'mix'},
- number:{name:'Number Pop',levels:['1 to 10','1 to 20'],modes:[MIX,FIND,['How many?','many'],['Missing number','missing'],['Count back','back'],LEARN],mode:'mix',level:1},
+ number:{name:'Number Pop',levels:['1 to 5','1 to 10','1 to 20'],modes:[FIND,['How many?','many'],MIX,['Missing number','missing'],['Count back','back'],LEARN],mode:'find',level:0},
  shape:{name:'Shape Adventure',levels:LV,modes:[MIX,FIND,['Drag to match','drag'],LEARN],mode:'mix'},
  color:{name:'Color Splash',levels:LV,modes:[FIND,LEARN]},
  memory:{name:'Memory Match',levels:['3 pairs','6 pairs','8 pairs']},
@@ -149,7 +149,7 @@ el('gameVoicePreview').onclick=()=>{if(mode==='announcing'||building)return;let 
 el('gameVoice').onchange=async()=>{await ready;if(!packDB||building)return;await loadPack(el('gameVoice').value);localStorage.setItem('rya-game-voice',voice)};
 
 /* ---------- speech + sound ---------- */
-let speaking=false,pending=null,watch=0;
+let speaking=false,pending=null,watch=0,liveU=null;
 function silence(){speechToken++;pending=null;speaking=false;clearTimeout(watch);gameAudio.pause();gameAudio.onended=null;gameAudio.onerror=null;try{speechSynthesis.cancel()}catch{}}
 /* speak(parts) never cuts a line off: if something is still playing, the newest request waits its turn (older waiting ones are dropped,
    so fast tapping hears "one … five", not five chopped words). speak(parts,true) interrupts. */
@@ -158,8 +158,8 @@ function run(parts){const t=speechToken;let i=0;speaking=true;
  function next(){if(t!==speechToken)return;clearTimeout(watch);
   if(mode==='announcing'||i>=parts.length){speaking=false;if(pending){let p=pending;pending=null;run(p)}return}
   const text=parts[i++],src=(gpacks[game]&&gpacks[game].get(text))||cache.get(text);let used=false;const go=()=>{if(!used){used=true;next()}};
-  watch=setTimeout(go,6000);
-  const robot=()=>{if(t!==speechToken||used)return;try{let u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=.9;u.onend=go;u.onerror=go;speechSynthesis.speak(u)}catch{go()}};
+  watch=setTimeout(go,src?5000:Math.min(6000,1300+text.length*95));
+  const robot=()=>{if(t!==speechToken||used)return;try{let u=new SpeechSynthesisUtterance(text);liveU=u;u.lang='en-US';u.rate=.9;u.onend=go;u.onerror=go;speechSynthesis.speak(u)}catch{go()}};
   if(src){gameAudio.src=src;gameAudio.onended=go;gameAudio.onerror=robot;gameAudio.play().catch(robot)}else robot()}
  next()}
 function ctx(){try{ac ||=new (window.AudioContext||window.webkitAudioContext)();ac.resume();return ac}catch{return null}}
@@ -185,7 +185,7 @@ function reward(b){if(!b||calm())return;let r=b.getBoundingClientRect();for(let 
 function stars(){rounds++;const p=el('gameProgress');
  if((game==='shape'||game==='color')&&target){if(!p.classList.contains('trophies')){p.textContent='';p.classList.add('trophies')}p.append(div('trophy',game==='shape'?shape(target,PAPER[rounds%PAPER.length],true):`<i style="background:${colors[target]}"></i>`));while(p.children.length>8)p.firstChild.remove()}
  else{p.classList.remove('trophies');p.textContent='★ '+rounds}p.setAttribute('aria-label',rounds+' rounds done')}
-function success(b,pre){misses=0;reward(b);locked=true;stars();b?.classList.add('good');sound('correct');el('gameFeedback').textContent='Great job!';speak([...(pre||[]),pick(praise)]);later(newRound,1900)}
+function success(b,pre,hold=1900){misses=0;reward(b);locked=true;stars();b?.classList.add('good');sound('correct');el('gameFeedback').textContent='Great job!';speak([...(pre||[]),pick(praise)]);later(newRound,hold)}
 /* A wrong tap is just a soft sound. After the second miss the target is said again. */
 function miss(b,again){sound('retry');b.classList.add('retry');setTimeout(()=>b.classList.remove('retry'),350);el('gameFeedback').textContent='Try again!';if(++misses>=2&&again&&again.length){misses=0;speak(again)}}
 /* The instruction is spoken only when it changes; Listen repeats instruction + target. */
@@ -197,12 +197,13 @@ function flyTo(from,to,html,done){const a=from.getBoundingClientRect(),z=to.getB
  const f=div('flyer',html);f.style.cssText=`left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;font-size:${Math.min(a.width,a.height)*.8}px`;document.body.append(f);
  const dx=z.left+z.width/2-(a.left+a.width/2),dy=z.top+z.height/2-(a.top+a.height/2),sc=Math.max(.3,Math.min(1,Math.min(z.width,z.height)/Math.max(a.width,a.height)));
  f.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx*.5}px,${Math.min(dy,0)-70}px) scale(${(1+sc)/2}) rotate(-20deg)`,offset:.45},{transform:`translate(${dx}px,${dy}px) scale(${sc}) rotate(${rand(40)-20}deg)`}],{duration:520,easing:'ease-in'}).onfinish=()=>{f.remove();if(S===session&&done)done()}}
-function pool(){return game==='abc'?(level===0?letters:[...letters,...letters.map(x=>x.toLowerCase())]):game==='number'?nums.slice(0,level===0?10:20):game==='shape'?shapes.slice(0,[4,8,12][level]):Object.keys(colors).slice(0,[6,10,16][level])}
+function pool(){return game==='abc'?(level===0?letters:[...letters,...letters.map(x=>x.toLowerCase())]):game==='number'?nums.slice(0,[5,10,20][level]):game==='shape'?shapes.slice(0,[4,8,12][level]):Object.keys(colors).slice(0,[6,10,16][level])}
 function spoken(x){return game==='abc'?(x===x.toLowerCase()?`Lowercase ${x.toUpperCase()}.`:`The letter ${x}.`):game==='shape'?`A ${x}.`:`${x}.`}
 let paint=0;
 function chooseButton(x,fn,i){let b=document.createElement('button');b.className='gameChoice';b.setAttribute('aria-label',x);
  if(game==='shape')b.innerHTML=shape(x,PAPER[(i+rounds)%PAPER.length],true);
  else if(game==='color')b.innerHTML=svg(PAINTABLE[paint](colors[x]));
+ else if(game==='number'&&+x<=10)b.innerHTML=`<b>${x}</b><span class="pips">${'<i></i>'.repeat(+x)}</span>`;
  else b.textContent=x;
  b.onclick=()=>fn(b,x);return b}
 
@@ -223,7 +224,7 @@ function newRound(){
 /* ABC Pop, Number Pop, Shape Adventure, Color Splash: several kinds of round each */
 const MIXES={abc:['find','find','pic'],number:['find','many','missing','back'],shape:['find','find','drag']};
 function findRound(list){
- const P=el('gamePrompt'),n=(game==='color'?[4,6,8]:[3,4,6])[level],old=target,p=pool();
+ const P=el('gamePrompt'),n=(game==='color'?[4,6,8]:game==='number'?[3,4,4]:[3,4,6])[level],old=target,p=pool();
  let kind=gmode;if(kind==='mix'){do{kind=pick(MIXES[game])}while(MIXES[game].length>2&&kind===roundKind&&Math.random()<.6)}roundKind=kind;
  const learn=kind==='learn';let instr='',say=[],reveal=null;
  const choose=(pl,t)=>{target=t;options=shuffle([t,...shuffle(pl.filter(x=>x!==t)).slice(0,n-1)])},fresh=pl=>pick(pl.filter(x=>x!==old));
@@ -232,7 +233,7 @@ function findRound(list){
   if(learn){instr='Tap a letter to hear it.';P.textContent='Tap and listen'}
   else if(kind==='pic'){say=[isFor(U)];P.className='gamePrompt picAsk';P.innerHTML=em(ABC[U][0])+`<span>${ABC[U][1]}</span>`}
   else{instr='Find the letter I say.';say=[spoken(target)];P.className='gamePrompt target';P.textContent=target}}
- else if(game==='number'){const max=level?20:10,all=nums.slice(0,max);
+ else if(game==='number'){const max=[5,10,20][level],all=nums.slice(0,max);if(level===0&&gmode==='mix'&&(kind==='missing'||kind==='back'))kind=roundKind='many';
   if(learn){choose(p,pick(p));instr='Tap a number to hear it.';P.textContent='Tap and listen'}
   else if(kind==='many'){const t=1+rand(max);choose(all,String(t));instr='How many?';reveal=[`${t}.`];P.className='gamePrompt manyAsk'+(t>10?' dense':'');P.innerHTML=em(pick(HOWMANY)).repeat(t)}
   else if(kind==='missing'){const t=2+rand(max-2);choose(all,String(t));instr='Which number is missing?';reveal=[`${t}.`];P.textContent=`${t-1}   ?   ${t+1}`}
@@ -247,7 +248,7 @@ function findRound(list){
  ask(instr,say);
  options.forEach((x,i)=>{let b=chooseButton(x,(b,v)=>{if(locked)return;
    if(learn){reward(b);sound('tap');b.classList.add('good');if(game==='abc'){speak(isFor(v.toUpperCase()));b.innerHTML=em(ABC[v.toUpperCase()][0])}else speak(spoken(v));later(newRound,1600);return}
-   if(v===target){if(kind==='pic')b.innerHTML=em(ABC[v.toUpperCase()][0]);success(b,reveal)}else miss(b,say)},i);
+   if(v===target){if(kind==='pic')b.innerHTML=em(ABC[v.toUpperCase()][0]);success(b,reveal)}else{miss(b,say);if(game==='number'&&misses)speak(`${v}.`)}},i);
   if(game==='shape'&&kind==='drag'){let x0,y0,dragged=false;b.style.touchAction='none';
    b.onpointerdown=e=>{x0=e.clientX;y0=e.clientY;dragged=false;b.setPointerCapture(e.pointerId)};
    b.onpointermove=e=>{if(!b.hasPointerCapture(e.pointerId))return;let dx=e.clientX-x0,dy=e.clientY-y0;if(Math.hypot(dx,dy)>8)dragged=true;if(dragged){b.style.transform=`translate(${dx}px,${dy}px)`;b.style.position='relative';b.style.zIndex='3'}};
@@ -256,12 +257,16 @@ function findRound(list){
   list.append(b)})}
 
 /* Memory Match — animal cards one round, food cards the next */
+function flip(b,up){if(calm()){b.classList.toggle('up',up);return}b.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:130,easing:'ease-in'}).onfinish=()=>{b.classList.toggle('up',up);b.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:130,easing:'ease-out'})}}
 function memory(){const list=el('gameChoices'),n=[3,6,8][level],animals=rounds%2===0,pairs=shuffle(animals?ANIMALS:ALLFOOD).slice(0,n),deck=shuffle([...pairs,...pairs]);
  list.classList.add('memoryGrid','m'+n);el('gamePrompt').textContent=animals?'Match the animals':'Match the food';ask('Find two pictures that match.');
  deck.forEach((x,i)=>{let b=document.createElement('button');b.className='gameChoice card';b.innerHTML=`<span class="back">?</span><span class="face">${em(x.e)}</span>`;b.setAttribute('aria-label','Card '+(i+1));
-  b.onclick=()=>{if(locked||matched.has(i)||first?.i===i)return;sound('tap');b.classList.add('up');if(!first){first={i,x,b};return}locked=true;let a=first;first=null;
-   if(a.x===x){matched.add(a.i);matched.add(i);a.b.classList.add('matched');b.classList.add('matched');a.b.disabled=b.disabled=true;reward(b);sound('match');if(matched.size===deck.length){success(b,[x.say]);return}locked=false;speak(x.say)}
-   else later(()=>{a.b.classList.remove('up');b.classList.remove('up');locked=false},900)};
+  b.onclick=()=>{if(locked||matched.has(i)||first?.i===i)return;sound('tap');flip(b,true);if(!first){first={i,x,b};return}locked=true;let a=first;first=null;
+   if(a.x===x){matched.add(a.i);matched.add(i);a.b.disabled=b.disabled=true;
+    /* let her see the pair: both cards grow and the name is said before anything else happens */
+    after(()=>{for(const c of [a.b,b]){c.classList.add('matched');if(!calm())c.animate([{transform:'scale(1)'},{transform:'scale(1.18)'},{transform:'scale(1)'}],{duration:700,easing:'ease-in-out'})}reward(b);sound('match');
+     if(matched.size===deck.length)success(b,[x.say],3200);else{speak(x.say);after(()=>{locked=false},900)}},320)}
+   else later(()=>{flip(a.b,false);flip(b,false);locked=false},1400)};
   list.append(b)})}
 
 /* Count With Me — feed the bear something different each round, counting up or down */
@@ -381,29 +386,37 @@ function shopBuild(host){host.replaceChildren();host.className='shopHost';
  SH={host,aisle:SH?SH.aisle:0,n:0,list:[],got:new Set()};
  const tabs=host.querySelector('.aisles');AISLES.forEach((a,i)=>{let b=document.createElement('button');b.className='aisle';b.innerHTML=em(a[1])+`<span>${a[0]}</span>`;b.style.setProperty('--tint',a[2]);b.setAttribute('aria-label',a[0]+' aisle');b.onclick=()=>{if(locked||SH.aisle===i)return;sound('tap');shopAisle(i,true)};tabs.append(b)});
  host.querySelector('.payBtn').onclick=()=>{if(!locked&&SH.n)shopCheckout()}}
-function shopNeed(){const need=new Set(SH.list.filter(f=>!SH.got.has(f)).map(f=>f.aisle));[...SH.host.querySelector('.aisles').children].forEach((c,k)=>c.classList.toggle('need',need.has(k)&&k!==SH.aisle))}
+function shopNeed(){const f=SH.list[SH.at],need=gmode==='list'&&f&&f.aisle!==SH.aisle?f.aisle:-1;[...SH.host.querySelector('.aisles').children].forEach((c,k)=>c.classList.toggle('need',k===need))}
 function shopAisle(i,say){SH.aisle=i;const a=AISLES[i],shelf=SH.host.querySelector('.shelf'),tabs=SH.host.querySelector('.aisles');shelf.style.setProperty('--tint',a[2]);shelf.replaceChildren();
  [...tabs.children].forEach((c,k)=>c.classList.toggle('on',k===i));try{tabs.children[i].scrollIntoView({inline:'center',block:'nearest',behavior:calm()?'auto':'smooth'})}catch{}
  ALLFOOD.filter(f=>f.aisle===i).forEach(f=>{let b=document.createElement('button');b.className='food';b.innerHTML=em(f.e)+`<span>${f.name}</span><i aria-hidden="true">+</i>`;b.setAttribute('aria-label',f.name);b.onclick=()=>shopTap(b,f);shelf.append(b)});
- if(!calm())shelf.animate([{opacity:.3,transform:'translateX(18px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});
+ if(!calm())shelf.animate([{opacity:.3,transform:`translateX(${SH.dir<0?-24:24}px)`},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});
  if(say)speak(a[0]+'.');shopNeed()}
-function shopRound(){const host=el('gameChoices');if(!SH||SH.host!==host||!host.querySelector('.shelf'))shopBuild(host);
- const free=gmode==='free',lst=host.querySelector('.shopList'),pay=host.querySelector('.payBtn'),P=el('gamePrompt'),hello=rounds?[]:["Let's go shopping!"];
+/* swipe the shelf left or right to walk to the next aisle */
+function shopSwipe(shelf){let x0=0,y0=0,on=false;
+ shelf.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;on=true});
+ shelf.addEventListener('pointerup',e=>{if(!on)return;on=false;const dx=e.clientX-x0,dy=e.clientY-y0;if(Math.abs(dx)<45||Math.abs(dx)<Math.abs(dy)*1.4||locked)return;
+  SH.swiped=Date.now();SH.dir=dx<0?1:-1;sound('tap');shopAisle((SH.aisle+SH.dir+AISLES.length)%AISLES.length,true)});
+ shelf.addEventListener('pointercancel',()=>{on=false})}
+function shopAsk(){const f=SH.list[SH.at],P=el('gamePrompt');P.className='gamePrompt picAsk';P.innerHTML=em(f.e)+`<span>${f.name}</span>`;
+ [...SH.host.querySelector('.shopList').children].forEach((c,i)=>{c.classList.toggle('now',i===SH.at);c.classList.toggle('done',i<SH.at)});shopNeed();ask('Find the food I say.',[f.say])}
+function shopRound(){const host=el('gameChoices');if(!SH||SH.host!==host||!host.querySelector('.shelf')){shopBuild(host);shopSwipe(host.querySelector('.shelf'))}
+ const free=gmode==='free',lst=host.querySelector('.shopList'),pay=host.querySelector('.payBtn'),P=el('gamePrompt');
  host.querySelector('.cartPile').replaceChildren();host.querySelector('.cart').classList.remove('away');host.querySelector('.cartBadge').textContent='0';
- SH.n=0;SH.got=new Set();SH.list=[];pay.disabled=true;pay.classList.remove('go');lst.hidden=free;lst.replaceChildren();P.className='gamePrompt';
- if(free){SH.goal=[6,12,20][level];P.textContent='Fill the cart';lastPrompt=['Fill up the cart.'];shopAisle(SH.aisle,false);speak([...hello,...(rounds?[]:lastPrompt)])}
+ SH.n=0;SH.at=0;SH.list=[];SH.dir=1;pay.disabled=true;pay.classList.remove('go');lst.hidden=free;lst.replaceChildren();P.className='gamePrompt';
+ if(free){SH.goal=[6,12,20][level];P.textContent='Fill the cart';shopAisle(SH.aisle,false);ask('Fill up the cart.')}
  else{const here=ALLFOOD.filter(f=>f.aisle===SH.aisle),other=(SH.aisle+1+rand(AISLES.length-1))%AISLES.length;
   const from=level===0?here:level===1?[...here,...ALLFOOD.filter(f=>f.aisle===other)]:ALLFOOD;SH.list=shuffle(from).slice(0,[3,4,6][level]);
-  SH.list.forEach(f=>lst.append(div('listItem',em(f.e))));P.textContent='Find your list';shopAisle(SH.aisle,false);
-  lastPrompt=['Find the food on your list.',...SH.list.map(f=>f.say)];speak([...hello,...(rounds?[]:[lastPrompt[0]]),...SH.list.map(f=>f.say)])}}
-function shopTap(b,f){if(locked)return;const free=gmode==='free',host=SH.host;
- if(!free){if(!SH.list.includes(f)||SH.got.has(f)){miss(b,SH.list.filter(x=>!SH.got.has(x)).map(x=>x.say));return}SH.got.add(f);host.querySelector('.shopList').children[SH.list.indexOf(f)].classList.add('done');lastPrompt=['Find the food on your list.',...SH.list.filter(x=>!SH.got.has(x)).map(x=>x.say)]}
+  SH.list.forEach(f=>lst.append(div('listItem',em(f.e))));shopAisle(SH.aisle,false);shopAsk()}}
+function shopTap(b,f){if(locked||Date.now()-(SH.swiped||0)<350)return;const free=gmode==='free',host=SH.host;
+ if(!free&&f!==SH.list[SH.at]){miss(b,[SH.list[SH.at].say]);return}
  el('gameFeedback').textContent='';misses=0;const n=++SH.n,it=div('cartItem',em(f.e)),pay=host.querySelector('.payBtn');it.style.visibility='hidden';host.querySelector('.cartPile').append(it);
- note(n-1,n>10?196:392);wobble(b,.12);speak(f.say);
+ note(n-1,n>10?196:392);wobble(b,.12);if(free)speak(f.say);
  flyTo(b.querySelector('.em'),it,em(f.e),()=>{it.style.visibility='';thunk();wobble(host.querySelector('.cart'),.04)});
- const badge=host.querySelector('.cartBadge');badge.textContent=n;wobble(badge,.3);shopNeed();
+ const badge=host.querySelector('.cartBadge');badge.textContent=n;wobble(badge,.3);
  if(free){pay.disabled=false;if(n>=SH.goal)pay.classList.add('go');if(n>=20){locked=true;later(shopCheckout,1100)}}
- else if(SH.got.size===SH.list.length){locked=true;later(shopCheckout,1200)}}
+ else{SH.at++;[...host.querySelector('.shopList').children].forEach((c,i)=>{c.classList.toggle('done',i<SH.at);c.classList.toggle('now',i===SH.at)});
+  if(SH.at>=SH.list.length){locked=true;later(shopCheckout,1200)}else later(shopAsk,850)}}
 function shopCheckout(){locked=true;clearTimeout(timer);const host=SH.host,pay=host.querySelector('.payBtn'),items=[...host.querySelector('.cartPile').children],n=items.length,step=n>10?170:260;
  pay.classList.remove('go');speak(['Time to check out!']);hud(0);
  items.forEach((it,i)=>after(()=>{flyTo(it,pay,it.innerHTML);it.style.visibility='hidden';beep();hud(i+1);wobble(pay,.12);host.querySelector('.cartBadge').textContent=n-i-1},1300+i*step));

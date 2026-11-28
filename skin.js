@@ -1,4 +1,7 @@
 'use strict';
+/* iPhone: never zoom the page (pinch or double tap), so it can't get stuck zoomed in */
+for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 /* Draws the progress ring around the timer clock. Read-only: it only looks at the timer state from app.js. */
 (()=>{
  const clock=document.getElementById('clock'),next=document.getElementById('next');
