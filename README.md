@@ -1,0 +1,6 @@
+# Rya's Bedtime v2
+Deploy these files at the root of your existing Vercel project (framework Other, no build command). Open HTTPS URL in Safari, Share > Add to Home Screen. If the old icon persists, remove and re-add the home screen shortcut. Close and reopen old app after deployment.
+
+Edit routine & voices: edit titles, minutes before each message, text, order, and add/delete steps. Zero minutes plays immediately. Next countdown starts after announcement finishes. Default timings: immediate play warning, 5 minutes to tub, 15 to teeth/hair/jammies, 10 to bedtime; editable. Settings stored on this device, not synced. Three bundled synthetic voices for exact default messages. Custom messages use iPhone speech synthesis (may be blocked); record your own message per step for audio-file playback. Recordings override text and selected voice until removed. Test before starting. Microphone permission required; recordings stored locally, max 30 seconds and browser storage limits apply. If playback fails, use Play message to retry or Reset. Keep app open and volume up; lock/background can delay or prevent audio. Screen wake lock attempted when supported. No API key or server needed.
+
+Validation: JavaScript syntax, bundled MP3 decode, ZIP integrity. iPhone behavior not verified.
