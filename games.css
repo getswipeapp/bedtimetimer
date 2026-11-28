@@ -46,6 +46,7 @@ body.inGame{overflow:hidden}
 #gameTitle{margin:0!important;font-size:12px!important;letter-spacing:.08em;text-transform:uppercase;opacity:.7;font-weight:800}
 .gamePrompt{font-size:clamp(20px,5.6vw,27px);font-weight:800;text-align:center;line-height:1.15;min-height:32px;white-space:pre-wrap}
 .gamePrompt.bigNum{font-size:64px;line-height:54px;min-height:54px}
+.gamePrompt:empty{display:none}
 .gameChoices{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:center;overflow-y:auto;padding:6px 2px 12px}
 .gameChoice{position:relative;min-height:104px;border-radius:24px;border:0;display:grid;place-items:center;padding:0;font:inherit;font-size:clamp(44px,13vw,72px);font-weight:800;overflow:hidden;transition:transform .12s}
 .gameChoice svg{width:80px;height:80px}
@@ -67,6 +68,28 @@ body.inGame{overflow:hidden}
 #gameOptsDone{min-height:52px;border-radius:16px;border:0;background:#fff;color:#28264f;font-weight:800;font-size:17px}
 .gameSpark{position:fixed;width:9px;height:9px;border-radius:3px;z-index:9;pointer-events:none;animation:gameBurst .7s ease-out forwards}
 .flyer{position:fixed;z-index:8;pointer-events:none}.flyer svg{width:100%;height:100%;display:block}
+/* the big card that shows what to find */
+.findScene{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:0}
+.findScene .gameChoices{align-content:start;padding-top:4px}
+.askCard{flex:none;align-self:center;min-width:150px;height:clamp(120px,19vh,160px);min-height:0;padding:10px 22px;border:0;border-radius:32px;background:#fff;color:inherit;display:flex;align-items:center;justify-content:center;gap:12px;font:inherit;font-weight:900;box-shadow:0 6px 0 #00000026}
+.askCard b{font-size:clamp(76px,13vh,104px);line-height:1}
+.askCard.listen svg{width:72px;height:72px}
+.askCard.pic{font-size:clamp(76px,13vh,104px)}.askCard.pic span{font-size:28px;text-transform:capitalize}
+.askCard.many{flex-wrap:wrap;align-content:center;gap:6px;max-width:100%;height:auto;min-height:clamp(120px,19vh,160px)}
+.askCard.many.few{font-size:60px}.askCard.many.some{font-size:46px;max-width:310px}.askCard.many.lots{font-size:32px}
+.askCard.seq{gap:18px}.askCard.seq b{font-size:clamp(54px,9vh,72px)}.askCard.seq .q{color:#E8453C}
+#gameScreen[data-game=abc] .askCard{background:#FFC928;border:4px solid #1B1B1F;box-shadow:0 7px 0 #1B1B1F}
+#gameScreen[data-game=number] .askCard{background:#ffffffd9;border:5px solid #4FB6C2;box-shadow:none;border-radius:40px}
+#gameScreen[data-game=shape] .askCard{background:#FFFDF6;box-shadow:0 6px 0 #8DBFD4}
+#gameScreen[data-game=shape] .askCard.hole{width:clamp(150px,22vh,190px);height:clamp(150px,22vh,190px);border:5px dashed #23324A;background:#ffffffb3;box-shadow:none;padding:14px;transition:transform .15s,background .15s}
+.askCard.hole svg{width:100%;height:100%;opacity:.28}
+.askCard.hole.over{transform:scale(1.08);background:#FFE9A8}
+.askCard.hole.filled{border-style:solid;border-color:#E0A800;background:#FFE9A8}.askCard.hole.filled svg{opacity:1}
+#gameScreen[data-game=shape] .findScene .gameChoices{overflow:visible}
+#gameScreen[data-game=shape] .gameChoice{touch-action:none}
+.gameChoice.lift{transition:none;z-index:5;box-shadow:0 14px 18px #0000003d!important}
+#gameScreen[data-game=color] .askCard{background:#fff;border:2px solid #E6DFD2;box-shadow:0 5px 0 #E6DFD2}
+
 /* pictures */
 .em{width:1em;height:1em;display:inline-block;vertical-align:middle;flex:none;overflow:visible}
 .flyer{display:grid;place-items:center;line-height:1}
@@ -146,52 +169,50 @@ body.inGame{overflow:hidden}
 /* ---------- 3. Shopping — Market ---------- */
 #gameScreen[data-game=shop]{--ink:#23324A;background:linear-gradient(#D0272D 0 6px,transparent 0),#F7FBF5}
 #gameScreen[data-game=shop] .gamePrompt.bigNum{color:#D0272D}
+#gameScreen[data-game=shop] .gameFeedback{display:none}
 .shopHost{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0}
-.aisles{flex:none;display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;margin:0 -14px;padding-left:14px;padding-right:14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.aisles::-webkit-scrollbar{display:none}
-.aisle{flex:none;width:66px;height:66px;min-height:0;border-radius:20px;border:3px solid transparent;background:var(--tint);color:#23324A;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;font-size:11px;font-weight:900;box-shadow:0 4px 0 #0000001f;transition:transform .15s}
-.aisle .em{font-size:36px}
-.aisle.on{border-color:#23324A;transform:translateY(-3px);background:#fff}
-.aisle.need{animation:need 1s ease-in-out infinite alternate}
-@keyframes need{to{box-shadow:0 0 0 5px #FFC93C,0 4px 0 #0000001f}}
-.shelf{flex:1;min-height:0;max-height:400px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:9px;padding:9px;border-radius:24px;background:var(--tint,#eee);box-shadow:inset 0 0 0 3px #0000000f}
-.food{position:relative;border:0;border-bottom:8px solid #C98A4B;border-radius:18px 18px 8px 8px;background:#fff;color:#23324A;padding:2px 2px 4px;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;box-shadow:0 3px 0 #8A5A2B;overflow:hidden;transition:transform .12s}
-.food .em{font-size:clamp(42px,8vh,68px)}
-.food span:not(.em){font-size:11px;font-weight:800;line-height:1.1;text-align:center}
-.food i{position:absolute;right:5px;top:5px;width:22px;height:22px;border-radius:50%;background:#0B7A3B;color:#fff;font:900 17px/22px system-ui,sans-serif;text-align:center}
+/* what she is shopping for: big picture, big word */
+.askCard.shopAsk{align-self:stretch;height:clamp(118px,18vh,160px);background:#FFF6C9;box-shadow:0 6px 0 #E5D48A;border:4px solid #D0272D;gap:16px;font-size:clamp(84px,13vh,112px);color:#23324A}
+.askCard.shopAsk span{font-size:clamp(30px,5vh,40px);line-height:1.05;text-align:left}
+.aisleSign{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.aisleSign span{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:40px;border-radius:14px;background:var(--tint,#eee);font-size:19px;font-weight:900;box-shadow:0 3px 0 #0000001a}
+.aisleSign span .em{font-size:28px}
+.aisleSign button{flex:none;width:52px;height:40px;min-height:0;border-radius:14px;border:0;background:#fff;color:#23324A;font:900 28px/1 system-ui,sans-serif;padding:0 0 4px;box-shadow:0 3px 0 #0000002b}
+.aisleSign button.need{background:#FFC93C;animation:pay .55s ease-in-out infinite alternate}
+.shelf{flex:1;min-height:0;max-height:420px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:8px;padding:8px;border-radius:24px;background:var(--tint,#eee);box-shadow:inset 0 0 0 3px #0000000f}
+.food{border:0;border-radius:18px;background:#fff;color:#23324A;padding:6px 2px 5px;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:center;gap:1px;box-shadow:0 3px 0 #0000001f;overflow:hidden;transition:transform .12s}
+.food .em{width:100%;height:100%;min-height:0}
+.food span{font-size:12px;font-weight:800;line-height:1.15;text-align:center;white-space:nowrap}
 .food:active{transform:scale(.93)}
-.shopList{flex:none;display:flex;justify-content:center;gap:8px;padding:6px 10px;border-radius:16px;background:#FFF6C9;box-shadow:0 3px 0 #E5D48A;align-self:center}
-.listItem{width:44px;height:44px;border-radius:12px;background:#fff;border:2px dashed #C9B768;display:grid;place-items:center;font-size:28px;transition:transform .2s}
-.listItem.now{border:3px solid #D0272D;transform:scale(1.15)}
-.listItem.done{background:#0B7A3B;border:2px solid #0B7A3B}.listItem.done .em{opacity:.35}
-.shopBottom{flex:none;display:flex;align-items:flex-end;gap:8px;margin-top:38px}
-.cart{flex:1;position:relative;max-width:300px;aspect-ratio:340/150;transition:transform .6s ease-in}
-.cart.away{transform:translateX(140%)}
+.shopBottom{flex:none;display:flex;align-items:flex-end;justify-content:center;gap:10px;margin-top:30px}
+.cart{flex:1;position:relative;max-width:250px;aspect-ratio:340/150;transition:transform .6s ease-in}
+.cart.away{transform:translateX(160%)}
 .cartBack,.cartFront{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .cartFront{z-index:2}
 .cartPile{position:absolute;left:19%;right:20%;bottom:35%;display:flex;flex-wrap:wrap-reverse;justify-content:center;z-index:1}
-.cartItem{width:16.66%;aspect-ratio:1;display:grid;place-items:center;font-size:clamp(20px,7.2vw,29px)}
-.cartBadge{position:absolute;right:2%;top:-14px;min-width:42px;height:42px;border-radius:21px;background:#D0272D;color:#fff;display:grid;place-items:center;font-size:23px;font-weight:900;z-index:3;padding:0 8px;box-shadow:0 3px 0 #8E1419}
-.payBtn{flex:none;width:78px;height:78px;min-height:0;border-radius:24px;border:0;background:#0B7A3B;box-shadow:0 5px 0 #06502A;display:grid;place-items:center;padding:0;font-size:42px;transition:opacity .2s}
+.cartItem{width:16.66%;aspect-ratio:1;display:grid;place-items:center;font-size:clamp(18px,6vw,25px)}
+.cartBadge{position:absolute;right:0;top:-14px;min-width:40px;height:40px;border-radius:20px;background:#D0272D;color:#fff;display:grid;place-items:center;font-size:22px;font-weight:900;z-index:3;padding:0 8px;box-shadow:0 3px 0 #8E1419}
+.payBtn{flex:none;width:72px;height:72px;min-height:0;border-radius:22px;border:0;background:#0B7A3B;box-shadow:0 5px 0 #06502A;display:grid;place-items:center;padding:0;font-size:40px;transition:opacity .2s}
 .payBtn:disabled{opacity:.35}
 .payBtn.go{animation:pay .7s ease-in-out infinite alternate}
 @keyframes pay{to{transform:scale(1.12)}}
 
 /* ---------- 4. Count With Me — Sleepy Bear ---------- */
 #gameScreen[data-game=count]{--bg:#DDF1E4;--ink:#1E3B2F;font-family:Fredoka,ui-rounded,system-ui,sans-serif}
-.bearScene{flex:1;min-height:0;display:flex;flex-direction:column;gap:4px;padding:0}
-.bearScene .gameChoices{gap:10px;padding:6px 2px}
-.bearScene .gameChoices.dense{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
-#gameScreen[data-game=count] .gameChoice{min-height:0;aspect-ratio:1;width:min(100%,104px);justify-self:center;border-radius:50%;background:#fff;box-shadow:0 5px 0 #B9D8C4;color:#B03A28;font-size:clamp(26px,9vw,46px)}
-#gameScreen[data-game=count] .dense .gameChoice{font-size:clamp(20px,6vw,30px);box-shadow:0 4px 0 #B9D8C4}
-#gameScreen[data-game=count] .gameChoice svg{width:70%;height:70%}
-#gameScreen[data-game=count] .gameChoice .em{font-size:clamp(30px,10vw,52px)}#gameScreen[data-game=count] .dense .gameChoice .em{font-size:clamp(22px,7vw,32px)}
-#gameScreen[data-game=count] .gameChoice:disabled{opacity:1}
-.bearMouth{position:absolute;left:50%;top:26%;width:30px;height:30px;margin-left:-15px}
-#gameScreen[data-game=count] .gameChoice.gone{background:none;box-shadow:inset 0 0 0 3px #9CC7AE;border-radius:50%}
-.bear{flex:none;position:relative;height:clamp(110px,21vh,170px);display:grid;place-items:end center;transform-origin:50% 100%}
-.bear svg{height:100%;width:auto;display:block}
+.bearScene{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;padding:0}
+.field{position:relative;flex:1;min-height:0;border-radius:30px;overflow:hidden;box-shadow:inset 0 0 0 4px #0000000d}
+.field.pond{background:radial-gradient(circle at 14% 16%,#5DB85A 0 22px,transparent 23px),radial-gradient(circle at 86% 80%,#5DB85A 0 28px,transparent 29px),radial-gradient(circle at 82% 14%,#7CCB5E 0 16px,transparent 17px),radial-gradient(ellipse at 50% 50%,#9BDCF5 0 55%,#7CCBEB 56% 66%,#BFE3C9 67%)}
+.field.bush{background:radial-gradient(circle at 20% 24%,#4FA56B 0 90px,transparent 91px),radial-gradient(circle at 78% 30%,#3F9A5C 0 110px,transparent 111px),radial-gradient(circle at 30% 78%,#3F9A5C 0 120px,transparent 121px),radial-gradient(circle at 80% 82%,#4FA56B 0 100px,transparent 101px),#5DB075}
+.field.shelf{background:linear-gradient(#0000 calc(100% - 12px),#A9691B 0) 0 0/100% 25%,#F6E2BE}
+.field.picnic{background:repeating-conic-gradient(#F47C7C 0 25%,#FFF4F0 0 50%) 0 0/72px 72px}
+.treat{position:absolute;border:0;padding:0;min-height:0;background:none;display:grid;place-items:center;filter:drop-shadow(0 4px 0 #0000002e);animation:bob 2.4s ease-in-out infinite alternate}
+.treat:active{transform:scale(.92)}
+.mark{position:absolute;transform:translate(-50%,-50%);font-weight:700;color:#fff;text-shadow:0 2px 0 #1E3B2F99,0 0 8px #1E3B2F66;pointer-events:none;animation:pop .3s ease-out}
+.bear{flex:none;position:relative;height:clamp(120px,22vh,180px);display:grid;place-items:end center;transform-origin:50% 100%;transform:scaleX(var(--fat,1));transition:transform .3s}
+.bear svg{height:100%;width:auto;display:block;transform-origin:50% 100%;transition:transform .12s}
+.bear.chomp svg{transform:scale(1.07,.94)}
 .bear.good svg{filter:drop-shadow(0 0 12px #F7C948)}
+.bearMouth{position:absolute;left:50%;top:26%;width:30px;height:30px;margin-left:-15px}
 .bearNum{position:absolute;left:0;right:0;bottom:6%;text-align:center;font-size:clamp(40px,9vh,64px);line-height:1;font-weight:700;color:#B03A28}
 
 /* ---------- 5. ABC Pop — Toy Box ---------- */
@@ -217,7 +238,7 @@ body.inGame{overflow:hidden}
 #gameScreen[data-game=number] .gameChoice.good{background:#FFD23F;border-color:#E0A800;color:#4A3500}
 
 /* ---------- 7. Shape Adventure — Paper Sunset ---------- */
-#gameScreen[data-game=shape]{--ink:#23324A;font-family:'Baloo 2',ui-rounded,system-ui,sans-serif;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 200' preserveAspectRatio='none'%3E%3Cpath d='M0 70Q110 0 230 60T390 40V200H0Z' fill='%237CC68D'/%3E%3Cpath d='M0 120Q120 60 240 120T390 102V200H0Z' fill='%234FA56B'/%3E%3Cpath d='M0 170Q150 122 390 166V200H0Z' fill='%232F7D4E'/%3E%3C/svg%3E") bottom/100% 150px no-repeat,radial-gradient(circle at 80% 27%,#FBC15E 0 30px,#F7A531 31px 42px,transparent 43px),#BFE3F2}
+#gameScreen[data-game=shape]{--ink:#23324A;font-family:'Baloo 2',ui-rounded,system-ui,sans-serif;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 200' preserveAspectRatio='none'%3E%3Cpath d='M0 70Q110 0 230 60T390 40V200H0Z' fill='%237CC68D'/%3E%3Cpath d='M0 120Q120 60 240 120T390 102V200H0Z' fill='%234FA56B'/%3E%3Cpath d='M0 170Q150 122 390 166V200H0Z' fill='%232F7D4E'/%3E%3C/svg%3E") bottom/100% 150px no-repeat,radial-gradient(circle at 86% 64%,#FBC15E 0 30px,#F7A531 31px 42px,transparent 43px),#BFE3F2}
 #gameScreen[data-game=shape] .gameChoice{background:#FFFDF6;border-radius:28px;box-shadow:0 6px 0 #8DBFD4}
 #gameScreen[data-game=shape] .gameChoice.good{background:#FFE9A8;box-shadow:0 6px 0 #E0A800}
 #gameScreen[data-game=shape] .gameFoot{color:#fff}
@@ -262,5 +283,6 @@ body.inGame{overflow:hidden}
 .drawStamps button.selected{outline:4px solid #3B2415}
 .drawCanvas{display:block;flex:1;min-height:0;max-width:100%;aspect-ratio:3/4;background:#fff;border-radius:10px;box-shadow:0 6px 0 #B98F5A,0 0 0 1px #0001;touch-action:none}
 
+@media(max-height:720px){.askCard.shopAsk{height:88px;font-size:64px;border-width:3px}.askCard.shopAsk span{font-size:26px}.shopBottom{margin-top:16px}.cart{max-width:170px}.payBtn{width:58px;height:58px;font-size:32px}.aisleSign span,.aisleSign button{height:34px}.shelf{min-height:200px}}
 @media(max-height:680px){.gameChoice{min-height:86px}.navBtn,#effect #closeEffect{width:56px;height:56px;min-height:56px}.gameTop{min-height:56px}.cart{margin-top:30px}}
 @media(prefers-reduced-motion:reduce){.gameChoice,.tApple,.tFly,.tStars circle{animation:none!important}}

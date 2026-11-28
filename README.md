@@ -38,3 +38,9 @@ All game pictures are now drawn artwork in art.js (100 illustrations: 63 foods, 
 
 ## V5.2
 Shopping defaults back to "Find the food": one food is asked at a time, with its picture. Swipe the shelf left or right to change aisle. Device-voice lines no longer stall. Page zoom is disabled (viewport + touch-action). Memory Match uses a simple flip, shows a mismatch longer, and highlights each matched pair before moving on. Number Pop starts at 1 to 5 with dots under each number, three choices, and says the number she tapped when it is wrong.
+
+## V5.3
+Counting never skips or cuts a number: in Apple Tree and Count With Me the next tap waits until the number has been spoken. ABC Pop, Number Pop, Shape Adventure and Color Splash show the target on a large card above the choices (tap it to hear it again). ABC Pop has 4, 6 or 8 letters; Shape Adventure 4 or 6 shapes that can be tapped or dragged into a large hole. Count With Me is now a scene (picnic, honey shelf, pond, berry bush) with treats scattered around; the bear gets rounder as he eats.
+
+## V5.4
+Shopping screen simplified: one large card shows the food being asked for (tap it to hear it again); the aisle buttons and the item list are gone. A slim sign names the current aisle with left/right arrows; swiping the shelf also changes aisle, and an arrow pulses when the food is in another aisle. Food labels no longer get cut off.

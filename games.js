@@ -79,7 +79,7 @@ const GAMES={
  count:{name:'Count With Me',levels:['1 to 5','6 to 10','11 to 20'],modes:[['Count up','up'],['Count down','down']],mode:'up'},
  abc:{name:'ABC Pop',levels:LV,modes:[MIX,FIND,['A is for…','pic'],LEARN],mode:'mix'},
  number:{name:'Number Pop',levels:['1 to 5','1 to 10','1 to 20'],modes:[FIND,['How many?','many'],MIX,['Missing number','missing'],['Count back','back'],LEARN],mode:'find',level:0},
- shape:{name:'Shape Adventure',levels:LV,modes:[MIX,FIND,['Drag to match','drag'],LEARN],mode:'mix'},
+ shape:{name:'Shape Adventure',levels:LV,modes:[['Tap or drag','find'],LEARN],mode:'find'},
  color:{name:'Color Splash',levels:LV,modes:[FIND,LEARN]},
  memory:{name:'Memory Match',levels:['3 pairs','6 pairs','8 pairs']},
  draw:{name:'Drawing Pad'}
@@ -151,17 +151,21 @@ el('gameVoice').onchange=async()=>{await ready;if(!packDB||building)return;await
 /* ---------- speech + sound ---------- */
 let speaking=false,pending=null,watch=0,liveU=null;
 function silence(){speechToken++;pending=null;speaking=false;clearTimeout(watch);gameAudio.pause();gameAudio.onended=null;gameAudio.onerror=null;try{speechSynthesis.cancel()}catch{}}
-/* speak(parts) never cuts a line off: if something is still playing, the newest request waits its turn (older waiting ones are dropped,
-   so fast tapping hears "one … five", not five chopped words). speak(parts,true) interrupts. */
-function speak(parts,now){parts=Array.isArray(parts)?parts:[parts];if(!parts.length)return;if(speaking&&!now){pending=parts;return}silence();run(parts)}
-function run(parts){const t=speechToken;let i=0;speaking=true;
+/* speak(parts) never cuts a line off: if something is still playing, the newest request waits its turn. speak(parts,true) interrupts. */
+function speak(parts,now,done){parts=Array.isArray(parts)?parts:[parts];if(!parts.length){done&&done();return}if(speaking&&!now){pending={parts,done};return}silence();run(parts,done)}
+function run(parts,done){const t=speechToken;let i=0;speaking=true;
  function next(){if(t!==speechToken)return;clearTimeout(watch);
-  if(mode==='announcing'||i>=parts.length){speaking=false;if(pending){let p=pending;pending=null;run(p)}return}
+  if(mode==='announcing'||i>=parts.length){speaking=false;done&&done();if(pending){let p=pending;pending=null;run(p.parts,p.done)}return}
   const text=parts[i++],src=(gpacks[game]&&gpacks[game].get(text))||cache.get(text);let used=false;const go=()=>{if(!used){used=true;next()}};
   watch=setTimeout(go,src?5000:Math.min(6000,1300+text.length*95));
   const robot=()=>{if(t!==speechToken||used)return;try{let u=new SpeechSynthesisUtterance(text);liveU=u;u.lang='en-US';u.rate=.9;u.onend=go;u.onerror=go;speechSynthesis.speak(u)}catch{go()}};
   if(src){gameAudio.src=src;gameAudio.onended=go;gameAudio.onerror=robot;gameAudio.play().catch(robot)}else robot()}
  next()}
+/* Counting: every number is said in full and in order. The next tap waits until the number has been spoken. */
+let gate=0;
+function sayNum(parts){const t0=Date.now();gate=t0+4500;speak(parts,false,()=>{gate=t0+450})}
+const waiting=()=>Date.now()<gate;
+function notYet(b){if(b&&!calm())b.animate([{transform:'rotate(0)'},{transform:'rotate(-7deg)'},{transform:'rotate(7deg)'},{transform:'rotate(0)'}],{duration:220})}
 function ctx(){try{ac ||=new (window.AudioContext||window.webkitAudioContext)();ac.resume();return ac}catch{return null}}
 function sound(type){try{if(!ctx())return;let notes=type==='correct'?[523,659,784]:type==='match'?[440,660,880]:type==='count'?[460+Math.random()*170]:type==='retry'?[300]:[250+Math.random()*300];notes.forEach((f,i)=>{let o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.10;o.type=type==='tap'?'triangle':'sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(type==='tap'?f*.5:f*1.08,t+.12);g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.001,t+.17);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.18)})}catch{}}
 function tone(f,o={}){try{if(!ctx())return;let t=ac.currentTime+(o.t||0),d=o.d||.25,osc=ac.createOscillator(),g=ac.createGain();osc.type=o.type||'sine';osc.frequency.setValueAtTime(f,t);if(o.to)osc.frequency.exponentialRampToValueAtTime(o.to,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(o.g||.1,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);osc.connect(g);g.connect(ac.destination);osc.start(t);osc.stop(t+d+.03)}catch{}}
@@ -221,40 +225,52 @@ function newRound(){
  if(game==='draw'){drawing();return}
  findRound(list)}
 
-/* ABC Pop, Number Pop, Shape Adventure, Color Splash: several kinds of round each */
-const MIXES={abc:['find','find','pic'],number:['find','many','missing','back'],shape:['find','find','drag']};
+/* ABC Pop, Number Pop, Shape Adventure, Color Splash.
+   The thing to find sits on a big card above the choices (tap the card to hear it again).
+   Shapes can be tapped or dragged into the hole. */
+const MIXES={abc:['find','find','pic'],number:['find','many','missing','back']};
+const CHOICES={abc:[4,6,8],shape:[4,6,6],color:[4,6,8],number:[3,4,4]};
+const EAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10zM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/></svg>';
 function findRound(list){
- const P=el('gamePrompt'),n=(game==='color'?[4,6,8]:game==='number'?[3,4,4]:[3,4,6])[level],old=target,p=pool();
- let kind=gmode;if(kind==='mix'){do{kind=pick(MIXES[game])}while(MIXES[game].length>2&&kind===roundKind&&Math.random()<.6)}roundKind=kind;
- const learn=kind==='learn';let instr='',say=[],reveal=null;
+ const P=el('gamePrompt'),n=CHOICES[game][level],old=target,p=pool();
+ let kind=gmode;if(!['find','learn','mix','pic','many','missing','back'].includes(kind))kind='find';
+ if(kind==='mix'){const ks=MIXES[game]||['find'];do{kind=pick(ks)}while(ks.length>2&&kind===roundKind&&Math.random()<.6)}
+ const max=[5,10,20][level];if(game==='number'&&level===0&&gmode==='mix'&&(kind==='missing'||kind==='back'))kind='many';
+ roundKind=kind;const learn=kind==='learn';let instr='',say=[],reveal=null;
  const choose=(pl,t)=>{target=t;options=shuffle([t,...shuffle(pl.filter(x=>x!==t)).slice(0,n-1)])},fresh=pl=>pick(pl.filter(x=>x!==old));
- P.replaceChildren();
+ list.className='findScene';const card=document.createElement('button'),grid=div('gameChoices');card.className='askCard';card.setAttribute('aria-label','Hear it again');card.onclick=()=>speak(lastPrompt,true);list.append(card,grid);
+ P.className='gamePrompt';P.textContent='';
  if(game==='abc'){choose(p,fresh(p));const U=target.toUpperCase();
-  if(learn){instr='Tap a letter to hear it.';P.textContent='Tap and listen'}
-  else if(kind==='pic'){say=[isFor(U)];P.className='gamePrompt picAsk';P.innerHTML=em(ABC[U][0])+`<span>${ABC[U][1]}</span>`}
-  else{instr='Find the letter I say.';say=[spoken(target)];P.className='gamePrompt target';P.textContent=target}}
- else if(game==='number'){const max=[5,10,20][level],all=nums.slice(0,max);if(level===0&&gmode==='mix'&&(kind==='missing'||kind==='back'))kind=roundKind='many';
-  if(learn){choose(p,pick(p));instr='Tap a number to hear it.';P.textContent='Tap and listen'}
-  else if(kind==='many'){const t=1+rand(max);choose(all,String(t));instr='How many?';reveal=[`${t}.`];P.className='gamePrompt manyAsk'+(t>10?' dense':'');P.innerHTML=em(pick(HOWMANY)).repeat(t)}
-  else if(kind==='missing'){const t=2+rand(max-2);choose(all,String(t));instr='Which number is missing?';reveal=[`${t}.`];P.textContent=`${t-1}   ?   ${t+1}`}
-  else if(kind==='back'){const t=1+rand(max-2);choose(all,String(t));instr='What comes next?';reveal=[`${t}.`];P.textContent=`${t+2}   ${t+1}   ?`}
-  else{choose(p,fresh(p));instr='Find the number I say.';say=[`${target}.`];P.className='gamePrompt target';P.textContent=target}}
+  if(learn){instr='Tap a letter to hear it.';card.innerHTML=EAR;card.classList.add('listen')}
+  else if(kind==='pic'){say=[isFor(U)];card.classList.add('pic');card.innerHTML=em(ABC[U][0])+`<span>${ABC[U][1]}</span>`}
+  else{instr='Find the letter I say.';say=[spoken(target)];card.innerHTML=`<b>${target}</b>`}}
+ else if(game==='number'){const all=nums.slice(0,max);
+  if(learn){choose(p,pick(p));instr='Tap a number to hear it.';card.innerHTML=EAR;card.classList.add('listen')}
+  else if(kind==='many'){const t=1+rand(max);choose(all,String(t));instr='How many?';reveal=[`${t}.`];card.classList.add('many',t>10?'lots':t>5?'some':'few');card.innerHTML=em(pick(HOWMANY)).repeat(t)}
+  else if(kind==='missing'){const t=2+rand(max-2);choose(all,String(t));instr='Which number is missing?';reveal=[`${t}.`];card.classList.add('seq');card.innerHTML=`<b>${t-1}</b><b class="q">?</b><b>${t+1}</b>`}
+  else if(kind==='back'){const t=1+rand(max-2);choose(all,String(t));instr='What comes next?';reveal=[`${t}.`];card.classList.add('seq');card.innerHTML=`<b>${t+2}</b><b>${t+1}</b><b class="q">?</b>`}
+  else{choose(p,fresh(p));instr='Find the number I say.';say=[`${target}.`];card.innerHTML=`<b>${target}</b>`}}
  else if(game==='shape'){choose(p,fresh(p));
-  if(learn){instr='Tap a shape to hear its name.';P.textContent='Tap and listen'}
-  else{const drag=kind==='drag';instr=drag?'Drag the matching shape.':'Find the shape I say.';say=[spoken(target)];let icon=div(drag?'drop':'');icon.id='shapeDrop';icon.innerHTML=shape(target,'#23324A',true);P.append(icon)}}
+  if(learn){instr='Tap a shape to hear its name.';card.innerHTML=EAR;card.classList.add('listen')}
+  else{instr='Find the shape I say.';say=[spoken(target)];card.classList.add('hole');card.innerHTML=shape(target,'#23324A',true)}}
  else{choose(p,fresh(p));paint=rand(PAINTABLE.length);
-  if(learn){instr='Tap a color to hear its name.';P.textContent='Tap and listen'}
-  else{instr='Find the color I say.';say=[`${target}.`];P.textContent=target}}
+  if(learn)instr='Tap a color to hear its name.';else{instr='Find the color I say.';say=[`${target}.`]}card.innerHTML=EAR;card.classList.add('listen')}
  ask(instr,say);
- options.forEach((x,i)=>{let b=chooseButton(x,(b,v)=>{if(locked)return;
+ const right=(b,v)=>{if(kind==='pic')b.innerHTML=em(ABC[v.toUpperCase()][0]);
+   if(game==='shape'){locked=true;const art=b.innerHTML;flyTo(b,card,art,()=>{card.classList.add('filled');card.innerHTML=art;wobble(card,.1)});b.style.visibility='hidden';b.style.transform='';success(card,reveal,2300)}else success(b,reveal)};
+ const wrong=(b,v)=>{miss(b,say);if(game==='number'&&misses)speak(`${v}.`)};
+ options.forEach((x,i)=>{let b=chooseButton(x,(b,v)=>{if(locked||Date.now()-(b.dragged||0)<400)return;
    if(learn){reward(b);sound('tap');b.classList.add('good');if(game==='abc'){speak(isFor(v.toUpperCase()));b.innerHTML=em(ABC[v.toUpperCase()][0])}else speak(spoken(v));later(newRound,1600);return}
-   if(v===target){if(kind==='pic')b.innerHTML=em(ABC[v.toUpperCase()][0]);success(b,reveal)}else{miss(b,say);if(game==='number'&&misses)speak(`${v}.`)}},i);
-  if(game==='shape'&&kind==='drag'){let x0,y0,dragged=false;b.style.touchAction='none';
-   b.onpointerdown=e=>{x0=e.clientX;y0=e.clientY;dragged=false;b.setPointerCapture(e.pointerId)};
-   b.onpointermove=e=>{if(!b.hasPointerCapture(e.pointerId))return;let dx=e.clientX-x0,dy=e.clientY-y0;if(Math.hypot(dx,dy)>8)dragged=true;if(dragged){b.style.transform=`translate(${dx}px,${dy}px)`;b.style.position='relative';b.style.zIndex='3'}};
-   b.onpointerup=e=>{b.style.transform='';b.style.zIndex='';if(!dragged)return;let r=el('shapeDrop').getBoundingClientRect();if(e.clientX>=r.left-20&&e.clientX<=r.right+20&&e.clientY>=r.top-20&&e.clientY<=r.bottom+20)b.click();b.onclickGuard=true;setTimeout(()=>b.onclickGuard=false,100)};
-   b.onpointercancel=()=>{b.style.transform='';b.style.zIndex=''};let click=b.onclick;b.onclick=e=>{if(!b.onclickGuard)click(e)}}
-  list.append(b)})}
+   v===target?right(b,v):wrong(b,v)},i);
+  if(game==='shape'&&!learn){let x0=0,y0=0,moved=false;b.style.touchAction='none';
+   b.addEventListener('pointerdown',e=>{if(locked)return;x0=e.clientX;y0=e.clientY;moved=false;try{b.setPointerCapture(e.pointerId)}catch{}b.classList.add('lift')});
+   b.addEventListener('pointermove',e=>{if(!b.classList.contains('lift'))return;const dx=e.clientX-x0,dy=e.clientY-y0;if(Math.hypot(dx,dy)>8)moved=true;if(moved)b.style.transform=`translate(${dx}px,${dy}px) scale(1.1)`;
+    const r=card.getBoundingClientRect();card.classList.toggle('over',moved&&e.clientX>r.left-30&&e.clientX<r.right+30&&e.clientY>r.top-30&&e.clientY<r.bottom+30)});
+   const drop=e=>{if(!b.classList.contains('lift'))return;b.classList.remove('lift');const over=card.classList.contains('over');card.classList.remove('over');if(!moved){b.style.transform='';return}b.dragged=Date.now();
+    if(over&&!locked&&x===target){right(b,x);return}
+    b.style.transition='transform .25s';b.style.transform='';setTimeout(()=>{b.style.transition=''},260);if(over&&!locked)wrong(b,x)};
+   b.addEventListener('pointerup',drop);b.addEventListener('pointercancel',drop)}
+  grid.append(b)})}
 
 /* Memory Match — animal cards one round, food cards the next */
 function flip(b,up){if(calm()){b.classList.toggle('up',up);return}b.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:130,easing:'ease-in'}).onfinish=()=>{b.classList.toggle('up',up);b.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:130,easing:'ease-out'})}}
@@ -269,16 +285,24 @@ function memory(){const list=el('gameChoices'),n=[3,6,8][level],animals=rounds%2
    else later(()=>{flip(a.b,false);flip(b,false);locked=false},1400)};
   list.append(b)})}
 
-/* Count With Me — feed the bear something different each round, counting up or down */
+/* Count With Me — the bear's treats are scattered around a different place each round (pond, berry bush, honey shelf, picnic).
+   Each one she taps flies into his mouth; he gets rounder as he eats, and every number is spoken in order. */
+const BEAR_PLACE={fish:'pond',strawberry:'bush',blueberries:'bush',honey:'shelf',apple:'picnic',cookie:'picnic',carrot:'picnic',banana:'picnic'};
 function count(){const down=gmode==='down',n=([1,6,11][level])+rand([5,5,10][level]),host=el('gameChoices'),treat=BEARFOOD[rounds%BEARFOOD.length];host.className='bearScene';
- const grid=div('gameChoices countGrid'+(n>10?' dense':'')),bear=div('bear',`<svg viewBox="0 0 220 150" aria-hidden="true"><ellipse cx="110" cy="118" rx="92" ry="64" fill="#A9714B"/><ellipse cx="110" cy="124" rx="56" ry="46" fill="#FFF4E0"/><ellipse cx="34" cy="92" rx="18" ry="30" fill="#A9714B" transform="rotate(24 34 92)"/><ellipse cx="186" cy="92" rx="18" ry="30" fill="#A9714B" transform="rotate(-24 186 92)"/><g transform="translate(72 -8) scale(.76)">${BEAR_FACE}</g></svg><i class="bearMouth"></i><span class="bearNum"></span>`);
- host.append(grid,bear);const num=bear.querySelector('.bearNum'),mouth=bear.querySelector('.bearMouth');let left=n;num.textContent=down?n:0;
- el('gamePrompt').textContent=down?'Count down':'Count with me';ask(down?'Count down.':'Count with me.');
- for(let i=0;i<n;i++){let b=document.createElement('button');b.className='gameChoice';b.innerHTML=em(treat);b.setAttribute('aria-label','Number '+(i+1));
-  b.onclick=()=>{if(locked||counted.has(i))return;counted.add(i);flyTo(b,mouth,em(treat),()=>{munch();wobble(bear)});b.disabled=true;b.classList.add('gone');
-   if(down){left--;note(left);b.textContent='';num.textContent=left;if(left)speak(`${left}.`);else{locked=true;later(()=>success(bear,['All gone!']),900)}}
-   else{const k=counted.size;note(k-1);b.textContent=String(k);num.textContent=k;speak(`${k}.`);if(k===n){locked=true;later(()=>success(bear),1300)}}};
-  grid.append(b)}}
+ const field=div('field '+BEAR_PLACE[treat]),bear=div('bear',`<svg viewBox="0 0 220 150" aria-hidden="true"><ellipse class="tum" cx="110" cy="118" rx="92" ry="64" fill="#A9714B"/><ellipse class="tum" cx="110" cy="124" rx="56" ry="46" fill="#FFF4E0"/><ellipse cx="34" cy="92" rx="18" ry="30" fill="#A9714B" transform="rotate(24 34 92)"/><ellipse cx="186" cy="92" rx="18" ry="30" fill="#A9714B" transform="rotate(-24 186 92)"/><g transform="translate(72 -8) scale(.76)">${BEAR_FACE}</g></svg><i class="bearMouth"></i><span class="bearNum"></span>`);
+ host.append(field,bear);const num=bear.querySelector('.bearNum'),mouth=bear.querySelector('.bearMouth');let left=n,eaten=0;num.textContent=down?n:0;
+ el('gamePrompt').className='gamePrompt';el('gamePrompt').textContent='';ask(down?'Count down.':'Count with me.');
+ const W=field.clientWidth||340,H=field.clientHeight||380,cols=n<=4?2:n<=9?3:n<=16?4:5,rows=Math.ceil(n/cols),cw=W/cols,ch=H/rows,size=Math.min(104,Math.min(cw,ch)*.8);
+ shuffle(Array.from({length:cols*rows},(_,k)=>k)).slice(0,n).forEach((cell,i)=>{const cx=(cell%cols+.5)*cw+(Math.random()-.5)*(cw-size)*.7,cy=(Math.floor(cell/cols)+.5)*ch+(Math.random()-.5)*(ch-size)*.7;
+  let b=document.createElement('button');b.className='treat';b.innerHTML=em(treat);b.setAttribute('aria-label','Treat '+(i+1));b.style.cssText=`left:${cx-size/2}px;top:${cy-size/2}px;width:${size}px;height:${size}px;font-size:${size}px;animation-delay:-${(Math.random()*3).toFixed(2)}s`;
+  if(!calm())b.animate([{scale:'0'},{scale:'1.15',offset:.7},{scale:'1'}],{duration:340,delay:i*45,fill:'backwards',easing:'ease-out'});
+  b.onclick=()=>{if(locked||counted.has(i))return;if(waiting()){notYet(b);return}counted.add(i);eaten++;const k=down?--left:eaten;
+   flyTo(b,mouth,em(treat),()=>{munch();bear.classList.add('chomp');setTimeout(()=>bear.classList.remove('chomp'),200)});
+   bear.style.setProperty('--fat',1+eaten/n*.16);num.textContent=k;note(down?k:k-1,n>10?196:392);
+   const m=div('mark');m.textContent=down?'':k;m.style.cssText=`left:${cx}px;top:${cy}px;font-size:${Math.max(20,size*.5)}px`;field.append(m);b.remove();
+   if(down){if(k)sayNum([`${k}.`]);else{locked=true;later(()=>success(bear,['All gone!'],2600),700)}}
+   else{sayNum([`${k}.`]);if(k===n){locked=true;later(()=>success(bear,null,2400),1200)}}};
+  field.append(b)})}
 
 /* Apple Pop Classic — the original V3.3 game, left exactly as it was */
 function classicCount(){let n=1+Math.floor(Math.random()*[10,15,20][level]),list=el('gameChoices');list.classList.add('countGrid');showPrompt('Tap each apple',['Tap each apple.']);for(let i=0;i<n;i++){let b=document.createElement('button');b.className='gameChoice';b.innerHTML=apple();b.setAttribute('aria-label','Apple '+(i+1));b.onclick=()=>{if(locked||counted.has(i))return;counted.add(i);b.classList.add('counted');b.disabled=true;b.textContent=String(counted.size);reward(b);sound('count');locked=true;speak(`${counted.size}.`);if(counted.size===n){later(()=>success(b),1150)}else later(()=>{locked=false},650)};list.append(b)}}
@@ -361,9 +385,9 @@ function treeRound(){const host=el('gameChoices');if(!T||!T.st.isConnected||T.st
  let t=st.querySelector('.tTrack');t.replaceChildren();const per=dense?10:n,w=Math.min(52,Math.floor((358-6*(per-1))/per));
  for(let i=1;i<=n;i++){let c=div('tChipEl');c.textContent=i;c.style.cssText=`width:${w}px;height:${dense?26:52}px;font-size:${dense?15:Math.min(28,w*.62)}px;border-radius:${dense?9:16}px`;t.append(c)}
  tChip(0);hud(0);lastPrompt=[`Pick the ${fruit.name}.`];speak(lastPrompt);treeHint()}
-function treePick(b){if(!T||T.phase!=='pick'||b.classList.contains('off'))return;const S=session,n=++T.count,size=b.offsetWidth,x=parseFloat(b.style.left),y=parseFloat(b.style.top),slot=PILE[n-1],k=40/size,dx=slot[0]-(x+size/2),dy=slot[1]-(y+size/2),rot=rand(50)-25;
+function treePick(b){if(!T||T.phase!=='pick'||b.classList.contains('off'))return;if(waiting()){notYet(b.firstChild);return}const S=session,n=++T.count,size=b.offsetWidth,x=parseFloat(b.style.left),y=parseFloat(b.style.top),slot=PILE[n-1],k=40/size,dx=slot[0]-(x+size/2),dy=slot[1]-(y+size/2),rot=rand(50)-25;
  b.classList.remove('hint');b.classList.add('off');note(n-1,T.total>10?196:392);if(b.classList.contains('gold')){bell();tBurst(x+size/2,y+size/2,10,['#FFD86B','#fff'])}
- tNum(x+size/2,y-10,n);hud(n);tChip(n);speak(`${n}.`);if(n===T.total){T.phase='fall';clearTimeout(hintT)}else treeHint();
+ tNum(x+size/2,y-10,n);hud(n);tChip(n);sayNum([`${n}.`]);if(n===T.total){T.phase='fall';clearTimeout(hintT)}else treeHint();
  const a=b.animate([{transform:'translate(0,0) scale(1)',easing:'ease-out'},{transform:'translate(0,-18px) scale(1.22)',offset:.2,easing:'cubic-bezier(.5,0,1,.7)'},{transform:`translate(${dx}px,${dy}px) scale(${k}) rotate(${rot}deg)`}],{duration:620,fill:'forwards'});
  a.onfinish=()=>{if(S!==session||!b.isConnected)return;b.style.left=(slot[0]-20)+'px';b.style.top=(slot[1]-20)+'px';b.style.width=b.style.height='40px';b.style.transform=`rotate(${rot}deg)`;a.cancel();thunk();wobble(T.st.querySelector('.tFront'));T.pile[n-1]=b;if(++T.landed===T.total)treeFull()}}
 function treeFull(){const st=T.st,n=T.total;fanfare();tBurst(86,495,16);
@@ -372,42 +396,44 @@ function treeFull(){const st=T.st,n=T.total;fanfare();tBurst(86,495,16);
  const step=n>10?110:170;after(()=>{T.pile.forEach((b,i)=>after(()=>treeFly(b),i*step));after(()=>{speak(pick(praise));treeEnd()},n*step+560)},1500)}
 function treeFly(b,done){const x=parseFloat(b.style.left)+20,y=parseFloat(b.style.top)+20,dx=290-x,dy=545-y,S=session;b.style.zIndex=9;b.style.transform='';
  b.animate([{transform:'translate(0,0)'},{transform:`translate(${dx/2}px,${Math.min(dy,0)-90}px) rotate(180deg)`,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(.3) rotate(360deg)`}],{duration:460,fill:'forwards'}).onfinish=()=>{b.remove();if(S!==session||!T)return;munch();wobble(T.st.querySelector('.tHog'),.1);done&&done()}}
-function treeFeed(){if(!T||T.phase!=='feed'||!T.left)return;const r=--T.left,b=T.pile[r];hud(r);tChip(r);note(r,T.total>10?196:392);tNum(314,460,r);
- if(r)speak(`${r}.`);else{T.phase='done';clearTimeout(hintT);speak(['All gone!',pick(praise)])}
+function treeFeed(){if(!T||T.phase!=='feed'||!T.left)return;if(waiting()){notYet(T.st.querySelector('.tHog').firstChild);return}const r=--T.left,b=T.pile[r];hud(r);tChip(r);note(r,T.total>10?196:392);tNum(314,460,r);
+ if(r)sayNum([`${r}.`]);else{T.phase='done';clearTimeout(hintT);speak(['All gone!',pick(praise)])}
  treeFly(b,r?null:treeEnd);if(r)treeHint()}
 function treeEnd(){squeak();tBurst(314,510,14);stars();T.phase='done';T.st.querySelector('.tHog').animate([{transform:'translateY(0)'},{transform:'translateY(-34px) rotate(-8deg)'},{transform:'translateY(0)'},{transform:'translateY(-18px) rotate(6deg)'},{transform:'translateY(0)'}],{duration:800,easing:'ease-out'});later(newRound,gmode==='updown'?2800:1900)}
 
 /* ---------- Shopping: seven aisles to browse, a cart that fills up, and a checkout ---------- */
 let SH=null;
 function shopBuild(host){host.replaceChildren();host.className='shopHost';
- host.innerHTML=`<div class="aisles"></div><div class="shelf"></div><div class="shopList" hidden></div>
+ host.innerHTML=`<button class="askCard shopAsk" aria-label="Hear it again" hidden></button>
+ <div class="aisleSign"><button class="prevA" aria-label="Previous aisle">‹</button><span></span><button class="nextA" aria-label="Next aisle">›</button></div><div class="shelf"></div>
  <div class="shopBottom"><div class="cart"><svg class="cartBack" viewBox="0 0 340 150" aria-hidden="true"><path d="M52 34H290L262 100H62Z" fill="#fff" fill-opacity=".7"/></svg><div class="cartPile"></div><svg class="cartFront" viewBox="0 0 340 150" aria-hidden="true">${CART_SVG}</svg><div class="cartBadge">0</div></div>
  <button class="payBtn" aria-label="Check out" disabled>${em('bag')}</button></div>`;
- SH={host,aisle:SH?SH.aisle:0,n:0,list:[],got:new Set()};
- const tabs=host.querySelector('.aisles');AISLES.forEach((a,i)=>{let b=document.createElement('button');b.className='aisle';b.innerHTML=em(a[1])+`<span>${a[0]}</span>`;b.style.setProperty('--tint',a[2]);b.setAttribute('aria-label',a[0]+' aisle');b.onclick=()=>{if(locked||SH.aisle===i)return;sound('tap');shopAisle(i,true)};tabs.append(b)});
- host.querySelector('.payBtn').onclick=()=>{if(!locked&&SH.n)shopCheckout()}}
-function shopNeed(){const f=SH.list[SH.at],need=gmode==='list'&&f&&f.aisle!==SH.aisle?f.aisle:-1;[...SH.host.querySelector('.aisles').children].forEach((c,k)=>c.classList.toggle('need',k===need))}
-function shopAisle(i,say){SH.aisle=i;const a=AISLES[i],shelf=SH.host.querySelector('.shelf'),tabs=SH.host.querySelector('.aisles');shelf.style.setProperty('--tint',a[2]);shelf.replaceChildren();
- [...tabs.children].forEach((c,k)=>c.classList.toggle('on',k===i));try{tabs.children[i].scrollIntoView({inline:'center',block:'nearest',behavior:calm()?'auto':'smooth'})}catch{}
- ALLFOOD.filter(f=>f.aisle===i).forEach(f=>{let b=document.createElement('button');b.className='food';b.innerHTML=em(f.e)+`<span>${f.name}</span><i aria-hidden="true">+</i>`;b.setAttribute('aria-label',f.name);b.onclick=()=>shopTap(b,f);shelf.append(b)});
+ SH={host,aisle:SH?SH.aisle:0,n:0,list:[],at:0,dir:1};
+ const go=d=>{if(locked)return;SH.dir=d;sound('tap');shopAisle((SH.aisle+d+AISLES.length)%AISLES.length,true)};
+ host.querySelector('.prevA').onclick=()=>go(-1);host.querySelector('.nextA').onclick=()=>go(1);
+ host.querySelector('.shopAsk').onclick=()=>speak(lastPrompt,true);
+ host.querySelector('.payBtn').onclick=()=>{if(!locked&&SH.n)shopCheckout()};
+ /* swipe the shelf left or right to walk to the next aisle */
+ const shelf=host.querySelector('.shelf');let x0=0,y0=0,on=false;
+ shelf.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;on=true});
+ shelf.addEventListener('pointerup',e=>{if(!on)return;on=false;const dx=e.clientX-x0,dy=e.clientY-y0;if(Math.abs(dx)<45||Math.abs(dx)<Math.abs(dy)*1.4||locked)return;SH.swiped=Date.now();go(dx<0?1:-1)});
+ shelf.addEventListener('pointercancel',()=>{on=false})}
+/* when the food she needs is in another aisle, the arrow pointing the short way there pulses */
+function shopNeed(){const f=SH.list[SH.at],d=gmode==='list'&&f?(f.aisle-SH.aisle+AISLES.length)%AISLES.length:0,h=SH.host;
+ h.querySelector('.nextA').classList.toggle('need',d>0&&d<=AISLES.length/2);h.querySelector('.prevA').classList.toggle('need',d>AISLES.length/2)}
+function shopAisle(i,say){SH.aisle=i;const a=AISLES[i],shelf=SH.host.querySelector('.shelf');shelf.style.setProperty('--tint',a[2]);shelf.replaceChildren();
+ const sign=SH.host.querySelector('.aisleSign');sign.style.setProperty('--tint',a[2]);sign.querySelector('span').textContent=a[0];
+ ALLFOOD.filter(f=>f.aisle===i).forEach(f=>{let b=document.createElement('button');b.className='food';b.innerHTML=em(f.e)+`<span>${f.name}</span>`;b.setAttribute('aria-label',f.name);b.onclick=()=>shopTap(b,f);shelf.append(b)});
  if(!calm())shelf.animate([{opacity:.3,transform:`translateX(${SH.dir<0?-24:24}px)`},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});
  if(say)speak(a[0]+'.');shopNeed()}
-/* swipe the shelf left or right to walk to the next aisle */
-function shopSwipe(shelf){let x0=0,y0=0,on=false;
- shelf.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;on=true});
- shelf.addEventListener('pointerup',e=>{if(!on)return;on=false;const dx=e.clientX-x0,dy=e.clientY-y0;if(Math.abs(dx)<45||Math.abs(dx)<Math.abs(dy)*1.4||locked)return;
-  SH.swiped=Date.now();SH.dir=dx<0?1:-1;sound('tap');shopAisle((SH.aisle+SH.dir+AISLES.length)%AISLES.length,true)});
- shelf.addEventListener('pointercancel',()=>{on=false})}
-function shopAsk(){const f=SH.list[SH.at],P=el('gamePrompt');P.className='gamePrompt picAsk';P.innerHTML=em(f.e)+`<span>${f.name}</span>`;
- [...SH.host.querySelector('.shopList').children].forEach((c,i)=>{c.classList.toggle('now',i===SH.at);c.classList.toggle('done',i<SH.at)});shopNeed();ask('Find the food I say.',[f.say])}
-function shopRound(){const host=el('gameChoices');if(!SH||SH.host!==host||!host.querySelector('.shelf')){shopBuild(host);shopSwipe(host.querySelector('.shelf'))}
- const free=gmode==='free',lst=host.querySelector('.shopList'),pay=host.querySelector('.payBtn'),P=el('gamePrompt');
+function shopAsk(){const f=SH.list[SH.at],card=SH.host.querySelector('.shopAsk');card.hidden=false;card.innerHTML=em(f.e)+`<span>${f.name}</span>`;wobble(card,.06);shopNeed();ask('Find the food I say.',[f.say])}
+function shopRound(){const host=el('gameChoices');if(!SH||SH.host!==host||!host.querySelector('.shelf'))shopBuild(host);
+ const free=gmode==='free',pay=host.querySelector('.payBtn'),P=el('gamePrompt'),card=host.querySelector('.shopAsk');
  host.querySelector('.cartPile').replaceChildren();host.querySelector('.cart').classList.remove('away');host.querySelector('.cartBadge').textContent='0';
- SH.n=0;SH.at=0;SH.list=[];SH.dir=1;pay.disabled=true;pay.classList.remove('go');lst.hidden=free;lst.replaceChildren();P.className='gamePrompt';
+ SH.n=0;SH.at=0;SH.list=[];SH.dir=1;pay.disabled=true;pay.classList.remove('go');card.hidden=true;P.className='gamePrompt';P.textContent='';
  if(free){SH.goal=[6,12,20][level];P.textContent='Fill the cart';shopAisle(SH.aisle,false);ask('Fill up the cart.')}
  else{const here=ALLFOOD.filter(f=>f.aisle===SH.aisle),other=(SH.aisle+1+rand(AISLES.length-1))%AISLES.length;
-  const from=level===0?here:level===1?[...here,...ALLFOOD.filter(f=>f.aisle===other)]:ALLFOOD;SH.list=shuffle(from).slice(0,[3,4,6][level]);
-  SH.list.forEach(f=>lst.append(div('listItem',em(f.e))));shopAisle(SH.aisle,false);shopAsk()}}
+  const from=level===0?here:level===1?[...here,...ALLFOOD.filter(f=>f.aisle===other)]:ALLFOOD;SH.list=shuffle(from).slice(0,[3,4,6][level]);shopAisle(SH.aisle,false);shopAsk()}}
 function shopTap(b,f){if(locked||Date.now()-(SH.swiped||0)<350)return;const free=gmode==='free',host=SH.host;
  if(!free&&f!==SH.list[SH.at]){miss(b,[SH.list[SH.at].say]);return}
  el('gameFeedback').textContent='';misses=0;const n=++SH.n,it=div('cartItem',em(f.e)),pay=host.querySelector('.payBtn');it.style.visibility='hidden';host.querySelector('.cartPile').append(it);
@@ -415,8 +441,7 @@ function shopTap(b,f){if(locked||Date.now()-(SH.swiped||0)<350)return;const free
  flyTo(b.querySelector('.em'),it,em(f.e),()=>{it.style.visibility='';thunk();wobble(host.querySelector('.cart'),.04)});
  const badge=host.querySelector('.cartBadge');badge.textContent=n;wobble(badge,.3);
  if(free){pay.disabled=false;if(n>=SH.goal)pay.classList.add('go');if(n>=20){locked=true;later(shopCheckout,1100)}}
- else{SH.at++;[...host.querySelector('.shopList').children].forEach((c,i)=>{c.classList.toggle('done',i<SH.at);c.classList.toggle('now',i===SH.at)});
-  if(SH.at>=SH.list.length){locked=true;later(shopCheckout,1200)}else later(shopAsk,850)}}
+ else{SH.at++;if(SH.at>=SH.list.length){locked=true;host.querySelector('.shopAsk').hidden=true;later(shopCheckout,1200)}else later(shopAsk,850)}}
 function shopCheckout(){locked=true;clearTimeout(timer);const host=SH.host,pay=host.querySelector('.payBtn'),items=[...host.querySelector('.cartPile').children],n=items.length,step=n>10?170:260;
  pay.classList.remove('go');speak(['Time to check out!']);hud(0);
  items.forEach((it,i)=>after(()=>{flyTo(it,pay,it.innerHTML);it.style.visibility='hidden';beep();hud(i+1);wobble(pay,.12);host.querySelector('.cartBadge').textContent=n-i-1},1300+i*step));
@@ -427,10 +452,10 @@ function shopCheckout(){locked=true;clearTimeout(timer);const host=SH.host,pay=h
 function controls(){const G=GAMES[game],l=el('gameLevels'),m=el('gameModes');l.replaceChildren();m.replaceChildren();el('gameRepeat').hidden=game==='draw';el('gameGear').hidden=!(G.levels||G.modes);
  (G.modes||[]).forEach(([s,v])=>{let b=button(s,()=>setOpt({mode:v}));b.classList.toggle('selected',v===gmode);m.append(b)});
  (G.levels||[]).forEach((s,i)=>{let b=button(s,()=>setOpt({level:i}));b.classList.toggle('selected',i===level);l.append(b)})}
-function setOpt(o){if('level' in o)level=o.level;if('mode' in o)gmode=o.mode;opts[game]={level,mode:gmode};saveOpts();session++;clearTimeout(timer);clearTimeout(hintT);silence();lastInstr='';rounds=0;resetScene();controls();newRound()}
+function setOpt(o){if('level' in o)level=o.level;if('mode' in o)gmode=o.mode;opts[game]={level,mode:gmode};saveOpts();session++;clearTimeout(timer);clearTimeout(hintT);silence();gate=0;lastInstr='';rounds=0;resetScene();controls();newRound()}
 function open(g){if(mode==='announcing'||building)return;silence();FX.unlock();sound('tap');session++;game=g;const G=GAMES[g],o=opts[g]||{};
  level=Number.isInteger(o.level)&&G.levels&&o.level<G.levels.length?o.level:(G.level||0);gmode=G.modes?(G.modes.some(m=>m[1]===o.mode)?o.mode:(G.mode||G.modes[0][1])):'find';
- rounds=0;target='';lastInstr='';misses=0;roundKind='';delete el('gameScreen').dataset.sky;el('gameMenu').hidden=true;el('gameScreen').hidden=false;el('gameOpts').hidden=true;el('gameTitle').textContent=G.name;el('gameScreen').dataset.game=g;el('gameProgress').textContent='';document.body.classList.add('inGame');resetScene();controls();newRound()}
+ rounds=0;target='';lastInstr='';misses=0;roundKind='';gate=0;delete el('gameScreen').dataset.sky;el('gameMenu').hidden=true;el('gameScreen').hidden=false;el('gameOpts').hidden=true;el('gameTitle').textContent=G.name;el('gameScreen').dataset.game=g;el('gameProgress').textContent='';document.body.classList.add('inGame');resetScene();controls();newRound()}
 function leave(){if(building)cancelBuild=true;session++;clearTimeout(timer);clearTimeout(hintT);silence();game='';if(T)T.phase='';if(standalone){FX.stop();standalone=false}el('gameMenu').hidden=false;el('gameScreen').hidden=true;el('gameOpts').hidden=true;document.body.classList.remove('inGame');document.querySelectorAll('.flyer,.gameSpark').forEach(e=>e.remove())}
 function interrupt(){leave()}
 el('gameBack').onclick=leave;el('gameRepeat').onclick=()=>speak(lastPrompt,true);
