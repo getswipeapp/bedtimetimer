@@ -11,3 +11,17 @@ V3.3: Playtime tab adds six learning games and all six existing visual effects f
 Expanded learning pools and visible options, counting ranges 1–5 / 6–10 / 11–20, missing-number challenge, up to six memory pairs, lowercase letters, twelve shapes, sixteen colors, updated visual styling and top-right close buttons. Test one clip before generating a full pack; successful test is cached. Provider error details are redacted for API key/password and displayed in the app. Existing saved data and API configuration are retained. Letter phonics and illustrated characters are not implemented in this revision. Live provider and iPhone tests are required.
 
 V3.5: Apple Pop Classic restores the V3.3 card mechanic with random ranges 1–10/15/20. Count With Me remains unchanged. Drawing Pad includes five tools, twelve colors, undo and new page. Drawings are temporary and are cleared when leaving the activity.
+
+## V4.0
+Playtime rebuilt. Every game has its own look; the Home button (top left) and Listen button (top right) are the same size and position in every game and in the Just-for-fun effects. Game options (mode and level) moved behind the lock button at the bottom left of each game: press and hold it. Options are remembered per game on the device.
+
+New games: Apple Tree (pick apples into a basket, count up to 20, then feed the hedgehog to count back down) and Shopping (shopping-list or free-shop mode, three aisles, food piles up in the cart, checkout counts the items). Apple Pop Classic is unchanged. Count With Me adds Count down. Number Pop adds Count back. Memory Match now uses food pictures.
+
+Voice pack: the original clip texts are unchanged, so clips already saved still work; new lines for the new games are appended and "Prepare voice pack" only generates what is missing. Generation retries busy/network errors, keeps the screen awake, and explains the ElevenLabs "payment_required" error. The voice list now shows default voices first and marks library voices "(paid plan)": free ElevenLabs accounts cannot use library voices through the API.
+
+Timers and Messages: night-sky skin and a progress ring around the clock (skin.css, skin.js). Timer logic in app.js is unchanged apart from the voice list sorting. New files: skin.css, skin.js. Changed: index.html, games.js, games.css, app.js, api/eleven.js, sw.js.
+
+## V4.1
+Per-game voice packs. In Playtime > Grown-up settings, "Voice pack for" chooses All games (default voice) or one game. A game with its own pack uses it; missing lines fall back to the default pack, then the device voice. Prepare voice pack generates through the API for whichever is selected.
+
+Free route (no API): with a game selected, the panel shows that game's lines in parts of 10. Copy a part's script, generate it on the ElevenLabs website with the Eleven Multilingual v2 model (the script uses break tags, which v3 ignores), download the MP3 and import it; the app cuts it at the pauses and saves one clip per line. Tap the lines to check them. Export game packs / Import game packs moves packs between devices (for example computer to iPhone).

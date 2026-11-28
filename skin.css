@@ -1,0 +1,38 @@
+/* Night-sky skin for Timers, Messages and the Playtime menu. Looks only: nothing here changes how the timer works. */
+body{background:#141B3F fixed;font-family:system-ui,sans-serif}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+ radial-gradient(circle at 12% 9%,#fff 0 1.4px,transparent 2px),radial-gradient(circle at 31% 21%,#fff9 0 1.2px,transparent 2px),
+ radial-gradient(circle at 58% 6%,#fff 0 1.6px,transparent 2.2px),radial-gradient(circle at 72% 28%,#fff8 0 1.2px,transparent 2px),
+ radial-gradient(circle at 90% 44%,#fff 0 1.4px,transparent 2px),radial-gradient(circle at 8% 52%,#fff8 0 1.2px,transparent 2px),
+ radial-gradient(circle at 44% 63%,#fff7 0 1.2px,transparent 2px),radial-gradient(circle at 81% 71%,#fff 0 1.4px,transparent 2px),
+ radial-gradient(circle at 22% 83%,#fff8 0 1.2px,transparent 2px),radial-gradient(circle at 64% 90%,#fff7 0 1.2px,transparent 2px),
+ linear-gradient(180deg,#141B3F 0%,#232B5E 60%,#3A3470 100%)}
+header img{box-shadow:0 0 0 3px #FFD86B55}
+h1{letter-spacing:.01em}
+
+/* clock inside a progress ring, like the iPhone timer */
+.clockWrap{position:relative;width:min(78vw,320px);aspect-ratio:1;margin:18px auto 0;display:grid;place-content:center;justify-items:center;gap:6px}
+.clockWrap svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.clockWrap .ringBg{fill:none;stroke:#ffffff1c;stroke-width:5}
+.clockWrap .ringFg{fill:none;stroke:#FFD86B;stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset .3s linear}
+body[data-mode=paused] .ringFg{stroke:#C9CFF5}
+body[data-mode=announcing] .ringFg,body[data-mode=done] .ringFg{stroke:#8ef3b2}
+#timers .clockWrap .clock{position:relative;margin:0;font-size:clamp(46px,15vw,68px);letter-spacing:-2px;font-weight:300}
+.clockWrap #next{position:relative;color:#FFD86B;font-weight:600;max-width:200px;text-align:center}
+#timers>.row{max-width:320px;margin-left:auto!important;margin-right:auto!important}
+#timers>.row button{box-shadow:inset 0 0 0 2px #ffffff1f}
+#timers>.row #start{box-shadow:inset 0 0 0 2px #8ef3b255}
+body[data-mode=running] #timers>.row #start{background:#4a3312;color:#ffc56b;box-shadow:inset 0 0 0 2px #ffc56b55}
+
+/* saved timers as cards */
+.timerHeading{border-bottom:0}
+#timerList .item{background:#ffffff0f;border:1px solid #ffffff22;border-radius:22px;padding:12px 16px;margin:10px 0;min-height:82px}
+#timerList .item:last-child{border:1px solid #ffffff22}
+#timerList .item strong{font-size:40px}
+#timerList .item small{color:#C9CFF5}
+.panel{background:#ffffff0f;border-color:#ffffff22;border-radius:22px}
+button.primary{background:#FFD86B;color:#3A2B05}
+nav{background:#141B3Fee}
+nav button.active{color:#FFD86B}
+dialog#edit,.sheetHead{background:#1D2552}
+:root{--accent:#FFD86B}

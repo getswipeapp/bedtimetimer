@@ -1,8 +1,220 @@
-#playtime h2{margin:22px 0 10px;font-size:21px}.gameGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.gameTile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:125px;background:linear-gradient(140deg,#ffffff20,#ffffff09);border:1px solid #ffffff25;border-radius:22px;font-weight:650;box-shadow:0 4px 10px #08091a22}.gameTile svg{width:90px;height:68px;overflow:visible}.gameTile span{font-size:15px}.gameTop{display:flex;align-items:center;justify-content:space-between;gap:8px}.gameTop h2{margin:0!important}.gamePrompt{font-size:24px;font-weight:650;text-align:center;margin:24px 0 12px;min-height:60px}.gameChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}.gameChoice{min-height:110px;border-radius:22px;background:#ffffff14;display:grid;place-items:center;font-size:56px;font-weight:700;touch-action:manipulation;overflow:hidden}.gameChoice svg{width:80px;height:80px}.gameChoice.good{background:#235b49;border-color:#8ef3b2;transform:scale(.96)}.gameChoice.retry{animation:wiggle .3s}.gameChoice.matched{opacity:.55}.gameChoice.target{border:3px dashed #ddd0fa}.gameChoice[disabled]{opacity:.65}.gameControls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.gameControls button.selected{background:#ddcffc;color:#282044}.gameFeedback{min-height:32px;text-align:center;color:#ffe8ab;font-size:19px;font-weight:650}.gameProgress{text-align:center;color:#d6cbea}.gameChoice.counted{background:#32624f}.gameChoices.countGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.gameChoices.countGrid .gameChoice{min-height:82px}.gameChoices.countGrid svg{width:55px;height:55px}.gameChoices.memoryGrid .gameChoice{min-height:90px}.gameChoices.memoryGrid svg{width:65px;height:65px}.gameChoice.dragging{opacity:.5}.gameAudioPanel{margin-top:24px}.gameAudioPanel p{font-size:14px;line-height:1.5}.gameAudioPanel progress{width:100%}.gameAudioPanel select{width:100%}nav button{flex:1;max-width:180px}#playtime{padding-bottom:12px}@keyframes wiggle{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}@media(prefers-reduced-motion:reduce){.gameChoice{animation:none!important;transform:none!important}}
-.gameSpark{position:fixed;width:9px;height:9px;border-radius:3px;z-index:7;pointer-events:none;animation:gameBurst .7s ease-out forwards}@keyframes gameBurst{to{transform:translate(var(--dx),var(--dy)) rotate(200deg) scale(.2);opacity:0}}
-/* V3.4: game-specific scenery and dimensional touch controls */
-#gameScreen{position:relative;isolation:isolate;border-radius:28px;padding:14px 10px 24px;min-height:65dvh;background:radial-gradient(ellipse at 15% 10%,#a67cf344,transparent 48%),radial-gradient(ellipse at 85% 75%,#6ac9e32b,transparent 55%),linear-gradient(160deg,#28234e,#181a36);box-shadow:inset 0 0 0 1px #ffffff19;overflow:hidden}#gameScreen[data-game=abc]{background:radial-gradient(ellipse at 10% 15%,#d786bd55,transparent 48%),linear-gradient(150deg,#523574,#25214d 65%,#292b56)}#gameScreen[data-game=number]{background:radial-gradient(ellipse at 80% 15%,#65cde44d,transparent 50%),linear-gradient(160deg,#234a72,#24274d)}#gameScreen[data-game=shape]{background:radial-gradient(ellipse at 85% 10%,#ffb66b55,transparent 50%),linear-gradient(160deg,#654466,#30254f)}#gameScreen[data-game=color]{background:radial-gradient(ellipse at 10% 10%,#ff79b755,transparent 45%),radial-gradient(ellipse at 90% 80%,#67eab044,transparent 45%),linear-gradient(155deg,#3d386e,#222343)}#gameScreen[data-game=count]{background:radial-gradient(ellipse at 30% 0%,#e2ed9c44,transparent 48%),linear-gradient(160deg,#315f58,#25294d 80%)}#gameScreen[data-game=memory]{background:radial-gradient(ellipse at 80% 5%,#da9aff55,transparent 48%),linear-gradient(155deg,#51375f,#242747)}.gameTop{padding:0 2px 12px}.gameTop h2{flex:1;font-size:clamp(19px,5vw,24px)!important}.gameTop #gameBack,#closeEffect{width:44px;height:44px;min-width:44px;display:grid;place-items:center;border-radius:50%;font-size:30px;line-height:1;background:#24213fbb;border:1px solid #ffffff44;padding:0;color:white}#closeEffect{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;left:auto;bottom:auto;transform:none;z-index:10}.gameControls{margin-bottom:9px}.gameControls button{border-radius:24px;padding:9px 13px;min-height:42px;font-size:14px}.gamePrompt{font-size:clamp(24px,6vw,32px);text-shadow:0 3px 8px #0005;margin:16px 0;min-height:44px}.gameChoice{position:relative;min-height:104px;background:linear-gradient(160deg,#ffffff32,#ffffff0d 62%,#0002);box-shadow:inset 0 2px 0 #ffffff35,0 5px 0 #13112f99,0 9px 16px #100d2a55;border:1px solid #ffffff40;font-size:clamp(44px,13vw,76px);color:#ffe1ff;text-shadow:0 2px 0 #a775d9,0 4px 0 #754eac,0 7px 9px #120d3e80;transition:transform .12s}.gameChoice:active{transform:translateY(3px) scale(.97)}.gameChoice:nth-child(3n+2){color:#a9edff;text-shadow:0 2px 0 #5ca7d4,0 4px 0 #426ca9,0 7px 9px #120d3e80}.gameChoice:nth-child(3n){color:#ffe9a3;text-shadow:0 2px 0 #d4a658,0 4px 0 #ac7744,0 7px 9px #120d3e80}.gameChoice svg{filter:drop-shadow(0 5px 4px #0005)}.gameChoice.good{background:linear-gradient(145deg,#429f78,#235b49)}.gameChoices.countGrid.dense,.gameChoices.memoryGrid.dense{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.gameChoices.countGrid.dense .gameChoice,.gameChoices.memoryGrid.dense .gameChoice{min-height:61px;border-radius:15px;font-size:30px}.gameChoices.countGrid.dense svg,.gameChoices.memoryGrid.dense svg{width:46px;height:46px;max-width:95%}.gameTile{min-height:145px;background:radial-gradient(ellipse at 30% 0%,#bda0ff55,transparent 68%),linear-gradient(145deg,#504575,#343154);box-shadow:inset 0 2px 0 #ffffff32,0 5px 0 #1b193a,0 8px 14px #12112c55}.gameTile:nth-child(3n+2){background:radial-gradient(ellipse at 20% 10%,#6dd7ed55,transparent 70%),linear-gradient(145deg,#395a79,#302b55)}.gameTile:nth-child(3n){background:radial-gradient(ellipse at 20% 10%,#f3ad7755,transparent 70%),linear-gradient(145deg,#715173,#3b3157)}.gameTile svg{width:100px;height:82px;filter:drop-shadow(0 6px 5px #17112e88)}.gameFeedback{font-size:22px}.gameProgress{padding:8px;color:#ffe5a3;font-weight:600}.gameChoice.counted{color:#d6ffe8;text-shadow:none}.gameChoice.target{border-color:#ffe4a4}@media(max-width:380px){.gameControls button{padding:8px 9px}.gameChoice{min-height:90px}.gameChoices.countGrid.dense svg,.gameChoices.memoryGrid.dense svg{width:38px;height:38px}}
+/* Rya's Bedtime — Playtime (V4). Every game has its own look; the Home and Listen buttons never move. */
 
-/* Classic apple cards retain V3.3 styling. */
-#gameScreen[data-game=classic]{background:transparent;box-shadow:none;padding:0;overflow:visible}#gameScreen[data-game=classic] .gameChoice{background:#ffffff14;box-shadow:none;border-radius:22px;min-height:82px;font-size:36px;text-shadow:none;color:white}#gameScreen[data-game=classic] .gameChoice.counted{background:#32624f}#gameScreen[data-game=classic] .gameChoice svg{width:55px;height:55px;filter:none}#gameScreen[data-game=classic] .gamePrompt{font-size:24px;text-shadow:none}#gameScreen[data-game=classic] .countGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
-.drawingArea{display:grid;gap:10px}.drawTools,.drawPalette{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.drawTools button{min-height:44px;padding:8px 10px;font-size:14px}.drawTools .selected{background:#dfcaff;color:#282044}.drawPalette button{width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;border:2px solid #ffffff55}.drawPalette button.selected{outline:3px solid white;outline-offset:1px}.drawCanvas{display:block;width:100%;height:auto;max-height:55dvh;aspect-ratio:3/4;object-fit:fill;background:white;border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none}#gameScreen[data-game=draw] .gamePrompt,#gameScreen[data-game=draw] .gameFeedback,#gameScreen[data-game=draw] .gameProgress{display:none}#gameScreen[data-game=draw] #gameRepeat[hidden]{display:none}
+/* ---------- menu ---------- */
+#playtime h2{margin:22px 0 10px;font-size:21px}
+.gameGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.gameTile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;padding:10px;border:0;border-radius:28px;font-weight:800;font-size:16px;font-family:Nunito,ui-rounded,system-ui,sans-serif;box-shadow:0 6px 0 #0d0f2a80;transition:transform .12s}
+.gameTile:active{transform:translateY(4px)}
+.gameTile svg{width:96px;height:88px;overflow:visible}
+.t-tree{background:#141B3F;color:#FFD86B;box-shadow:0 6px 0 #0d0f2a80,inset 0 0 0 2px #3A4380}
+.t-classic{background:linear-gradient(145deg,#504575,#343154);color:#fff;box-shadow:0 6px 0 #0d0f2a80,inset 0 0 0 1px #ffffff40}
+.t-shop{background:#F3FAF1;color:#23324A;border-top:12px solid #D0272D}
+.t-count{background:#DDF1E4;color:#1E3B2F}
+.t-abc{background:#fff;color:#1B1B1F;border:4px solid #1B1B1F;box-shadow:0 6px 0 #1B1B1F}
+.t-number{background:#D6F4F5;color:#0E4A52}
+.t-shape{background:#BFE3F2;color:#23324A}
+.t-color{background:#FBF8F2;color:#2A2A33}
+.t-memory{background:#2E7D4F;color:#fff}
+.t-draw{background:#E7C9A0;color:#3B2415}
+.t-fx{min-height:120px;background:#ffffff14;color:#fff;box-shadow:inset 0 0 0 1px #ffffff30;font-size:15px}
+.t-fx svg{width:80px;height:66px}
+.gameAudioPanel{margin-top:24px}.gameAudioPanel p{font-size:14px;line-height:1.5}.gameAudioPanel progress{width:100%}.gameAudioPanel select{width:100%}
+.gameAudioPanel label{margin-top:12px}.gameAudioPanel .row{margin-top:10px}
+.webPack{margin-top:18px;padding-top:6px;border-top:1px solid #ffffff22}.webPack h3{font-size:17px;margin:12px 0 6px}.webPack ol{margin:0;padding-left:20px;font-size:14px;line-height:1.5;color:#dcd5ee}
+.partNav{justify-content:space-between}.partNav button{width:48px;font-size:22px}
+#partScript{min-height:120px;font:13px ui-monospace,Menlo,monospace;white-space:pre}
+.fileBtn{display:inline-flex;align-items:center;margin:0;padding:11px;min-height:44px;border-radius:12px;border:1px solid #ffffff35;background:#ffffff12;color:#fff;font-size:16px;cursor:pointer;position:relative;overflow:hidden}
+.fileBtn input{position:absolute;inset:0;opacity:0;min-height:0;padding:0;cursor:pointer}
+#partStatus{color:#ffe6ad;font-size:14px;min-height:20px}
+.partReview{display:flex;flex-wrap:wrap;gap:6px}.partReview button{font-size:13px;padding:6px 10px;min-height:36px}
+.packMove{margin-top:16px}.packMove button{font-size:14px}
+nav button{flex:1;max-width:180px}#playtime{padding-bottom:12px}
+
+/* ---------- shell shared by every game ---------- */
+body.inGame{overflow:hidden}
+#gameScreen{--bg:#1c1f45;--ink:#fff;position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 10px);background:var(--bg);color:var(--ink);overflow:hidden;font-family:Nunito,ui-rounded,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#gameScreen button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.gameTop{position:relative;flex:none;min-height:64px;padding:0 72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.navBtn,#effect #closeEffect{position:absolute;top:0;width:64px;height:64px;min-height:64px;border-radius:22px;border:2px solid #0000001f;background:#fff;color:#1B1B1F;display:grid;place-items:center;padding:0;box-shadow:0 5px 0 #00000040;z-index:9}
+.navBtn:active,#effect #closeEffect:active{transform:translateY(4px);box-shadow:0 1px 0 #00000040}
+.navBtn svg,#closeEffect svg{width:32px;height:32px}
+#gameBack{left:0}#gameRepeat{right:0}
+#effect #closeEffect{top:calc(env(safe-area-inset-top,0px) + 12px);left:14px;right:auto;bottom:auto;transform:none;font-size:0}
+#gameTitle{margin:0!important;font-size:12px!important;letter-spacing:.08em;text-transform:uppercase;opacity:.7;font-weight:800}
+.gamePrompt{font-size:clamp(20px,5.6vw,27px);font-weight:800;text-align:center;line-height:1.15;min-height:32px;white-space:pre-wrap}
+.gamePrompt.bigNum{font-size:64px;line-height:54px;min-height:54px}
+.gameChoices{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:center;overflow-y:auto;padding:6px 2px 12px}
+.gameChoice{position:relative;min-height:104px;border-radius:24px;border:0;display:grid;place-items:center;padding:0;font:inherit;font-size:clamp(44px,13vw,72px);font-weight:800;overflow:hidden;transition:transform .12s}
+.gameChoice svg{width:80px;height:80px}
+.gameChoice:active{transform:translateY(3px) scale(.97)}
+.gameChoice.retry,.food.retry{animation:wiggle .3s}
+.gameChoices.countGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gameFeedback{flex:none;min-height:26px;text-align:center;font-size:20px;font-weight:800}
+.gameFoot{position:relative;flex:none;height:46px;display:grid;place-items:center}
+.gameProgress{font-size:20px;font-weight:800}
+#gameGear{position:absolute;left:0;bottom:0;width:46px;height:46px;min-height:46px;border-radius:50%;border:0;background:#00000026;color:inherit;display:grid;place-items:center;padding:0;opacity:.6;transition:box-shadow .7s linear}
+#gameGear svg{width:22px;height:22px}
+#gameGear.hold{box-shadow:0 0 0 6px currentColor;opacity:1}
+#gameOpts{position:absolute;inset:0;z-index:12;background:#0c1130d9;display:grid;place-items:center;padding:20px;color:#fff;font-family:system-ui,sans-serif}
+.optsCard{width:min(100%,360px);background:#28264f;border-radius:26px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.optsCard h3{margin:0;font-size:19px}
+.gameControls{display:flex;gap:8px;flex-wrap:wrap}
+.gameControls button{flex:1 1 auto;border-radius:16px;padding:12px;min-height:50px;font-size:16px;background:#ffffff14;border:1px solid #ffffff35;color:#fff}
+.gameControls button.selected{background:#ddcffc;color:#282044;font-weight:700}
+#gameOptsDone{min-height:52px;border-radius:16px;border:0;background:#fff;color:#28264f;font-weight:800;font-size:17px}
+.gameSpark{position:fixed;width:9px;height:9px;border-radius:3px;z-index:9;pointer-events:none;animation:gameBurst .7s ease-out forwards}
+.flyer{position:fixed;z-index:8;pointer-events:none}.flyer svg{width:100%;height:100%;display:block}
+@keyframes gameBurst{to{transform:translate(var(--dx),var(--dy)) rotate(200deg) scale(.2);opacity:0}}
+@keyframes wiggle{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes bob{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
+
+/* ---------- 1. Apple Pop Classic — the original look, untouched ---------- */
+#gameScreen[data-game=classic]{background:linear-gradient(155deg,#171c45,#343568,#51466b);font-family:system-ui,sans-serif}
+#gameScreen[data-game=classic] .gamePrompt{font-size:24px;font-weight:650}
+#gameScreen[data-game=classic] .gameChoice{background:#ffffff14;border:1px solid #ffffff35;border-radius:22px;min-height:82px;font-size:36px;font-weight:700;color:#fff}
+#gameScreen[data-game=classic] .gameChoice svg{width:55px;height:55px}
+#gameScreen[data-game=classic] .gameChoice.counted{background:#32624f}
+#gameScreen[data-game=classic] .gameChoice[disabled]{opacity:.65}
+#gameScreen[data-game=classic] .gameChoice.good{background:#235b49;border-color:#8ef3b2;transform:scale(.96)}
+#gameScreen[data-game=classic] .gameFeedback{color:#ffe8ab}#gameScreen[data-game=classic] .gameProgress{color:#ffe5a3}
+
+/* ---------- 2. Apple Tree — Moonlight ---------- */
+#gameScreen[data-game=tree]{--bg:#141B3F}
+#gameScreen[data-game=tree] .gamePrompt.bigNum{color:#FFD86B;text-shadow:0 4px 0 #0C1130}
+#gameScreen[data-game=tree] .gameFeedback{display:none}
+#gameScreen[data-game=tree] .gameFoot{z-index:3}
+.treeHost{flex:1;min-height:0;position:relative;display:block;overflow:visible;padding:0}
+.treeStage{position:absolute;left:0;top:0;width:390px;height:670px;transform-origin:0 0;touch-action:none}
+.treeStage::before{content:'';position:absolute;left:-800px;right:-800px;top:510px;height:1200px;background:#1F5A4A}
+.treeStage>*{position:absolute}
+.treeStage button{border:0;padding:0;background:none;min-height:0;touch-action:none}
+.tStars{left:0;top:0;pointer-events:none}.tStars circle{animation:tw 3s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.25}to{opacity:1}}
+.tMoon{left:22px;top:2px;width:72px;height:72px;z-index:1}
+.tHill{left:0;top:470px;z-index:1;pointer-events:none}
+.tTrunk{left:150px;top:330px;z-index:2;pointer-events:none}
+.tCanopy{left:20px;top:60px;width:350px;height:320px;z-index:3}
+.tBack{left:22px;top:476px;z-index:4;pointer-events:none}
+.tFront{left:22px;top:476px;z-index:6;pointer-events:none;transform-origin:50% 100%}
+.tBasket{left:16px;top:470px;width:140px;height:112px;z-index:8;border-radius:20px}
+.tHog{left:258px;top:488px;width:112px;height:88px;z-index:8;transform-origin:50% 100%}
+.tApple{z-index:5;color:#E8505B;transform-origin:50% 8%;animation:sway 2.8s ease-in-out infinite alternate}
+.tApple.gold{color:#FFC93C}
+.tApple svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 0 #0003)}
+.tApple.hint{animation:hint .5s ease-in-out 3}
+.tApple.hint svg{filter:drop-shadow(0 0 10px #FFD86B) drop-shadow(0 0 4px #fff)}
+.tApple.off{animation:none;pointer-events:none;transform-origin:50% 50%}
+@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@keyframes hint{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-14deg) scale(1.15)}75%{transform:rotate(14deg) scale(1.15)}}
+.tFly{width:7px;height:7px;border-radius:50%;background:#FFD86B;box-shadow:0 0 10px 3px #FFD86B88;z-index:7;pointer-events:none;animation:fly 9s ease-in-out infinite alternate}
+@keyframes fly{0%{transform:translate(0,0);opacity:.2}30%{opacity:1}50%{transform:translate(34px,-46px)}70%{opacity:.3}100%{transform:translate(-28px,-18px);opacity:1}}
+.tTrack{left:16px;width:358px;top:596px;height:58px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-content:center;z-index:10;pointer-events:none}
+.tChipEl{flex:0 0 auto;background:#16304A;border:2px dashed #4E7C8C;color:#B9D3DD;display:grid;place-items:center;font-weight:900;transition:transform .2s,background .2s}
+.tChipEl.lit{background:#FFD86B;border:2px solid #FFD86B;color:#3A2B05}
+.tChipEl.now{transform:scale(1.14);box-shadow:0 0 0 3px #fff}
+.tNum{z-index:20;pointer-events:none;font-size:54px;line-height:54px;font-weight:900;color:#fff;text-shadow:0 3px 0 #0C1130,0 0 12px #141B3F;width:90px;margin-left:-45px;text-align:center}
+.tBig{left:45px;top:120px;width:300px;height:200px;z-index:30;pointer-events:none;display:grid;place-items:center;font-size:190px;line-height:200px;font-weight:900;color:#FFD86B;text-shadow:0 8px 0 #0C1130,0 0 40px #141B3F;opacity:0}
+.tBit{z-index:25;pointer-events:none;width:18px;height:18px;margin:-9px;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.tLeaf{z-index:9;pointer-events:none;width:16px;height:10px;margin:-5px -8px;border-radius:10px 0 10px 0;background:#5CC896}
+
+/* ---------- 3. Shopping — Market ---------- */
+#gameScreen[data-game=shop]{--bg:#F3FAF1;--ink:#23324A}
+#gameScreen[data-game=shop] .gamePrompt.bigNum{color:#D0272D}
+.gamePrompt.shopAsk{display:flex;align-items:center;justify-content:center;gap:10px}
+.gamePrompt.shopAsk svg{width:54px;height:54px}
+.shopHost{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0}
+.shopSign{flex:none;height:34px;border-radius:10px 10px 16px 16px;background:repeating-linear-gradient(90deg,#D0272D 0 28px,#fff 28px 56px);display:grid;place-items:center;box-shadow:0 4px 0 #0000001a}
+.shopSign span{background:#fff;color:#23324A;border-radius:10px;padding:1px 14px;font-size:16px;font-weight:900;letter-spacing:.04em}
+.shopList{flex:none;display:flex;justify-content:center;gap:8px;min-height:48px}
+.listItem{width:46px;height:46px;border-radius:14px;background:#fff;border:2px dashed #9DB5A6;display:grid;place-items:center;transition:transform .2s}
+.listItem svg{width:34px;height:34px}
+.listItem.now{border:3px solid #D0272D;transform:scale(1.14)}
+.listItem.done{background:#3FAE5A;border:2px solid #3FAE5A}.listItem.done svg{opacity:.45}
+.shelf{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:10px 10px;max-height:330px}
+.food{border:0;border-bottom:9px solid #C98A4B;border-radius:20px 20px 8px 8px;background:#fff;padding:6px;min-height:0;display:grid;place-items:center;box-shadow:0 3px 0 #8A5A2B;transition:transform .12s}
+.food svg{width:min(100%,92px);height:min(100%,92px)}
+.food:active{transform:scale(.94)}
+.cart{flex:none;position:relative;width:min(100%,340px);aspect-ratio:340/150;margin:44px auto 0;transition:transform .6s ease-in}
+.cart.away{transform:translateX(130%)}
+.cartBack,.cartFront{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cartFront{z-index:2}
+.cartPile{position:absolute;left:19%;right:20%;bottom:35%;display:flex;flex-wrap:wrap-reverse;justify-content:center;z-index:1}
+.cartItem{width:16.66%;aspect-ratio:1}.cartItem svg{width:100%;height:100%;display:block}
+.cartItem.scanned{filter:drop-shadow(0 0 5px #3FAE5A);transform:translateY(-3px)}
+.cartBadge{position:absolute;right:4%;top:-14px;min-width:44px;height:44px;border-radius:22px;background:#D0272D;color:#fff;display:grid;place-items:center;font-size:24px;font-weight:900;z-index:3;padding:0 8px;box-shadow:0 3px 0 #8E1419}
+
+/* ---------- 4. Count With Me — Sleepy Bear ---------- */
+#gameScreen[data-game=count]{--bg:#DDF1E4;--ink:#1E3B2F;font-family:Fredoka,ui-rounded,system-ui,sans-serif}
+.bearScene{flex:1;min-height:0;display:flex;flex-direction:column;gap:4px;padding:0}
+.bearScene .gameChoices{gap:10px;padding:6px 2px}
+.bearScene .gameChoices.dense{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+#gameScreen[data-game=count] .gameChoice{min-height:0;aspect-ratio:1;width:min(100%,104px);justify-self:center;border-radius:50%;background:#fff;box-shadow:0 5px 0 #B9D8C4;color:#B03A28;font-size:clamp(26px,9vw,46px)}
+#gameScreen[data-game=count] .dense .gameChoice{font-size:clamp(20px,6vw,30px);box-shadow:0 4px 0 #B9D8C4}
+#gameScreen[data-game=count] .gameChoice svg{width:70%;height:70%}
+#gameScreen[data-game=count] .gameChoice.counted{background:#FFE9C7}
+#gameScreen[data-game=count] .gameChoice.gone{background:none;box-shadow:inset 0 0 0 3px #9CC7AE;border-radius:50%}
+.bear{flex:none;position:relative;height:clamp(110px,21vh,170px);display:grid;place-items:end center;transform-origin:50% 100%}
+.bear svg{height:100%;width:auto;display:block}
+.bear.good svg{filter:drop-shadow(0 0 12px #F7C948)}
+.bearNum{position:absolute;left:0;right:0;bottom:6%;text-align:center;font-size:clamp(40px,9vh,64px);line-height:1;font-weight:700;color:#B03A28}
+
+/* ---------- 5. ABC Pop — Toy Box ---------- */
+#gameScreen[data-game=abc]{--bg:#fff;--ink:#1B1B1F;font-family:Rubik,ui-rounded,system-ui,sans-serif}
+#gameScreen[data-game=abc] .gamePrompt{background:#FFC928;border:3px solid #1B1B1F;border-radius:16px;padding:5px 14px;box-shadow:0 4px 0 #1B1B1F}
+#gameScreen[data-game=abc] .gameChoices{padding-bottom:16px}
+#gameScreen[data-game=abc] .gameChoice{border:4px solid #1B1B1F;border-radius:28px;box-shadow:0 7px 0 #1B1B1F;background:#FF4B3E;color:#1B1B1F;font-weight:900}
+#gameScreen[data-game=abc] .gameChoice:nth-child(5n+2){background:#2D7FF9;color:#fff}
+#gameScreen[data-game=abc] .gameChoice:nth-child(5n+3){background:#FFC928}
+#gameScreen[data-game=abc] .gameChoice:nth-child(5n+4){background:#23B26D}
+#gameScreen[data-game=abc] .gameChoice:nth-child(5n+5){background:#8B5CF6;color:#fff}
+#gameScreen[data-game=abc] .gameChoice.good{background:#fff;color:#12894F;transform:translateY(5px);box-shadow:0 2px 0 #1B1B1F}
+
+/* ---------- 6. Number Pop — Bubble Bath ---------- */
+#gameScreen[data-game=number]{--bg:#D6F4F5;--ink:#0E4A52;font-family:Quicksand,ui-rounded,system-ui,sans-serif;background:radial-gradient(circle at 12% 88%,#fff8 0 26px,transparent 27px),radial-gradient(circle at 90% 22%,#fff8 0 18px,transparent 19px),radial-gradient(circle at 78% 94%,#fff6 0 40px,transparent 41px),#D6F4F5}
+#gameScreen[data-game=number] .gameChoices{justify-items:center}
+#gameScreen[data-game=number] .gameChoice{min-height:0;aspect-ratio:1;width:min(100%,21vh,160px);border-radius:50%;background:#ffffff99;border:5px solid #4FB6C2;color:#0B6B78;font-weight:700;animation:bob 2.6s ease-in-out infinite alternate}
+#gameScreen[data-game=number] .gameChoice:nth-child(even){animation-delay:-1.3s}
+#gameScreen[data-game=number] .gameChoice::after{content:'';position:absolute;left:18%;top:14%;width:26%;height:16%;border-radius:50%;background:#fff;transform:rotate(-30deg)}
+#gameScreen[data-game=number] .gameChoice.good{background:#FFD23F;border-color:#E0A800;color:#4A3500}
+
+/* ---------- 7. Shape Adventure — Paper Sunset ---------- */
+#gameScreen[data-game=shape]{--ink:#23324A;font-family:'Baloo 2',ui-rounded,system-ui,sans-serif;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 200' preserveAspectRatio='none'%3E%3Cpath d='M0 70Q110 0 230 60T390 40V200H0Z' fill='%237CC68D'/%3E%3Cpath d='M0 120Q120 60 240 120T390 102V200H0Z' fill='%234FA56B'/%3E%3Cpath d='M0 170Q150 122 390 166V200H0Z' fill='%232F7D4E'/%3E%3C/svg%3E") bottom/100% 150px no-repeat,radial-gradient(circle at 80% 27%,#FBC15E 0 30px,#F7A531 31px 42px,transparent 43px),#BFE3F2}
+#gameScreen[data-game=shape] .gameChoice{background:#FFFDF6;border-radius:28px;box-shadow:0 6px 0 #8DBFD4}
+#gameScreen[data-game=shape] .gameChoice.good{background:#FFE9A8;box-shadow:0 6px 0 #E0A800}
+#gameScreen[data-game=shape] .gameFoot{color:#fff}
+#shapeDrop{width:74px;height:74px;margin:4px auto 0;display:grid;place-items:center}
+#shapeDrop svg{width:64px;height:64px}
+#shapeDrop.drop{border:3px dashed #23324A;border-radius:18px;background:#fff8}
+
+/* ---------- 8. Color Splash — Paint Studio ---------- */
+#gameScreen[data-game=color]{--bg:#FBF8F2;--ink:#2A2A33;font-family:'Baloo 2',ui-rounded,system-ui,sans-serif}
+#gameScreen[data-game=color]::before{content:'';position:absolute;left:0;right:0;top:0;height:9px;background:linear-gradient(90deg,#ff515f 0 16.6%,#ff9a45 0 33.3%,#ffda4b 0 50%,#52dc88 0 66.6%,#4299ff 0 83.3%,#b68aff 0)}
+#gameScreen[data-game=color] .gamePrompt{text-transform:capitalize}
+#gameScreen[data-game=color] .gameChoice{background:#fff;border:2px solid #E6DFD2;box-shadow:0 5px 0 #E6DFD2}
+#gameScreen[data-game=color] .gameChoice svg{width:86px;height:86px}
+#gameScreen[data-game=color] .gameChoice.good{border-color:#2A2A33;box-shadow:0 5px 0 #2A2A33}
+
+/* ---------- 9. Memory Match — Garden ---------- */
+#gameScreen[data-game=memory]{--ink:#fff;font-family:Fredoka,ui-rounded,system-ui,sans-serif;background:radial-gradient(circle at 10% 20%,#3A9463 0 60px,transparent 61px),radial-gradient(circle at 92% 70%,#3A9463 0 80px,transparent 81px),radial-gradient(circle at 30% 96%,#256B43 0 70px,transparent 71px),#2E7D4F}
+#gameScreen[data-game=memory] .gameChoice{background:#F6C445;color:#7A5A12;box-shadow:0 6px 0 #B98A14;min-height:112px;font-size:52px}
+#gameScreen[data-game=memory] .gameChoice.up{background:#fff;box-shadow:0 6px 0 #1F5A39}
+#gameScreen[data-game=memory] .gameChoice.matched{opacity:.6;transform:scale(.94)}
+#gameScreen[data-game=memory] .gameChoice svg{width:74px;height:74px}
+.gameChoices.memoryGrid.dense{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#gameScreen[data-game=memory] .dense .gameChoice{min-height:88px;font-size:40px;border-radius:20px}
+#gameScreen[data-game=memory] .dense .gameChoice svg{width:58px;height:58px}
+
+/* ---------- 10. Drawing Pad — Art Desk ---------- */
+#gameScreen[data-game=draw]{--ink:#3B2415;font-family:'Baloo 2',ui-rounded,system-ui,sans-serif;background:repeating-linear-gradient(90deg,#E7C9A0 0 46px,#E0BF92 46px 48px)}
+#gameScreen[data-game=draw] .gamePrompt,#gameScreen[data-game=draw] .gameFeedback,#gameScreen[data-game=draw] .gameFoot{display:none}
+.drawingArea{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;align-items:center;padding:0}
+.drawTools,.drawPalette{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;flex:none}
+.drawTools button{min-height:46px;padding:8px 13px;font-size:15px;font-weight:700;border-radius:23px;border:0;background:#fff;color:#3B2415;box-shadow:0 4px 0 #B98F5A}
+.drawTools button.selected{background:#3B2415;color:#fff}
+.drawTools button:disabled{opacity:.45}
+.drawPalette button{width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 0 #B98F5A}
+.drawPalette button.selected{outline:4px solid #3B2415;outline-offset:1px}
+.drawCanvas{display:block;flex:1;min-height:0;max-width:100%;aspect-ratio:3/4;background:#fff;border-radius:10px;box-shadow:0 6px 0 #B98F5A,0 0 0 1px #0001;touch-action:none}
+
+@media(max-height:680px){.gameChoice{min-height:86px}.navBtn,#effect #closeEffect{width:56px;height:56px;min-height:56px}.gameTop{min-height:56px}.cart{margin-top:30px}}
+@media(prefers-reduced-motion:reduce){.gameChoice,.tApple,.tFly,.tStars circle{animation:none!important}}
