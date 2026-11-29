@@ -542,3 +542,11 @@ body.inGame{overflow:hidden}
 #gameScreen:is([data-game=pop],[data-game=bubbles],[data-game=boom],[data-game=bugs]) .gameFeedback{display:none}
 #gameScreen:is([data-game=pop],[data-game=bubbles],[data-game=boom],[data-game=bugs]) .gamePrompt.bigNum{color:#FFD93B;-webkit-text-stroke:2px #0C1130;text-shadow:0 4px 0 #0C1130}
 #gameScreen:is([data-game=pop],[data-game=bubbles],[data-game=bugs]) #gameTitle{background:#ffffff99;color:#3B2A14;opacity:1;padding:2px 12px;border-radius:99px}
+
+/* own scenes for memory and the tap toys */
+#gameScreen[data-game=memory]{background:#F5A340 url(img/bg_table.webp) center/cover}
+.memGrid{margin:auto 0}
+#gameScreen[data-game=pop]{background:#39B4FF url(img/bg_pop.webp) center bottom/cover}
+#gameScreen[data-game=bubbles]{background:#6CCBF5 url(img/bg_bubbles.webp) center bottom/cover}
+#gameScreen[data-game=boom]{background:#061A6E url(img/bg_boom.webp) center bottom/cover}
+#gameScreen[data-game=bugs]{background:#7CC015 url(img/bg_bugs.webp) center/cover}
