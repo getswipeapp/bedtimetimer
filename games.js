@@ -10,7 +10,7 @@ const pick=a=>a[rand(a.length)];
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ART=window.GameArt||{};
 /* em(key) draws one picture from art.js, sized by the font-size around it */
-const PICS=new Set('apple bacon bag bagel baguette ball ball_blue ball_gold ball_orange ball_pink ball_purple ball_red balloon balloons banana barn basket bdaycake beans bear bee bell bg_abc bg_checkout bg_count bg_draw bg_memory bg_menu bg_shopfloor bg_stage bg_tree_day bg_tree_night bg_xmas bg_xmas_night bg_zoo bg_zoo_savanna bird blueberries bow bowl box bread broccoli bulb bunny burger bush butter butterfly cake candy cane cardback carrot cart cat caterpillar cereal cheese chest chicken chocolate cloud clownfish cocoa cookie coolsun corn cow crab crocodile croissant crown cucumber cupcake deer dog donut duck egg eggs elephant fireworks fish flamingo flower fox frog gem gift gingerbread giraffe grapes grocerybag ham happystar hat heart hedgehog hen hippo honey horse hotdog ic_abc ic_classic ic_color ic_count ic_draw ic_memory ic_number ic_shape ic_shop ic_tree ic_xmas ic_zoo icecream juice kangaroo kite koala ladybug lemon lettuce lilypad lion lobster lollipop medal milk monkey moon mouse mushroom nut orange owl pancakes panda pasta peach peanuts pear penguin pepper picnicbasket pie pig pineapple pizza plate plum pond popcorn popper potato pretzel queen raccoon rainbow register rice robot rocket rosette salt sandwich santahat sheep shelf shootingstar shrimp sign smoothie snail snowflake soup squirrel star steak stocking strawberry sun sundae taco teddy tiger tomato topstar trophy turtle umbrella unicorn van waffle wand watermelon xylophone yoyo zebra'.split(' '));
+const PICS=new Set('apple b_circle b_diamond b_heart b_oval b_rectangle b_square b_star b_triangle bacon bag bagel baguette ball ball_blue ball_gold ball_orange ball_pink ball_purple ball_red balloon balloons banana barn basket bdaycake beans bear bee bell bg_abc bg_checkout bg_count bg_draw bg_memory bg_shopfloor bg_splash bg_stage bg_tree_day bg_tree_night bg_xmas bg_xmas_night bg_zoo bg_zoo_farm bg_zoo_forest bg_zoo_ice bg_zoo_pond bg_zoo_savanna bird blueberries bow bowl box bread broccoli bubblewand bucket bulb bunny burger bush butter butterfly cake candy cane cardback carrot cart cat caterpillar cereal cheese chest chicken chocolate cloud clownfish cocoa cookie coolsun corn cow crab crocodile croissant crown cucumber cupcake deer dog donut drops duck egg eggs elephant fireworks fish flamingo flower fox frog gem gift gingerbread giraffe grapes grocerybag ham hammer happystar hat heart hedgehog hen hippo honey horse hotdog ic_abc ic_classic ic_color ic_count ic_draw ic_memory ic_number ic_shape ic_shop ic_tree ic_xmas ic_zoo icecream juice kangaroo kite koala ladybug lemon lettuce lilypad lion lobster lollipop medal milk monkey moon mouse mushroom nut orange owl pancakes panda pasta peach peanuts pear penguin pepper picnicbasket pie pig pineapple pizza plate plum pond popcorn popper potato pretzel queen raccoon rainbow register rice robot rocket roller rosette salt sandwich santahat sheep shelf shootingstar shrimp sign smoothie snail snowflake sorter soup splat squirrel star steak stocking strawberry sun sundae taco teddy tiger tomato topstar trophy turtle umbrella unicorn van waffle wand watermelon wballoon xylophone yoyo zebra'.split(' '));
 const em=k=>PICS.has(k)?`<img class="em pix" src="img/${k}.webp" alt="" draggable="false">`:`<svg class="em" viewBox="0 0 100 100" aria-hidden="true">${ART[k]||''}</svg>`;
 
 /* ---------- content ---------- */
@@ -69,9 +69,8 @@ const GAME_WORDS={
  zoo:[...ZOO.map(zooSay),...new Set(ZOO.flatMap(z=>z[1].map(k=>FOODBY[k].say))),...N20,...praise],
  count:['Count with me.','Count down.','All gone!',...N20,...praise],
  abc:['Find the letter I say.','Tap a letter to hear it.',...letters.map(x=>`The letter ${x}.`),...letters.map(x=>`Lowercase ${x}.`),...letters.map(isFor),...praise],
- number:['Find the number I say.','How many?','Which number is missing?','What comes next?','Tap a number to hear it.',...N20,...praise],
+ splash:['Find the color I say.','Find the number I say.','Find the color and the number.',...Object.keys({red:1,blue:1,yellow:1,green:1,purple:1,orange:1,pink:1}).map(x=>`${x}.`),...N20.slice(0,10),...praise],
  shape:['Find the shape I say.','Drag the matching shape.','Tap a shape to hear its name.',...shapes.map(x=>`A ${x}.`),...praise],
- color:['Find the color I say.','Tap a color to hear its name.',...Object.keys(colors).map(x=>`${x}.`),...praise],
  memory:['Find two pictures that match.',...ANIMALS.map(a=>a.say),...ALLFOOD.map(f=>f.say),...praise]
 };
 /* The default pack is everything any game says. 'The letter A.' stays first: it is the test clip. */
@@ -90,12 +89,13 @@ const GAMES={
  zoo:{name:'Feed the Zoo',levels:['3 to 5 foods','5 to 8 foods','8 to 12 foods']},
  count:{name:'Count With Me',levels:['1 to 5','6 to 10','11 to 20'],modes:[['Count up','up'],['Count down','down']],mode:'up'},
  abc:{name:'ABC Pop',levels:LV,modes:[MIX,FIND,['A is for…','pic'],LEARN],mode:'mix'},
- number:{name:'Number Pop',levels:['1 to 5','1 to 10','1 to 20'],modes:[FIND,['How many?','many'],MIX,['Missing number','missing'],['Count back','back'],LEARN],mode:'find',level:0},
+ splash:{name:'Splash',levels:['3 balloons','4 balloons','6 balloons'],modes:[MIX,['Colors','color'],['Numbers','num'],['Color and number','both']],mode:'mix',level:1},
  shape:{name:'Shape Adventure',levels:LV,modes:[['Tap or drag','find'],LEARN],mode:'find'},
- color:{name:'Color Splash',levels:LV,modes:[FIND,LEARN]},
- memory:{name:'Memory Match',levels:['3 pairs','6 pairs','8 pairs']},
- draw:{name:'Drawing Pad'}
+ memory:{name:'Memory Match',levels:['Pick the cards in the game']},
+ draw:{name:'Drawing Pad'},
+ pop:{name:'Balloon Pop',fun:1},bubbles:{name:'Bubbles',fun:1},boom:{name:'Fireworks',fun:1},bugs:{name:'Bug Garden',fun:1}
 };
+const ICON={splash:'ic_color',pop:'balloons',bubbles:'bubblewand',boom:'fireworks',bugs:'butterfly'};
 const fxNames=FX.kinds.slice(1,7);
 let opts={};try{opts=JSON.parse(localStorage.getItem('rya-game-opts')||'{}')||{}}catch{}
 const saveOpts=()=>{try{localStorage.setItem('rya-game-opts',JSON.stringify(opts))}catch{}};
@@ -119,7 +119,7 @@ const PAINTABLE=[
 const BEAR_FACE='<circle cx="24" cy="26" r="16" fill="#A9714B"/><circle cx="76" cy="26" r="16" fill="#A9714B"/><circle cx="24" cy="26" r="8" fill="#F3C9A5"/><circle cx="76" cy="26" r="8" fill="#F3C9A5"/><circle cx="50" cy="56" r="40" fill="#A9714B"/><ellipse cx="50" cy="68" rx="20" ry="16" fill="#FFF4E0"/><ellipse cx="50" cy="62" rx="7" ry="5" fill="#3B2415"/><path d="M50 66v7M43 76q7 5 14 0" fill="none" stroke="#3B2415" stroke-width="3" stroke-linecap="round"/><circle cx="35" cy="48" r="4.5" fill="#3B2415"/><circle cx="65" cy="48" r="4.5" fill="#3B2415"/>';
 const CART_SVG='<g fill="none" stroke="#C2303C" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16H42L62 100H262L290 34H50" stroke-width="8"/><path d="M92 36 98 98M132 36 135 98M172 36V98M212 36 209 98M250 36 240 98M56 58H280M60 80H270" stroke-width="3"/></g><circle cx="94" cy="128" r="14" fill="#23324A"/><circle cx="94" cy="128" r="5" fill="#fff"/><circle cx="236" cy="128" r="14" fill="#23324A"/><circle cx="236" cy="128" r="5" fill="#fff"/>';
 function art(g){
- if(PICS.has('ic_'+g))return `<img class="tileIc" src="img/ic_${g}.webp" alt="" draggable="false">`;
+ if(ICON[g]||PICS.has('ic_'+g))return `<img class="tileIc" src="img/${ICON[g]||'ic_'+g}.webp" alt="" draggable="false">`;
  if(g==='abc')return svg('<g stroke="#1B1B1F" stroke-width="4" stroke-linejoin="round"><rect x="6" y="46" width="42" height="42" rx="8" fill="#FF4B3E"/><rect x="52" y="46" width="42" height="42" rx="8" fill="#2D7FF9"/><rect x="29" y="6" width="42" height="42" rx="8" fill="#FFC928"/></g><g font-family="Arial,sans-serif" font-size="28" font-weight="900" text-anchor="middle" fill="#1B1B1F"><text x="50" y="37">A</text><text x="27" y="77">B</text><text x="73" y="77" fill="#fff">C</text></g>');
  if(g==='number')return svg('<g fill="#fff" fill-opacity=".7" stroke="#4FB6C2" stroke-width="4"><circle cx="32" cy="38" r="26"/><circle cx="70" cy="64" r="24"/></g><g font-family="Arial,sans-serif" font-weight="900" text-anchor="middle" fill="#0B6B78"><text x="32" y="49" font-size="30">1</text><text x="70" y="74" font-size="28">2</text></g>');
  if(g==='shape')return svg('<circle cx="30" cy="34" r="22" fill="#F7A531"/><rect x="54" y="12" width="38" height="38" rx="5" fill="#E8505B"/><path d="M50 54 82 94H18Z" fill="#2F7D4E"/>');
@@ -140,8 +140,7 @@ function art(g){
 
 /* ---------- menu ---------- */
 function tile(g,label,fn,cls){let b=document.createElement('button');b.className='gameTile '+cls;b.innerHTML=art(g);let s=document.createElement('span');s.textContent=label;b.append(s);b.onclick=fn;return b}
-for(let [g,G] of Object.entries(GAMES))el('learningTiles').append(tile(g,G.name,()=>open(g),'t-'+g));
-for(let k of fxNames)el('effectTiles').append(tile(k,k,()=>{if(mode==='announcing'||building)return;silence();standalone=true;FX.unlock();FX.start(k,Infinity,true)},'t-fx'));
+for(let [g,G] of Object.entries(GAMES))el(G.fun?'effectTiles':'learningTiles').append(tile(g,G.name,()=>open(g),'t-'+g+(G.fun?' t-fun':'')));
 
 /* ---------- voice pack storage (wiring unchanged) ---------- */
 function openDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open('rya-game-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('clips');r.onsuccess=()=>{packDB=r.result;resolve()};r.onerror=()=>reject(r.error)})}
@@ -235,6 +234,13 @@ function fxConfetti(n=140){const W=innerWidth,H=innerHeight;for(let i=0;i<n;i++)
 function fxFireworks(n=6){const W=innerWidth,H=innerHeight;for(let i=0;i<n;i++){const S=session;setTimeout(()=>{if(S!==session)return;whoosh();rfAdd({kind:'rocket',x:W*(.15+Math.random()*.7),y:H+10,vx:(Math.random()-.5)*80,vy:-(H*1.25+Math.random()*H*.5),g:H*1.15,drag:0,life:1.6,color:RCOL[rand(8)]})},i*420)}}
 function fxBalloons(n=22){const W=innerWidth,H=innerHeight;for(let i=0;i<n;i++)rfAdd({kind:'balloon',x:W*(.05+Math.random()*.9),y:H+40+Math.random()*H*.6,vy:-(170+Math.random()*130),g:0,drag:0,life:6,size:20+Math.random()*12,color:RCOL[i%8]})}
 function fxStarRain(n=40){const W=innerWidth;for(let i=0;i<n;i++)rfAdd({kind:'star',x:Math.random()*W,y:-20-Math.random()*300,vx:(Math.random()-.5)*60,vy:150+Math.random()*200,g:500,drag:.2,life:3,size:9+Math.random()*10,color:i%3?'#FFD23F':'#fff'})}
+function rfBurst(elm,kind,n,cols,v=420){if(calm()||!elm)return;const r=elm.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;for(let i=0;i<n;i++){const a=Math.PI*2*i/n+Math.random()*.4,q=v*(.5+Math.random()*.6);rfAdd({kind,x,y,vx:Math.cos(a)*q,vy:Math.sin(a)*q-120,g:700,drag:1.4,life:1.1+Math.random()*.5,size:kind==='spark'?4:7+Math.random()*7,color:cols[i%cols.length]})}}
+/* each game answers a right tap with its own sound and burst */
+function juice(b){const S=session,seq=(ns,gap=70,base=392)=>ns.forEach((k,i)=>setTimeout(()=>{if(S===session)note(k,base)},i*gap));
+ if(game==='abc'){seq([0,2,4,7,9]);rfBurst(b,'star',16,['#FF4B3E','#2D7FF9','#FFC928','#19A463'])}
+ else if(game==='memory'){twinkle(8);rfBurst(b,'star',12,['#FFD23F','#fff'])}
+ else if(game==='count'||game==='zoo'){seq([0,4,7],90,330);rfBurst(b,'conf',18,RCOL)}
+ else if(game==='classic'){seq([7,4,0,4,7],60)}}
 /* a little star flies up to the counter */
 function starFly(n=1){const chip=chips.find(c=>c.offsetParent)||chips[0],z=chip.getBoundingClientRect();for(let i=0;i<n;i++){const d=div('starFly',pic('star'));document.body.append(d);const x0=innerWidth/2+(Math.random()-.5)*120,y0=innerHeight*.5+(Math.random()-.5)*80;
   if(calm()){d.remove();continue}d.animate([{transform:`translate(${x0}px,${y0}px) scale(.2) rotate(0deg)`,opacity:0},{transform:`translate(${x0}px,${y0-50}px) scale(1.5) rotate(40deg)`,opacity:1,offset:.3},{transform:`translate(${z.left+z.width/2-30}px,${z.top+z.height/2-30}px) scale(.45) rotate(360deg)`,opacity:1}],{duration:820,delay:i*140,easing:'cubic-bezier(.5,0,.3,1)',fill:'backwards'}).onfinish=()=>{d.remove();chipSync(true)}}}
@@ -256,7 +262,7 @@ function showPrizes(){sound('tap');const lay=div('prizeBook',`<button class="nav
 function stars(){rounds++;award();const p=el('gameProgress');
  if((game==='shape'||game==='color')&&target){if(!p.classList.contains('trophies')){p.textContent='';p.classList.add('trophies')}p.append(div('trophy',game==='shape'?shape(target,PAPER[rounds%PAPER.length],true):`<i style="background:${colors[target]}"></i>`));while(p.children.length>8)p.firstChild.remove()}
  else{p.classList.remove('trophies');p.textContent='★ '+rounds}p.setAttribute('aria-label',rounds+' rounds done')}
-function success(b,pre,hold=1900){misses=0;reward(b);locked=true;stars();b?.classList.add('good');sound('correct');el('gameFeedback').textContent='Great job!';speak([...(pre||[]),pick(praise)]);later(newRound,hold)}
+function success(b,pre,hold=1900){misses=0;reward(b);juice(b);locked=true;stars();b?.classList.add('good');sound('correct');el('gameFeedback').textContent='Great job!';speak([...(pre||[]),pick(praise)]);later(newRound,hold)}
 /* A wrong tap is just a soft sound. After the second miss the target is said again. */
 function miss(b,again){streak=0;sound('retry');b.classList.add('retry');setTimeout(()=>b.classList.remove('retry'),350);el('gameFeedback').textContent='Try again!';if(++misses>=2&&again&&again.length){misses=0;speak(again)}}
 /* The instruction is spoken only when it changes; Listen repeats instruction + target. */
@@ -268,11 +274,11 @@ function flyTo(from,to,html,done){const a=from.getBoundingClientRect(),z=to.getB
  const f=div('flyer',html);f.style.cssText=`left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;font-size:${Math.min(a.width,a.height)*.8}px`;document.body.append(f);
  const dx=z.left+z.width/2-(a.left+a.width/2),dy=z.top+z.height/2-(a.top+a.height/2),sc=Math.max(.3,Math.min(1,Math.min(z.width,z.height)/Math.max(a.width,a.height)));
  f.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx*.5}px,${Math.min(dy,0)-70}px) scale(${(1+sc)/2}) rotate(-20deg)`,offset:.45},{transform:`translate(${dx}px,${dy}px) scale(${sc}) rotate(${rand(40)-20}deg)`}],{duration:520,easing:'ease-in'}).onfinish=()=>{f.remove();if(S===session&&done)done()}}
-function pool(){return game==='abc'?(level===0?letters:[...letters,...letters.map(x=>x.toLowerCase())]):game==='number'?nums.slice(0,[5,10,20][level]):game==='shape'?shapes.slice(0,[4,8,12][level]):Object.keys(colors).slice(0,[6,10,16][level])}
+function pool(){return game==='abc'?(level===0?letters:[...letters,...letters.map(x=>x.toLowerCase())]):game==='number'?nums.slice(0,[5,10,20][level]):game==='shape'?shapes.slice(0,[4,6,8][level]):Object.keys(colors).slice(0,[6,10,16][level])}
 function spoken(x){return game==='abc'?(x===x.toLowerCase()?`Lowercase ${x.toUpperCase()}.`:`The letter ${x}.`):game==='shape'?`A ${x}.`:`${x}.`}
 let paint=0;
 function chooseButton(x,fn,i){let b=document.createElement('button');b.className='gameChoice';b.setAttribute('aria-label',x);
- if(game==='shape')b.innerHTML=shape(x,PAPER[(i+rounds)%PAPER.length],true);
+ if(game==='shape')b.innerHTML=pic('b_'+x);
  else if(game==='color')b.innerHTML=svg(PAINTABLE[paint](colors[x]));
  else if(game==='number'&&+x<=10)b.innerHTML=`<b>${x}</b><span class="pips">${'<i></i>'.repeat(+x)}</span>`;
  else b.textContent=x;
@@ -292,6 +298,8 @@ function newRound(){
  if(game==='zoo'){zoo();return}
  if(game==='classic'){classicCount();return}
  if(game==='draw'){drawing();return}
+ if(game==='splash'){splash();return}
+ if(GAMES[game].fun){toy();return}
  findRound(list)}
 
 /* ABC Pop, Number Pop, Shape Adventure, Color Splash.
@@ -321,12 +329,12 @@ function findRound(list){
   else{choose(p,fresh(p));instr='Find the number I say.';say=[`${target}.`];card.innerHTML=`<b>${target}</b>`}}
  else if(game==='shape'){choose(p,fresh(p));
   if(learn){instr='Tap a shape to hear its name.';card.innerHTML=EAR;card.classList.add('listen')}
-  else{instr='Find the shape I say.';say=[spoken(target)];card.classList.add('hole');card.innerHTML=shape(target,'#23324A',true)}}
+  else{instr='Find the shape I say.';say=[spoken(target)];card.classList.add('hole');card.innerHTML=pic('b_'+target)}}
  else{choose(p,fresh(p));paint=rand(PAINTABLE.length);
   if(learn)instr='Tap a color to hear its name.';else{instr='Find the color I say.';say=[`${target}.`]}card.innerHTML=EAR;card.classList.add('listen')}
  ask(instr,say);
  const right=(b,v)=>{if(kind==='pic')b.innerHTML=em(ABC[v.toUpperCase()][0]);
-   if(game==='shape'){locked=true;const art=b.innerHTML;flyTo(b,card,art,()=>{card.classList.add('filled');card.innerHTML=art;wobble(card,.1)});b.style.visibility='hidden';b.style.transform='';success(card,reveal,2300)}else success(b,reveal)};
+   if(game==='shape'){locked=true;const art=b.innerHTML;flyTo(b,card,art,()=>{card.classList.add('filled');card.innerHTML=art;wobble(card,.1);thunk();tone(520,{d:.09,g:.12,type:'triangle'});tone(780,{d:.12,g:.08,type:'triangle',t:.07});rfBurst(card,'star',14,['#FFD23F','#F2B25C','#fff'])});b.style.visibility='hidden';b.style.transform='';success(card,reveal,2300)}else success(b,reveal)};
  const wrong=(b,v)=>{miss(b,say);if(game==='number'&&misses)speak(`${v}.`)};
  options.forEach((x,i)=>{let b=chooseButton(x,(b,v)=>{if(locked||Date.now()-(b.dragged||0)<400)return;
    if(learn){reward(b);sound('tap');b.classList.add('good');if(game==='abc'){speak(isFor(v.toUpperCase()));b.innerHTML=em(ABC[v.toUpperCase()][0])}else speak(spoken(v));later(newRound,1600);return}
@@ -343,8 +351,13 @@ function findRound(list){
 
 /* Memory Match — animal cards one round, food cards the next */
 function flip(b,up){if(calm()){b.classList.toggle('up',up);return}b.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:130,easing:'ease-in'}).onfinish=()=>{b.classList.toggle('up',up);b.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:130,easing:'ease-out'})}}
-function memory(){const list=el('gameChoices'),n=[3,6,8][level],animals=rounds%2===0,pairs=shuffle(animals?ANIMALS:ALLFOOD).slice(0,n),deck=shuffle([...pairs,...pairs]);
- list.classList.add('memoryGrid','m'+n);el('gamePrompt').textContent=animals?'Match the animals':'Match the food';ask('Find two pictures that match.');
+const MEM_SIZES=[4,8,12,16,24,32],MEM_COLS={4:2,8:4,12:3,16:4,24:4,32:4};let memN=8;try{memN=+localStorage.getItem('rya-mem-n')||8}catch{}if(!MEM_COLS[memN])memN=8;
+function memory(){const wrap=el('gameChoices'),n=memN/2,animals=rounds%2===0,pairs=shuffle(animals?ANIMALS:ALLFOOD).slice(0,n),deck=shuffle([...pairs,...pairs]);
+ wrap.className='memWrap';const pickRow=div('memPick'),list=div('memGrid');wrap.append(pickRow,list);el('gamePrompt').textContent='';ask('Find two pictures that match.');
+ /* she picks how many cards right here */
+ for(const k of MEM_SIZES){const b=document.createElement('button');b.textContent=k;b.setAttribute('aria-label',k+' cards');b.classList.toggle('selected',k===memN);b.onclick=()=>{if(k===memN)return;memN=k;try{localStorage.setItem('rya-mem-n',k)}catch{}sound('tap');clearTimeout(timer);locked=false;newRound()};pickRow.append(b)}
+ const c=MEM_COLS[memN],r=memN/c,gap=memN>16?6:8,W=Math.min(wrap.clientWidth||362,c*132+(c-1)*gap),cw=(W-(c-1)*gap)/c,availH=(wrap.clientHeight||innerHeight-200)-70,rh=Math.min(cw*1.33,(availH-(r-1)*gap)/r);
+ list.style.cssText=`grid-template-columns:repeat(${c},1fr);grid-auto-rows:${rh}px;gap:${gap}px;width:${W}px;--fs:${Math.min(cw,rh)*.82}px`;
  deck.forEach((x,i)=>{let b=document.createElement('button');b.className='gameChoice card';b.innerHTML=`<span class="back">?</span><span class="face">${em(x.e)}</span>`;b.setAttribute('aria-label','Card '+(i+1));
   b.onclick=()=>{if(locked||matched.has(i)||first?.i===i)return;sound('tap');flip(b,true);if(!first){first={i,x,b};return}locked=true;let a=first;first=null;
    if(a.x===x){matched.add(a.i);matched.add(i);a.b.disabled=b.disabled=true;
@@ -426,6 +439,60 @@ function drawing(){
   else{if(!(pen==='Brush'&&brush===CLEAN))line(last,p);last=p;if(color==='rainbow'&&pen!=='Brush'&&pen!=='Eraser')hand.firstChild.style.color=ink()}};
  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(e.pointerId===pointer){pointer=null;last=null;inCup=false;hand.classList.remove('on')}};
  setTool('Crayon')}
+
+/* ---------- Splash: find the colour, the number, or both — the right balloon bursts in a huge paint splat ---------- */
+const SPL={red:'#F0323C',blue:'#2F8CFF',yellow:'#FFD21F',green:'#3CC24A',purple:'#9B51E0',orange:'#FF8A1F',pink:'#FF5FA8'};
+const tint=(key,hex,cls='')=>`<span class="tint ${cls}" style="--c:${hex};--m:url(img/${key}.webp)"><img src="img/${key}.webp" alt="" draggable="false"></span>`;
+const splatSnd=()=>{noise(.35,{f:1400,fto:180,g:.3});tone(320,{to:70,d:.28,g:.2});noise(.12,{t:.06,type:'bandpass',f:2400,g:.12});for(let i=0;i<5;i++)tone(500+Math.random()*500,{to:200,d:.09,g:.05,t:.12+i*.05})};
+const popSnd=()=>{noise(.09,{type:'bandpass',f:1700,g:.3});tone(900,{to:200,d:.08,g:.12})};
+let splWall=[];
+function splash(){const host=el('gameChoices'),n=[3,4,6][level],max=[5,5,10][level],names=Object.keys(SPL);host.className='findScene splScene';
+ let kind=gmode;if(kind==='mix')kind=pick(level?['color','num','both']:['color','color','num']);if(!['color','num','both'].includes(kind))kind='color';
+ const wall=div('splWall');host.append(wall);splWall.slice(-10).forEach(w=>wall.insertAdjacentHTML('beforeend',`<i style="left:${w.x}%;top:${w.y}%;width:${w.s}px;rotate:${w.r}deg">${tint('splat',SPL[w.c])}</i>`));
+ const card=document.createElement('button'),grid=div('gameChoices splGrid');card.className='askCard splAsk';card.setAttribute('aria-label','Hear it again');card.onclick=()=>speak(lastPrompt,true);host.append(card,grid);
+ /* every balloon gets a colour and a number; in a "both" round some share the colour or the number so she has to check both */
+ const cs=shuffle(names),ns=shuffle(Array.from({length:max},(_,i)=>i+1));let items=Array.from({length:n},(_,i)=>({c:cs[i%cs.length],k:ns[i%ns.length]}));
+ if(kind==='both'&&n>=3){items[1]={c:items[0].c,k:items[1].k};items[2]={c:items[2].c,k:items[0].k}}
+ const t=items[0];items=shuffle(items);el('gamePrompt').className='gamePrompt';el('gamePrompt').textContent='';
+ if(kind==='color'){card.innerHTML=tint('splat',SPL[t.c]);ask('Find the color I say.',[`${t.c}.`])}
+ else if(kind==='num'){card.innerHTML=`<b>${t.k}</b>`;ask('Find the number I say.',[`${t.k}.`])}
+ else{card.innerHTML=tint('splat',SPL[t.c])+`<b class="on">${t.k}</b>`;ask('Find the color and the number.',[`${t.c}.`,`${t.k}.`])}
+ const ok=it=>kind==='color'?it.c===t.c:kind==='num'?it.k===t.k:it===t;
+ items.forEach((it,i)=>{const b=document.createElement('button');b.className='splBalloon';b.setAttribute('aria-label',`${it.c} ${it.k}`);b.innerHTML=tint('wballoon',SPL[it.c])+`<b>${it.k}</b>`;b.style.animationDelay=`-${(i*.7).toFixed(1)}s`;
+  if(!calm())b.animate([{scale:'0'},{scale:'1.15',offset:.7},{scale:'1'}],{duration:380,delay:i*70,fill:'backwards',easing:'ease-out'});
+  b.onclick=()=>{if(locked)return;if(!ok(it)){if(!calm())b.animate([{rotate:'0deg'},{rotate:'-10deg'},{rotate:'9deg'},{rotate:'0deg'}],{duration:300});miss(b,lastPrompt.slice(1));return}
+   locked=true;const r=b.getBoundingClientRect(),hr=host.getBoundingClientRect(),hex=SPL[it.c];popSnd();splatSnd();b.style.visibility='hidden';
+   /* the splat: starts on the balloon, slams out to cover the screen, then settles on the wall */
+   const big=div('splBig',tint('splat',hex));big.style.left=r.left+r.width/2+'px';big.style.top=r.top+r.height/2+'px';document.body.append(big);
+   if(calm())big.remove();else big.animate([{scale:'.1',opacity:1},{scale:'1',opacity:1,offset:.22,easing:'ease-out'},{scale:'1.04',opacity:1,offset:.7},{scale:'1.1',opacity:0}],{duration:1500}).onfinish=()=>big.remove();
+   if(!calm())for(let k=0;k<34;k++){const a=Math.random()*Math.PI*2,v=250+Math.random()*650;rfAdd({kind:'spark',x:r.left+r.width/2,y:r.top+r.height/2,vx:Math.cos(a)*v,vy:Math.sin(a)*v-200,g:1300,drag:.8,life:1.2,size:5+Math.random()*7,color:hex})}
+   const w={c:it.c,x:((r.left+r.width/2-hr.left)/hr.width*100).toFixed(1),y:((r.top+r.height/2-hr.top)/hr.height*100).toFixed(1),s:150+rand(90),r:rand(360)};splWall.push(w);if(splWall.length>14)splWall.shift();
+   wall.insertAdjacentHTML('beforeend',`<i style="left:${w.x}%;top:${w.y}%;width:${w.s}px;rotate:${w.r}deg">${tint('splat',hex)}</i>`);
+   success(card,null,2300)};
+  grid.append(b)})}
+
+/* ---------- Just for fun: four tap toys with no right or wrong ---------- */
+function toy(){const host=el('gameChoices'),S=session,kind=game;host.className='toyHost toy-'+kind;el('gamePrompt').textContent='';lastPrompt=[];let n=0;hud(0);
+ const W=()=>host.clientWidth||360,H=()=>host.clientHeight||600,alive=()=>S===session&&host.isConnected&&host.classList.contains('toy-'+kind);
+ const bump=()=>{hud(++n);if(n%10===0)stars()};
+ if(kind==='boom'){host.addEventListener('pointerdown',e=>{if(!alive())return;whoosh();const Hh=innerHeight,g=Hh*1.15,y=Math.max(60,e.clientY);rfAdd({kind:'rocket',x:e.clientX,y:Hh+10,vx:0,vy:-Math.sqrt(2*g*(Hh+10-y))-60,g,drag:0,life:2.5,color:RCOL[rand(8)]});bump()});
+  const auto=setInterval(()=>{if(!alive()){clearInterval(auto);return}if(!calm()&&Math.random()<.5){const Hh=innerHeight,g=Hh*1.15;rfAdd({kind:'rocket',x:innerWidth*(.15+Math.random()*.7),y:Hh+10,vx:0,vy:-Math.sqrt(2*g*Hh*(.45+Math.random()*.35)),g,drag:0,life:2.5,color:RCOL[rand(8)]})}},2600);return}
+ const spawn=()=>{if(!alive())return false;if(host.children.length>=(kind==='bugs'?7:10))return true;const b=document.createElement('button');b.className='toyBit';
+  if(kind==='pop'){const c=pick(Object.values(SPL)),sz=84+rand(50),x=rand(Math.max(1,W()-sz)),d=5200+rand(3800);b.innerHTML=tint('wballoon',c);b.style.cssText=`left:${x}px;top:0;width:${sz}px;height:${sz*1.25}px`;host.append(b);
+   const an=b.animate([{transform:`translate(0,${H()+20}px)`},{transform:`translate(${rand(60)-30}px,${H()*.5}px)`},{transform:`translate(${rand(80)-40}px,-${sz*1.5}px)`}],{duration:d,easing:'linear'});an.onfinish=()=>b.remove();
+   b.addEventListener('pointerdown',e=>{e.preventDefault();if(b.dataset.x)return;b.dataset.x=1;popSnd();rfBurst(b,'conf',22,[c,'#fff',c]);an.cancel();b.remove();bump()})}
+  else if(kind==='bubbles'){const sz=54+rand(74),x=rand(Math.max(1,W()-sz)),d=7000+rand(5000);b.classList.add('bub');b.style.cssText=`left:${x}px;top:0;width:${sz}px;height:${sz}px`;host.append(b);
+   const an=b.animate([{transform:`translate(0,${H()+10}px)`},{transform:`translate(${rand(90)-45}px,${H()*.6}px)`},{transform:`translate(${rand(90)-45}px,${H()*.3}px)`},{transform:`translate(${rand(90)-45}px,-${sz+20}px)`}],{duration:d,easing:'linear'});an.onfinish=()=>b.remove();
+   b.addEventListener('pointerdown',e=>{e.preventDefault();if(b.dataset.x)return;b.dataset.x=1;tone(1200+rand(900),{to:2400,d:.09,g:.09});noise(.05,{type:'highpass',f:3000,g:.08});rfBurst(b,'spark',10,['#BFE9FF','#fff'],260);an.cancel();b.remove();bump()})}
+  else{const k=pick(['butterfly','butterfly','bee','ladybug','bird','caterpillar','snail']),slow=k==='snail'||k==='caterpillar',sz=slow?70:78;b.innerHTML=pic(k);b.style.cssText=`left:0;top:0;width:${sz}px;height:${sz}px`;host.append(b);
+   let x=Math.random()<.5?-90:W()+10,y=slow?H()*(.72+Math.random()*.2):H()*(.08+Math.random()*.55),gone=false;b.style.transform=`translate(${x}px,${y}px)`;
+   const hopTo=()=>{if(!alive()||gone||!b.isConnected)return;const nx=rand(Math.max(1,W()-sz)),ny=slow?H()*(.72+Math.random()*.2):H()*(.05+Math.random()*.6),d=slow?5000+rand(3000):1500+rand(1600);b.firstChild.style.scale=nx<x?'-1 1':'1 1';
+    b.animate([{transform:`translate(${x}px,${y}px)`},{transform:`translate(${(x+nx)/2}px,${Math.min(y,ny)-(slow?0:40)}px)`,offset:.5},{transform:`translate(${nx}px,${ny}px)`}],{duration:d,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>{x=nx;y=ny;setTimeout(hopTo,slow?400:500+rand(1400))}};
+   setTimeout(hopTo,60);
+   b.addEventListener('pointerdown',e=>{e.preventDefault();if(gone)return;gone=true;k==='bird'?tweet():k==='bee'?tone(190,{to:230,d:.4,g:.09,type:'sawtooth'}):squeak();twinkle(5);rfBurst(b,'star',12,['#FFD23F','#fff','#FF8FB8']);bump();
+    b.getAnimations().forEach(a=>a.pause());b.animate([{scale:'1',rotate:'0deg',opacity:1},{scale:'1.6',rotate:'360deg',opacity:1,offset:.6},{scale:'0',rotate:'540deg',opacity:0}],{duration:650}).onfinish=()=>b.remove()})}
+  return true};
+ for(let i=0;i<4;i++)setTimeout(spawn,i*350);const loop=setInterval(()=>{if(spawn()===false)clearInterval(loop)},kind==='bugs'?1500:850)}
 
 /* ---------- Apple Tree: the fruit, the animal and the sky change every round ---------- */
 const SKIES=['day','night'];
@@ -612,7 +679,7 @@ function xGifts(){const st=X.st,box=st.querySelector('.xGifts'),n=[6,9,12][level
 
 /* ---------- Feed the Zoo: each animal wants one food; feed it, counting, until it is full ---------- */
 let zooOrder=[];
-const ZOO_HOME={};'lion elephant giraffe zebra hippo kangaroo crocodile flamingo'.split(' ').forEach(a=>ZOO_HOME[a]='savanna');
+const ZOO_HOME={};Object.entries({savanna:'lion elephant giraffe zebra hippo kangaroo crocodile flamingo',ice:'penguin',farm:'pig cow horse sheep dog cat',pond:'duck frog turtle',forest:'bear bunny fox squirrel mouse raccoon'}).forEach(([h,l])=>l.split(' ').forEach(a=>ZOO_HOME[a]=h));
 function zoo(){const host=el('gameChoices');host.className='zooHost';if(!zooOrder.length)zooOrder=shuffle(ZOO);const z=zooOrder.shift();el('gameScreen').dataset.pen=ZOO_HOME[z[0]]||'jungle';const [lo,hi]=[[3,5],[5,8],[8,12]][level],n=lo+rand(hi-lo+1);let fed=0,swapping=false;
  const menu=[];for(let i=0;i<n;i++){let f;do{f=pick(z[1])}while(f===menu[i-1]);menu.push(f)}
  host.innerHTML=`<div class="pen" style="--pen:${z[2]}"><div class="zooWant"></div><button class="zooAnimal" aria-label="${z[0]}">${em(z[0])}</button></div><div class="zooPlates${n>10?' dense':''}">${'<i></i>'.repeat(n)}</div><div class="zooTray"></div>`;

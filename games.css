@@ -365,8 +365,6 @@ body.inGame{overflow:hidden}
 #gameScreen[data-game=tree][data-sky=night] .gamePrompt.bigNum{-webkit-text-stroke:2px #0C1130;text-shadow:0 4px 0 #0C1130}
 
 .tileIc{width:112px;height:104px;object-fit:contain;pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(0 4px 0 #0002)}
-#playtime{background:url(img/bg_menu.webp) center top/cover;border-radius:28px;margin:0 -8px;padding:6px 8px 16px}
-#playtime h2{color:#17406B;text-shadow:0 2px 0 #fff8}
 #gameScreen[data-game=shop]{background:url(img/bg_shopfloor.webp) center bottom/100% auto no-repeat,linear-gradient(#EFC08A,#FBE3B8 30%,#FBDDAA)}
 #gameScreen[data-game=zoo]{background:#E1873A url(img/bg_zoo.webp) center/cover}
 #gameScreen[data-game=count]{background:#74BD02 url(img/bg_count.webp) center/cover}
@@ -464,7 +462,7 @@ body.inGame{overflow:hidden}
 @keyframes rwBob{to{translate:0 -12px;rotate:4deg}}
 .rewardRow{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:300px}
 .rewardRow img.pix{width:46px;height:46px}
-.prizeBook{position:fixed;inset:0;z-index:40;background:#A6E3FD url(img/bg_menu.webp) center/cover;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 92px) 16px 40px}
+.prizeBook{position:fixed;inset:0;z-index:40;background:radial-gradient(circle at 20% 12%,#fff 0 1.5px,#0000 2px),radial-gradient(circle at 78% 30%,#fff 0 1.5px,#0000 2px),radial-gradient(circle at 40% 70%,#fff 0 1.5px,#0000 2px),radial-gradient(circle at 88% 84%,#fff 0 1.5px,#0000 2px),linear-gradient(155deg,#171c45,#343568,#51466b);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 92px) 16px 40px}
 .prizeBook .prizeClose{position:fixed;left:14px;top:calc(env(safe-area-inset-top,0px) + 12px)}
 .prizeTop{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 18px);display:flex;justify-content:center;align-items:center;gap:8px;font:900 40px/1 Nunito,system-ui,sans-serif;color:#7A4B00;pointer-events:none}
 .prizeTop img.pix{width:56px;height:56px}
@@ -476,3 +474,71 @@ body.inGame{overflow:hidden}
 .rewardLayer{background:#7B3FB8 url(img/bg_stage.webp) center/cover;align-content:start;padding-top:24vh}
 .rewardLayer .rays{top:46%;background:repeating-conic-gradient(#FFF3B033 0 10deg,#0000 10deg 20deg);-webkit-mask:radial-gradient(circle,#000 0 22%,#0000 46%);mask:radial-gradient(circle,#000 0 22%,#0000 46%)}
 .rewardRow{background:#0006;border-radius:99px;padding:6px 14px}
+
+.prizeTop{color:#FFE48A}
+.prizeGrid i{background:#ffffff1f;box-shadow:0 4px 0 #0004}
+.prizeGrid i:not(.won) img{filter:brightness(0) invert(1);opacity:.14}
+#gameScreen[data-game=zoo][data-pen=ice]{background:#EAF4FB url(img/bg_zoo_ice.webp) center/cover}
+#gameScreen[data-game=zoo][data-pen=farm]{background:#D98A45 url(img/bg_zoo_farm.webp) center/cover}
+#gameScreen[data-game=zoo][data-pen=pond]{background:#7CC015 url(img/bg_zoo_pond.webp) center/cover}
+#gameScreen[data-game=zoo][data-pen=forest]{background:#7CC015 url(img/bg_zoo_forest.webp) center/cover}
+/* memory: pick 4 to 32 cards in the game */
+.memWrap{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0}
+.memPick{flex:none;display:flex;gap:6px;background:#fffd;border-radius:18px;padding:5px;box-shadow:0 4px 0 #0003}
+.memPick button{width:50px;height:46px;min-height:0;padding:0;border:0;border-radius:13px;background:none;color:#3B2A14;font:900 22px/1 Fredoka,ui-rounded,system-ui,sans-serif}
+.memPick button.selected{background:#E8453C;color:#fff;box-shadow:0 3px 0 #9C1F19}
+.memGrid{display:grid;margin:auto 0 5vh}
+#gameScreen[data-game=memory] .memGrid .card{aspect-ratio:auto;min-height:0!important;width:100%;height:100%;padding:0;border:0;background-size:contain}
+#gameScreen[data-game=memory] .memGrid .card .face{font-size:var(--fs);line-height:0}
+#gameScreen[data-game=memory] .memGrid .card.up{display:grid;place-items:center}
+/* see-through Home / Listen buttons so they don't hide the scene */
+#gameScreen .navBtn,.prizeBook .navBtn{background:#ffffff73;border:2px solid #ffffffb3;box-shadow:0 3px 0 #0000002e;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#1B1B1F}
+#gameScreen .navBtn:active{background:#ffffffd0}
+#gameScreen .navBtn svg{filter:drop-shadow(0 1px 0 #fff)}
+.gameTop .starChip{background:#ffffff99;box-shadow:0 2px 0 #0000002e;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#gameScreen:is([data-game=shop],[data-game=zoo],[data-game=count],[data-game=memory],[data-game=abc],[data-game=draw]) #gameTitle{background:#ffffff99}
+
+/* ---------- tinted stickers (white art takes any colour) ---------- */
+.tint{position:relative;display:block;width:100%;height:100%;isolation:isolate}
+.tint img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.tint::after{content:'';position:absolute;inset:0;background:var(--c);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;mix-blend-mode:multiply;pointer-events:none}
+/* ---------- Splash ---------- */
+#gameScreen[data-game=splash]{--ink:#2A2A33;font-family:'Baloo 2',ui-rounded,system-ui,sans-serif;background:#F7E9D8 url(img/bg_splash.webp) center/cover}
+#gameScreen[data-game=splash] #gameTitle{background:#ffffff99;color:#3B2A14;opacity:1;padding:2px 12px;border-radius:99px}
+.splScene{position:relative}
+.splWall{position:absolute;inset:0;pointer-events:none;z-index:0}
+.splWall i{position:absolute;aspect-ratio:1;translate:-50% -50%;opacity:.9}
+.askCard.splAsk{position:relative;z-index:1;width:clamp(130px,19vh,160px);min-width:0;padding:8px;background:#fffffff0;border:4px solid #2A2A33;box-shadow:0 6px 0 #2A2A33}
+.askCard.splAsk b.on{position:absolute;inset:0;display:grid;place-items:center;color:#fff;-webkit-text-stroke:3px #2A2A33;paint-order:stroke fill;font-size:clamp(60px,10vh,84px)}
+.splGrid{position:relative;z-index:1;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;justify-items:center;align-content:start}
+#gameScreen[data-game=splash] .splGrid:has(.splBalloon:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))}
+.splBalloon{position:relative;border:0;background:none;padding:0;min-height:0;width:min(100%,150px);aspect-ratio:.82;animation:bob 2.4s ease-in-out infinite alternate;filter:drop-shadow(0 6px 4px #0003)}
+.splBalloon b{position:absolute;left:0;right:0;top:20%;text-align:center;font:900 clamp(40px,11vw,58px)/1 'Baloo 2',ui-rounded,system-ui,sans-serif;color:#fff;-webkit-text-stroke:3px #2A2A33;paint-order:stroke fill;pointer-events:none}
+.splBalloon:active{scale:.94}
+.splBig{position:fixed;width:170vmax;height:170vmax;margin:-85vmax;z-index:56;pointer-events:none}
+/* ---------- Shape Adventure: wooden blocks into the sorter ---------- */
+#gameScreen[data-game=shape]{--ink:#3B2A14;background:#F0A050 url(img/bg_memory.webp) center/cover}
+#gameScreen[data-game=shape] #gameTitle{background:#ffffff99;color:#3B2A14;opacity:1;padding:2px 12px;border-radius:99px}
+#gameScreen[data-game=shape] .askCard.hole{border:0;border-radius:26px;background:linear-gradient(160deg,#F7C06B,#E39A3C);box-shadow:0 8px 0 #A9691B,inset 0 0 0 5px #FFD99A,inset 0 0 0 9px #C98A3A;padding:20px}
+#gameScreen[data-game=shape] .askCard.hole .pix{filter:brightness(0);opacity:.38}
+#gameScreen[data-game=shape] .askCard.hole.over{background:linear-gradient(160deg,#FFE08A,#F2B25C)}
+#gameScreen[data-game=shape] .askCard.hole.filled .pix{filter:none;opacity:1}
+#gameScreen[data-game=shape] .gameChoice{background:none;box-shadow:none;border-radius:0;overflow:visible;filter:drop-shadow(0 6px 3px #0004);padding:4px}
+#gameScreen[data-game=shape] .gameChoice.lift{z-index:5}
+#gameScreen[data-game=shape] .findScene .gameChoices{margin-top:auto;margin-bottom:8vh}
+#gameScreen[data-game=shape] .gameFoot{color:#3B2A14}
+/* ---------- Just for fun: tap toys ---------- */
+.gameTile.t-fun{min-height:128px;color:#fff;font-size:15px;box-shadow:0 6px 0 #0005}
+.gameTile.t-fun .tileIc{width:92px;height:84px}
+.t-pop{background:linear-gradient(160deg,#39B8FF,#7B6CF6)}.t-bubbles{background:linear-gradient(160deg,#2BC0C8,#3F8CFF)}.t-boom{background:linear-gradient(160deg,#1A1F5C,#6B3FA8)}.t-bugs{background:linear-gradient(160deg,#58B947,#B8D935)}
+.t-splash{background:#fff;color:#2A2A33;box-shadow:0 6px 0 #D9D2C4}
+.toyHost{position:relative;flex:1;min-height:0;overflow:visible;padding:0;touch-action:none}
+.toyBit{position:absolute;border:0;background:none;padding:0;min-height:0;touch-action:none;will-change:transform;filter:drop-shadow(0 5px 4px #0003)}
+.toyBit.bub{border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 9%,#ffffff55 10% 22%,#0000 23%),radial-gradient(circle at 50% 50%,#ffffff10 0 52%,#9FE3FF66 62%,#ffffffcc 70%,#7FD0FF88 71%);box-shadow:inset 0 0 14px #ffffffaa,0 0 0 1.5px #ffffffaa;filter:none}
+#gameScreen[data-game=pop]{background:#24B1FE url(img/bg_tree_day.webp) center/cover}
+#gameScreen[data-game=bubbles]{background:#7CC015 url(img/bg_zoo_pond.webp) center/cover}
+#gameScreen[data-game=boom]{background:#001A64 url(img/bg_tree_night.webp) center/cover}
+#gameScreen[data-game=bugs]{background:#7CC015 url(img/bg_count.webp) center/cover}
+#gameScreen:is([data-game=pop],[data-game=bubbles],[data-game=boom],[data-game=bugs]) .gameFeedback{display:none}
+#gameScreen:is([data-game=pop],[data-game=bubbles],[data-game=boom],[data-game=bugs]) .gamePrompt.bigNum{color:#FFD93B;-webkit-text-stroke:2px #0C1130;text-shadow:0 4px 0 #0C1130}
+#gameScreen:is([data-game=pop],[data-game=bubbles],[data-game=bugs]) #gameTitle{background:#ffffff99;color:#3B2A14;opacity:1;padding:2px 12px;border-radius:99px}
