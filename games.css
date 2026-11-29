@@ -331,13 +331,13 @@ body.inGame{overflow:hidden}
 @media(max-height:680px){.gameChoice{min-height:86px}.navBtn,#effect #closeEffect{width:56px;height:56px;min-height:56px}.gameTop{min-height:56px}.cart{margin-top:30px}}
 @media(prefers-reduced-motion:reduce){.gameChoice,.tApple,.tFly,.tStars circle{animation:none!important}}
 
-.em.pic{object-fit:contain;-webkit-user-drag:none;user-select:none;pointer-events:none;-webkit-touch-callout:none}
+.em.pix{object-fit:contain;-webkit-user-drag:none;user-select:none;pointer-events:none;-webkit-touch-callout:none}
 
-.pic{object-fit:contain}
-.pic:not(.em){display:block;width:100%;height:100%;-webkit-user-drag:none;user-select:none;pointer-events:none;-webkit-touch-callout:none}
-.tApple .pic{filter:drop-shadow(0 3px 0 #0003)}
-.tApple.gold .pic{filter:sepia(1) saturate(5) hue-rotate(-12deg) brightness(1.15) drop-shadow(0 0 6px #FFD86B)}
-.tApple.hint .pic{filter:drop-shadow(0 0 10px #FFD86B) drop-shadow(0 0 4px #fff)}
+.pix{object-fit:contain}
+.pix:not(.em){display:block;width:100%;height:100%;-webkit-user-drag:none;user-select:none;pointer-events:none;-webkit-touch-callout:none}
+.tApple .pix{filter:drop-shadow(0 3px 0 #0003)}
+.tApple.gold .pix{filter:sepia(1) saturate(5) hue-rotate(-12deg) brightness(1.15) drop-shadow(0 0 6px #FFD86B)}
+.tApple.hint .pix{filter:drop-shadow(0 0 10px #FFD86B) drop-shadow(0 0 4px #fff)}
 
 /* painted backgrounds */
 .tBg,.xBg{pointer-events:none;-webkit-user-drag:none;user-select:none;z-index:0}
@@ -363,3 +363,111 @@ body.inGame{overflow:hidden}
 .tMoonPic{left:296px;top:-8px;width:84px;height:84px;z-index:1;pointer-events:none}
 #gameScreen[data-sky=night] .tMoonPic{opacity:1}
 #gameScreen[data-game=tree][data-sky=night] .gamePrompt.bigNum{-webkit-text-stroke:2px #0C1130;text-shadow:0 4px 0 #0C1130}
+
+.tileIc{width:112px;height:104px;object-fit:contain;pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(0 4px 0 #0002)}
+#playtime{background:url(img/bg_menu.webp) center top/cover;border-radius:28px;margin:0 -8px;padding:6px 8px 16px}
+#playtime h2{color:#17406B;text-shadow:0 2px 0 #fff8}
+#gameScreen[data-game=shop]{background:url(img/bg_shopfloor.webp) center bottom/100% auto no-repeat,linear-gradient(#EFC08A,#FBE3B8 30%,#FBDDAA)}
+#gameScreen[data-game=zoo]{background:#E1873A url(img/bg_zoo.webp) center/cover}
+#gameScreen[data-game=count]{background:#74BD02 url(img/bg_count.webp) center/cover}
+#gameScreen[data-game=memory]{background:#F0A050 url(img/bg_memory.webp) center/cover}
+#gameScreen[data-game=abc]{background:#E57E2E url(img/bg_abc.webp) center/cover}
+#gameScreen[data-game=draw]{background:#F18734 url(img/bg_draw.webp) center/cover}
+
+/* titles stay readable over painted scenes */
+#gameScreen:is([data-game=shop],[data-game=zoo],[data-game=count],[data-game=memory],[data-game=abc],[data-game=draw]) #gameTitle{background:#fffd;color:#3B2A14;opacity:1;padding:2px 12px;border-radius:99px}
+/* shopping: food sits on the painted shelf */
+.shelf{flex:1 1 0;max-height:none;aspect-ratio:852/824;align-self:center;max-width:100%;background:url(img/shelf.webp) center/100% 100% no-repeat;box-shadow:none;border-radius:0;gap:7.9% 2%;padding:10.6% 10.5% 19.6%;border-radius:10px 10px 0 0;filter:drop-shadow(0 8px 0 #0002)}
+.food{background:none;box-shadow:none;border-radius:0;padding:0;overflow:visible;position:relative;display:block}
+.food .em{position:absolute;left:0;top:0;width:100%;height:100%}
+.food span{position:absolute;left:50%;top:100%;translate:-50% 3px;background:#fff;border-radius:7px;padding:1px 6px;font-size:11px;box-shadow:0 2px 0 #0002}
+.shopBottom{margin-top:4px;align-items:flex-end}
+.cart{flex:none;width:150px;aspect-ratio:1.15;max-width:none}
+.cartFront{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2}
+.cartPile{left:14%;right:16%;bottom:66%;z-index:1}
+.cartItem{width:20%}
+.cartBadge{right:-6px;top:-6px}
+.payBtn{background:none;box-shadow:none;width:92px;height:92px;font-size:88px;border-radius:0}
+.shopHost.co::before{content:'';position:fixed;inset:0;background:url(img/bg_checkout.webp) center/cover;z-index:-1}
+.shopHost.co :is(.shelf,.aisleSign,.shopAsk){visibility:hidden}
+#gameScreen[data-game=shop]{isolation:isolate}
+/* zoo: the animal stands in the painted pen */
+.pen{background:none;box-shadow:none;overflow:visible;place-items:end center;padding-bottom:4%}
+.zooAnimal{filter:drop-shadow(0 10px 6px #0003)}
+.zooPlates i{background:#fffd}
+/* count with me: picnic in the park with the teddy */
+.field,.field.pond,.field.bush,.field.shelf,.field.picnic{background:none;box-shadow:none;overflow:visible}
+.bear img{height:100%;width:auto;display:block;transform-origin:50% 100%;transition:transform .12s;filter:drop-shadow(0 6px 0 #0002)}
+.bear.chomp img{transform:scale(1.07,.94)}.bear.good img{filter:drop-shadow(0 0 12px #F7C948)}
+.bearMouth{top:34%}
+.bearNum{bottom:23%;font-size:clamp(24px,5vh,38px);color:#7A3B12}
+/* memory: cards on the playroom table */
+.gameChoices.memoryGrid{margin-top:auto;margin-bottom:6vh;align-content:end}
+#gameScreen[data-game=memory] .card{aspect-ratio:3/4;min-height:0!important;background:url(img/cardback.webp) center/contain no-repeat;box-shadow:none;font-size:0;filter:drop-shadow(0 4px 0 #0003)}
+#gameScreen[data-game=memory] .card.up{background:#fff;border-radius:16px;box-shadow:0 0 0 3px #E8453C inset}
+#gameScreen[data-game=memory] .card.matched{background:#D9F7E2;border-radius:16px;box-shadow:0 0 0 4px #FFD23F}
+#gameScreen[data-game=memory] .gamePrompt{background:#fffd;color:#3B2A14;border-radius:14px;padding:2px 12px;align-self:center}
+.gameChoices.memoryGrid.m8{max-width:340px;align-self:center}
+.bear img{height:clamp(120px,22vh,180px)}
+
+/* christmas: star is always live, presents open */
+.xStar{opacity:1;filter:drop-shadow(0 3px 0 #0003)}
+.xGifts{left:0;top:0;width:390px;height:0;display:block;pointer-events:none;z-index:3}
+.treeStage .xGift{position:absolute;width:58px;height:58px;scale:1;pointer-events:auto;touch-action:none}
+.xGift i{display:block;width:100%;height:100%}
+.xGift b{position:absolute;left:4px;top:-30px;width:50px;height:50px;filter:drop-shadow(0 2px 0 #0003);pointer-events:none}
+.xGift.open{pointer-events:none}
+
+/* drawing pad: big page, picture tools, the tool follows her finger */
+.drawingArea{gap:6px;align-items:stretch}
+.drawTools{flex-wrap:nowrap;gap:5px;justify-content:space-between}
+.drawTools button{flex:1 1 0;min-width:0;height:54px;min-height:0;padding:4px 0;border-radius:14px;background:#fffd;box-shadow:0 4px 0 #0003;display:grid;place-items:center;color:#3B2415;overflow:hidden}
+.drawTools button svg{height:58px;width:auto;rotate:35deg;display:block;margin:-4px 0}
+.drawTools button .em{font-size:34px}
+.drawTools button.act svg{height:28px;rotate:none;margin:0}
+.drawTools button.selected{background:#FFE48A;color:#3B2415;box-shadow:0 0 0 3px #3B2415 inset,0 4px 0 #0003}
+.drawWrap{position:relative;flex:1 1 0;min-height:0}
+.drawCanvas{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;max-width:none;border-radius:12px;box-shadow:0 6px 0 #0003,0 0 0 1px #0002}
+.drawPalette{flex-wrap:nowrap;gap:4px;justify-content:space-between;background:#fffd;border-radius:16px;padding:6px 6px 8px;box-shadow:0 4px 0 #0003}
+.drawPalette button{flex:1 1 0;width:auto;min-width:0;height:auto;aspect-ratio:1;min-height:0;border-width:2px;box-shadow:0 2px 0 #0003}
+.drawPalette button.selected{outline:3px solid #3B2415;outline-offset:1px;scale:1.12}
+.drawStamps{flex-wrap:nowrap;gap:4px;justify-content:space-between;overflow-x:auto;background:#fffd;border-radius:16px;padding:6px}
+.drawStamps button{flex:none;width:44px;height:44px;min-height:44px;font-size:34px;background:none;box-shadow:none;display:grid;place-items:center}
+.drawStamps button.selected{outline:3px solid #3B2415;border-radius:12px}
+.drawCup{position:absolute;right:8px;bottom:8px;width:74px;height:84px;min-height:0;padding:0;border:0;background:none;z-index:2;touch-action:none;filter:drop-shadow(0 3px 0 #0002)}
+.drawCup svg{width:100%;height:100%;display:block}
+.drawHand{position:absolute;left:0;top:0;width:46px;height:140px;margin:-140px 0 0 -23px;transform-origin:50% 100%;rotate:32deg;pointer-events:none;z-index:3;opacity:0;transition:opacity .12s;filter:drop-shadow(3px 6px 3px #0004)}
+.drawHand.on{opacity:1}
+.drawHand svg{width:100%;height:100%;display:block}
+.drawHand.stamp{width:64px;height:64px;margin:-32px 0 0 -32px;rotate:none;font-size:64px;opacity:0}
+.drawHand.stamp.on{opacity:.55}
+.cart{width:190px}.cartItem{font-size:30px}.cartPile{bottom:64%}
+.payBtn:disabled{opacity:.55;filter:grayscale(.8)}
+
+/* ---------- rewards ---------- */
+.starChip{display:inline-flex;align-items:center;gap:4px;border:0;min-height:0;height:30px;padding:0 10px 0 4px;border-radius:99px;background:#fff;color:#7A4B00;font:900 16px/1 Nunito,system-ui,sans-serif;box-shadow:0 3px 0 #0003}
+.starChip img.pix{width:24px;height:24px}
+.gameTop .starChip{position:absolute;right:74px;top:50%;translate:0 -50%;z-index:4;pointer-events:none}
+#gameScreen #gameTitle{translate:-32px 0}
+#gameScreen .gamePrompt.bigNum{translate:-32px 0}
+#gameMenu{position:relative}
+.starChip.big{position:absolute;right:4px;top:-2px;height:44px;font-size:22px;padding:0 16px 0 6px;z-index:2}
+.starChip.big img.pix{width:36px;height:36px}
+.starFly{position:fixed;left:0;top:0;width:60px;height:60px;z-index:60;pointer-events:none;filter:drop-shadow(0 0 8px #FFD23F)}
+.rewardFx{position:fixed;inset:0;width:100%;height:100%;z-index:58;pointer-events:none}
+.rewardLayer{position:fixed;inset:0;z-index:57;display:grid;place-items:center;align-content:center;gap:18px;background:radial-gradient(circle at 50% 45%,#2B2F77cc,#0B0E2Eee);overflow:hidden;animation:rwIn .25s ease-out}
+@keyframes rwIn{from{opacity:0}}
+.rewardLayer .rays{position:absolute;left:50%;top:42%;width:160vmax;height:160vmax;margin:-80vmax;background:repeating-conic-gradient(#FFD23F2e 0 10deg,#0000 10deg 20deg);animation:rwSpin 14s linear infinite}
+@keyframes rwSpin{to{rotate:360deg}}
+.rewardPrize{position:relative;width:min(62vw,280px);height:min(62vw,280px);filter:drop-shadow(0 0 30px #FFD23F) drop-shadow(0 10px 0 #0004);animation:rwPop .7s cubic-bezier(.3,1.6,.5,1) backwards .15s,rwBob 1.2s ease-in-out infinite alternate .9s}
+@keyframes rwPop{from{scale:0;rotate:-200deg}}
+@keyframes rwBob{to{translate:0 -12px;rotate:4deg}}
+.rewardRow{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:300px}
+.rewardRow img.pix{width:46px;height:46px}
+.prizeBook{position:fixed;inset:0;z-index:40;background:#A6E3FD url(img/bg_menu.webp) center/cover;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 92px) 16px 40px}
+.prizeBook .prizeClose{position:fixed;left:14px;top:calc(env(safe-area-inset-top,0px) + 12px)}
+.prizeTop{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 18px);display:flex;justify-content:center;align-items:center;gap:8px;font:900 40px/1 Nunito,system-ui,sans-serif;color:#7A4B00;pointer-events:none}
+.prizeTop img.pix{width:56px;height:56px}
+.prizeGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:460px;margin:auto}
+.prizeGrid i{aspect-ratio:1;background:#ffffffb0;border-radius:20px;padding:6px;box-shadow:0 4px 0 #0002}
+.prizeGrid i:not(.won) img{filter:brightness(0);opacity:.13}
