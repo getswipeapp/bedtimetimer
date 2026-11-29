@@ -10,7 +10,8 @@ const pick=a=>a[rand(a.length)];
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ART=window.GameArt||{};
 /* em(key) draws one picture from art.js, sized by the font-size around it */
-const em=k=>`<svg class="em" viewBox="0 0 100 100" aria-hidden="true">${ART[k]||''}</svg>`;
+const PICS=new Set('apple bacon bag bagel baguette ball ball_blue ball_gold ball_orange ball_pink ball_purple ball_red balloon banana basket bdaycake beans bear bee bell bird blueberries bow bread broccoli bulb bunny burger butter butterfly cake candy cane carrot cart cat caterpillar cereal cheese chicken chocolate clownfish cocoa cookie corn cow crab crocodile croissant cucumber cupcake deer dog donut duck egg eggs elephant fish flamingo flower fox frog gift gingerbread giraffe grapes ham hat heart hedgehog hen hippo honey horse hotdog icecream juice kangaroo kite koala ladybug lemon lettuce lion lobster lollipop milk monkey moon mouse mushroom nut orange owl pancakes panda pasta peach peanuts pear penguin pepper pie pig pineapple pizza plum popcorn potato pretzel queen raccoon rainbow rice salt sandwich santahat sheep shrimp smoothie snail snowflake soup squirrel star steak stocking strawberry sun taco tiger tomato topstar turtle umbrella van waffle watermelon xylophone yoyo zebra'.split(' '));
+const em=k=>PICS.has(k)?`<img class="em pic" src="img/${k}.webp" alt="" draggable="false">`:`<svg class="em" viewBox="0 0 100 100" aria-hidden="true">${ART[k]||''}</svg>`;
 
 /* ---------- content ---------- */
 const letters=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
@@ -33,31 +34,30 @@ const AISLES=[
  ['Pantry','soup','#EDE4F7',[['peanuts','Peanuts'],['pasta','Pasta'],['rice','Rice'],['soup','Soup'],['salt','Salt'],['cereal','Cereal'],['beans','Beans'],['taco','Tacos'],['sandwich','Sandwiches']]]
 ];
 const ALLFOOD=AISLES.flatMap((a,i)=>a[3].map(f=>({e:f[0],name:f[1],say:f[1]+'.',aisle:i})));
-const ANIMALS=[['dog','Dog'],['cat','Cat'],['pig','Pig'],['cow','Cow'],['duck','Duck'],['frog','Frog'],['lion','Lion'],['bear','Bear'],['fox','Fox'],['owl','Owl'],['bee','Bee'],['fish','Fish']].map(a=>({e:a[0],name:a[1],say:a[1]+'.'}));
+const ANIMALS=[['dog','Dog'],['cat','Cat'],['pig','Pig'],['cow','Cow'],['duck','Duck'],['frog','Frog'],['lion','Lion'],['bear','Bear'],['fox','Fox'],['owl','Owl'],['bee','Bee'],['clownfish','Fish'],['horse','Horse'],['sheep','Sheep'],['hen','Chicken'],['bunny','Bunny'],['monkey','Monkey'],['elephant','Elephant'],['giraffe','Giraffe'],['penguin','Penguin'],['tiger','Tiger'],['zebra','Zebra'],['panda','Panda'],['koala','Koala'],['turtle','Turtle'],['butterfly','Butterfly'],['ladybug','Ladybug'],['snail','Snail'],['crab','Crab'],['mouse','Mouse'],['deer','Deer'],['raccoon','Raccoon'],['hedgehog','Hedgehog'],['squirrel','Squirrel'],['hippo','Hippo'],['kangaroo','Kangaroo'],['flamingo','Flamingo'],['crocodile','Crocodile'],['bird','Bird'],['caterpillar','Caterpillar']].map(a=>({e:a[0],name:a[1],say:a[1]+'.'}));
 /* Apple Tree: what grows on the tree, and who comes to eat */
-const FRUITS=[
- {name:'apples',color:'#E8505B',body:`<path fill="currentColor" d="${APPLE_PATH}"/><ellipse cx="30" cy="42" rx="7" ry="12" fill="#fff" opacity=".5"/>`},
- {name:'apples',color:'#8FCB4B',body:`<path fill="currentColor" d="${APPLE_PATH}"/><ellipse cx="30" cy="42" rx="7" ry="12" fill="#fff" opacity=".5"/>`},
- {name:'oranges',color:'#FF9F2E',body:'<circle cx="50" cy="57" r="35" fill="currentColor"/><ellipse cx="36" cy="45" rx="8" ry="11" fill="#fff" opacity=".4"/>'},
- {name:'pears',color:'#C3DB4E',body:'<path fill="currentColor" d="M50 24C40 24 39 38 36 47C20 58 18 86 50 92C82 86 80 58 64 47C61 38 60 24 50 24Z"/><ellipse cx="36" cy="64" rx="6" ry="11" fill="#fff" opacity=".45"/>'},
- {name:'lemons',color:'#FFD93B',body:'<path fill="currentColor" d="M10 58Q14 30 50 28Q86 30 92 58Q86 88 50 88Q14 88 10 58Z"/><ellipse cx="34" cy="46" rx="10" ry="6" fill="#fff" opacity=".5"/>'},
- {name:'plums',color:'#8B5CF6',body:'<circle cx="50" cy="58" r="33" fill="currentColor"/><ellipse cx="37" cy="46" rx="7" ry="10" fill="#fff" opacity=".4"/>'},
- {name:'peaches',color:'#FFA07A',body:'<path fill="currentColor" d="M50 28C20 20 10 52 22 74Q34 94 50 88Q66 94 78 74C90 52 80 20 50 28Z"/><path d="M50 30Q42 58 50 86" fill="none" stroke="#E0714B" stroke-width="3" stroke-linecap="round"/><ellipse cx="32" cy="46" rx="7" ry="11" fill="#fff" opacity=".4"/>'}
-];
-const fruitSvg=f=>`<svg viewBox="0 0 100 100" aria-hidden="true">${f.body}<path fill="none" stroke="#7A4B2C" stroke-width="6" stroke-linecap="round" d="M50 28Q49 15 56 7"/><path fill="#8FE0A4" d="M53 18Q66 1 84 9Q76 27 53 18"/></svg>`;
-const FRIENDS=[['hedgehog','hedgehog'],['bunny','bunny'],['squirrel','squirrel'],['pig','pig'],['fox','fox'],['bear','bear'],['mouse','mouse'],['deer','deer']];
+const pic=k=>`<img class="pic" src="img/${k}.webp" alt="" draggable="false">`;
+const FRUITS=[['apples','apple'],['oranges','orange'],['pears','pear'],['lemons','lemon'],['plums','plum'],['peaches','peach'],['strawberries','strawberry'],['bananas','banana']].map(f=>({name:f[0],pic:f[1],color:'#E8505B'}));
+const fruitSvg=f=>pic(f.pic);
+const FRIENDS=[['hedgehog','hedgehog'],['bunny','bunny'],['squirrel','squirrel'],['pig','pig'],['fox','fox'],['bear','bear'],['mouse','mouse'],['deer','deer'],['raccoon','raccoon'],['owl','owl'],['turtle','turtle'],['koala','koala'],['panda','panda'],['monkey','monkey']];
 const BEARFOOD=['apple','honey','fish','strawberry','cookie','carrot','blueberries','banana'];
-const HOWMANY=['duck','frog','star','fish','balloon','cookie','ladybug','flower'];
+const HOWMANY=['duck','frog','star','clownfish','balloon','cookie','ladybug','flower','bee','butterfly','snail','crab','turtle','bird'];
 const STAMPS=['star','heart','rainbow','flower','butterfly','apple','sun','moon'];
-const STAMP_IMG={};for(const k of STAMPS){const im=new Image();im.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200">${ART[k]||''}</svg>`);STAMP_IMG[k]=im}
+const STAMP_IMG={};for(const k of STAMPS){const im=new Image();im.src=PICS.has(k)?`img/${k}.webp`:'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200">${ART[k]||''}</svg>`);STAMP_IMG[k]=im}
 
 /* Christmas Tree: the ornament box */
-const ballArt=c=>`<rect x="42" y="6" width="16" height="14" rx="3" fill="#C9A227"/><circle cx="50" cy="58" r="36" fill="${c}"/><ellipse cx="38" cy="44" rx="8" ry="12" fill="#fff" opacity=".45"/><path d="M17 64Q50 78 83 64" fill="none" stroke="#fff" stroke-width="4" opacity=".55"/>`;
-const ORNS=[...[['Red','#E8453C'],['Blue','#3F7FE8'],['Gold','#FFC93C'],['Purple','#8B5CF6'],['Pink','#FF8FB8'],['Orange','#FF9F2E'],['Silver','#C9D6E2']].map(([n,c])=>({say:`${n} ball.`,svg:ballArt(c)})),
- {say:'Star.',svg:ART.star},{say:'Heart.',svg:ART.heart},{say:'Bell.',svg:ART.bell},{say:'Candy cane.',svg:ART.cane},{say:'Snowflake.',svg:ART.snowflake},{say:'Bow.',svg:ART.bow}];
-/* Feed the Zoo: [animal, food picture, food word, pen color] */
-const ZOO=[['monkey','banana','bananas','#BFE3A8'],['elephant','peanuts','peanuts','#EAD9B0'],['giraffe','lettuce','lettuce','#F3E7A1'],['lion','steak','steak','#F6D08A'],['penguin','fish','fish','#CFEAF7'],['bear','honey','honey','#C9E2C0'],['bunny','carrot','carrots','#D6F0C4'],['pig','corn','corn','#F3D6C6']];
-const zooSay=z=>`The ${z[0]} wants ${z[2]}.`;
+const ORNS=[...['Red','Blue','Gold','Purple','Pink','Orange'].map(n=>({say:`${n} ball.`,pic:'ball_'+n.toLowerCase()})),{say:'Silver ball.',pic:'ball'},
+ {say:'Star.',pic:'star'},{say:'Heart.',pic:'heart'},{say:'Bell.',pic:'bell'},{say:'Candy cane.',pic:'cane'},{say:'Snowflake.',pic:'snowflake'},{say:'Bow.',pic:'bow'},{say:'Gingerbread man.',pic:'gingerbread'},{say:'Stocking.',pic:'stocking'},{say:'Light.',pic:'bulb'}];
+/* Feed the Zoo: [animal, the foods it likes, pen color]. Each meal is a mix, so she never feeds the same thing twice in a row. */
+const ZOO=[['monkey',['banana','grapes','peanuts','orange','apple'],'#BFE3A8'],['elephant',['peanuts','watermelon','apple','carrot','lettuce'],'#EAD9B0'],['giraffe',['lettuce','carrot','apple','broccoli','corn'],'#F3E7A1'],['lion',['steak','chicken','ham','fish','burger'],'#F6D08A'],
+ ['penguin',['fish','shrimp','lobster','icecream'],'#CFEAF7'],['bear',['honey','fish','blueberries','strawberry','apple'],'#C9E2C0'],['bunny',['carrot','lettuce','broccoli','strawberry','cucumber'],'#D6F0C4'],['pig',['corn','apple','potato','carrot','bread'],'#F3D6C6'],
+ ['tiger',['steak','chicken','ham','fish','bacon'],'#F8D9A8'],['hippo',['watermelon','lettuce','corn','apple','cucumber'],'#CFE6F2'],['zebra',['carrot','apple','lettuce','corn','peach'],'#E4F0C8'],['panda',['apple','carrot','rice','lettuce','banana'],'#D5EDC9'],
+ ['kangaroo',['carrot','lettuce','apple','broccoli','peanuts'],'#F4DDB6'],['koala',['lettuce','apple','honey','peach','blueberries'],'#DDE8D0'],['crocodile',['fish','chicken','steak','shrimp','ham'],'#CDE8C2'],['flamingo',['shrimp','fish','rice','lobster','blueberries'],'#FBDDE6'],
+ ['dog',['steak','chicken','bacon','hotdog','ham'],'#E9DDC8'],['cat',['fish','milk','chicken','shrimp','cheese'],'#F1E3D2'],['cow',['corn','lettuce','apple','carrot','bread'],'#DCEFC7'],['duck',['bread','corn','lettuce','rice','blueberries'],'#CFE9F5'],
+ ['horse',['apple','carrot','corn','lettuce','peach'],'#EBDDBB'],['sheep',['lettuce','carrot','apple','corn','bread'],'#DDF0D0'],['fox',['chicken','blueberries','eggs','fish','strawberry'],'#F6D9B8'],['squirrel',['peanuts','apple','corn','strawberry','mushroom'],'#E6DDBE'],
+ ['mouse',['cheese','peanuts','bread','cookie','strawberry'],'#E8E2EE'],['turtle',['lettuce','strawberry','tomato','cucumber','carrot'],'#D2EBC4'],['raccoon',['corn','fish','eggs','grapes','sandwich'],'#DDE2E8'],['frog',['blueberries','lettuce','tomato','cucumber','peach'],'#CDEBBE']];
+const FOODBY=Object.fromEntries(ALLFOOD.map(f=>[f.e,f]));
+const zooSay=z=>`The ${z[0]} is hungry.`;
 
 /* What each game says. The instruction plays once when a game opens (and on Listen); after that only the target is spoken. */
 const N20=nums.map(x=>`${x}.`);
@@ -66,7 +66,7 @@ const GAME_WORDS={
  classic:['Tap each apple.',...N20,...praise],
  shop:['Find the food I say.','Fill up the cart.','Time to check out!',...AISLES.map(a=>a[0]+'.'),...ALLFOOD.map(f=>f.say),...N20,...praise],
  xmas:['Decorate the tree.','Tap the star.','Merry Christmas!',...ORNS.map(o=>o.say),...N20,...praise],
- zoo:[...ZOO.map(zooSay),...N20,...praise],
+ zoo:[...ZOO.map(zooSay),...new Set(ZOO.flatMap(z=>z[1].map(k=>FOODBY[k].say))),...N20,...praise],
  count:['Count with me.','Count down.','All gone!',...N20,...praise],
  abc:['Find the letter I say.','Tap a letter to hear it.',...letters.map(x=>`The letter ${x}.`),...letters.map(x=>`Lowercase ${x}.`),...letters.map(isFor),...praise],
  number:['Find the number I say.','How many?','Which number is missing?','What comes next?','Tap a number to hear it.',...N20,...praise],
@@ -87,7 +87,7 @@ const GAMES={
  classic:{name:'Apple Pop Classic',levels:LV},
  shop:{name:'Shopping',levels:LV,modes:[['Find the food','list'],['Free shop','free']],mode:'list'},
  xmas:{name:'Christmas Tree',levels:['5 ornaments','10 ornaments','15 ornaments'],level:1},
- zoo:{name:'Feed the Zoo',levels:['1 to 5','4 to 10','8 to 20']},
+ zoo:{name:'Feed the Zoo',levels:['3 to 5 foods','5 to 8 foods','8 to 12 foods']},
  count:{name:'Count With Me',levels:['1 to 5','6 to 10','11 to 20'],modes:[['Count up','up'],['Count down','down']],mode:'up'},
  abc:{name:'ABC Pop',levels:LV,modes:[MIX,FIND,['A is for…','pic'],LEARN],mode:'mix'},
  number:{name:'Number Pop',levels:['1 to 5','1 to 10','1 to 20'],modes:[FIND,['How many?','many'],MIX,['Missing number','missing'],['Count back','back'],LEARN],mode:'find',level:0},
@@ -343,24 +343,24 @@ function drawing(){
  list.append(tools,palette,stampRow,canvas,actions)}
 
 /* ---------- Apple Tree: the fruit, the animal and the sky change every round ---------- */
-const SKIES=['night','dusk','day'];
+const SKIES=['day','night'];
 const MOON='<svg aria-hidden="true" width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="32" fill="#FFD86B"/><circle cx="24" cy="24" r="6" fill="#F2C44E"/><circle cx="48" cy="46" r="8" fill="#F2C44E"/><circle cx="26" cy="50" r="4" fill="#F2C44E"/><path d="M22 36q4 4 8 0M42 36q4 4 8 0M30 44q6 5 12 0" fill="none" stroke="#7A5A12" stroke-width="2.6" stroke-linecap="round"/></svg>';
 const SUN='<svg aria-hidden="true" width="72" height="72" viewBox="0 0 72 72"><g stroke="#FFC93C" stroke-width="5" stroke-linecap="round"><path d="M36 2v8M36 62v8M2 36h8M62 36h8M12 12l6 6M54 54l6 6M60 12l-6 6M18 54l-6 6"/></g><circle cx="36" cy="36" r="22" fill="#FFD93B"/><path d="M26 34q4 4 8 0M38 34q4 4 8 0M29 42q7 6 14 0" fill="none" stroke="#8A5A00" stroke-width="2.6" stroke-linecap="round"/></svg>';
-const TREE_HTML=`<svg class="tStars" width="390" height="470" aria-hidden="true"></svg>
+const TREE_HTML=`<img class="tBg" src="img/bg_tree_day.webp" alt="" draggable="false"><img class="tBg tBgN" src="img/bg_tree_night.webp" alt="" draggable="false"><img class="tMoonPic" src="img/moon.webp" alt="" draggable="false"><svg class="tStars" width="390" height="470" aria-hidden="true"></svg>
 <button class="tMoon" aria-label="Sky"></button>
 <button class="tBird" aria-label="Bird">${em('bird')}</button>
 <svg class="tHill" width="390" height="200" aria-hidden="true"><path d="M0 40Q195 -12 390 40V200H0Z"/><path d="M0 120Q195 86 390 120V200H0Z"/></svg>
 <svg class="tTrunk" width="90" height="190" aria-hidden="true"><path d="M14 190Q34 100 8 0H82Q56 100 76 190Z" fill="#7A4B2C"/><path d="M40 60q6 40 0 90" fill="none" stroke="#5E381F" stroke-width="5" stroke-linecap="round"/></svg>
 <svg class="tCanopy" viewBox="0 0 350 320" aria-hidden="true"><g fill="#2F8F6B"><ellipse cx="175" cy="160" rx="172" ry="150"/><circle cx="72" cy="82" r="72"/><circle cx="278" cy="82" r="72"/><circle cx="70" cy="238" r="70"/><circle cx="280" cy="238" r="70"/></g><g fill="#3AA57C"><circle cx="96" cy="96" r="58"/><circle cx="252" cy="88" r="62"/><circle cx="176" cy="210" r="76"/><circle cx="72" cy="226" r="42"/><circle cx="290" cy="220" r="44"/></g><g fill="#2A7F5F"><circle cx="176" cy="76" r="10"/><circle cx="118" cy="182" r="8"/><circle cx="246" cy="170" r="9"/><circle cx="40" cy="150" r="7"/><circle cx="312" cy="146" r="7"/></g></svg>
 <svg class="tBack" width="128" height="100" aria-hidden="true"><ellipse cx="64" cy="24" rx="60" ry="15" fill="#7A4B2C"/></svg>
-<svg class="tFront" width="128" height="100" aria-hidden="true"><path d="M5 26Q64 50 123 26L109 90Q64 102 19 90Z" fill="#C98A4B"/><path d="M30 42 36 92M52 46 55 96M76 46 73 96M98 42 92 92M13 60Q64 78 115 60" fill="none" stroke="#A9691B" stroke-width="4" stroke-linecap="round"/><path d="M5 26Q64 50 123 26" fill="none" stroke="#E2A867" stroke-width="9" stroke-linecap="round"/></svg>
+<img class="tFront" src="img/basket.webp" alt="" draggable="false">
 <button class="tBasket" aria-label="Basket"></button>
 <button class="tHog" aria-label="Animal friend"></button>
 <div class="tTrack" aria-hidden="true"></div><div class="tBig" aria-hidden="true"></div>`;
 const SLOTS12=[],SLOTS20=[],PILE=[];
 for(const y of[68,150,232])for(const x of[60,137,213,290])SLOTS12.push([x,y]);
 for(const y of[54,122,190,258])for(const x of[50,112,175,238,300])SLOTS20.push([x,y]);
-for(let r=0;r<6;r++)for(const x of(r%2?[40,64,88]:[28,52,76,100]))PILE.push([22+x,502-r*17]);
+for(let r=0;r<6;r++)for(const x of(r%2?[40,64,88]:[28,52,76,100]))PILE.push([22+x,474-r*15]);
 let T=null,hintT=0;
 function tAdd(cls,x,y){let d=div(cls);d.style.left=x+'px';d.style.top=y+'px';T.st.append(d);return d}
 function tBurst(x,y,n,cols=['#FFD86B','#fff','#E8505B','#8FE0A4','#9FB4FF']){if(calm())return;for(let i=0;i<n;i++){let d=tAdd('tBit',x,y),a=Math.PI*2*i/n+Math.random()*.5,r=50+Math.random()*70;d.style.background=cols[i%cols.length];d.animate([{transform:'translate(0,0) scale(.3)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r-20}px) scale(1.1) rotate(160deg)`,opacity:1,offset:.6},{transform:`translate(${Math.cos(a)*r*1.15}px,${Math.sin(a)*r+50}px) scale(.4) rotate(300deg)`,opacity:0}],{duration:900+Math.random()*300,easing:'ease-out'}).onfinish=()=>d.remove()}}
@@ -477,7 +477,7 @@ addEventListener('resize',xmasFit);
 function xPos(o,x,y){o.x=x;o.y=y;o.el.style.left=x+'px';o.el.style.top=y+'px'}
 function xSpot(){for(let t=0;t<60;t++){const [a,b,h1,h2]=X_TIERS[rand(3)],y=a+26+Math.random()*(b-a-44),hw=h1+(h2-h1)*(y-a)/(b-a)-26,x=195+(Math.random()*2-1)*Math.max(0,hw);
   if(xInside(x,y)&&X.orns.every(o=>!o.hung||Math.hypot(o.x-x,o.y-y)>(t<40?44:30)))return [x,y]}return [195,300]}
-function xFill(slot){if(X.count+X.orns.filter(o=>!o.hung).length>=20)return;const d=pick(ORNS),o={say:d.say,slot,hung:false,x:0,y:0,el:document.createElement('button')};o.el.className='xOrn';o.el.innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true">${d.svg}</svg>`;o.el.setAttribute('aria-label',d.say);
+function xFill(slot){if(X.count+X.orns.filter(o=>!o.hung).length>=20)return;const d=pick(ORNS),o={say:d.say,slot,hung:false,x:0,y:0,el:document.createElement('button')};o.el.className='xOrn';o.el.innerHTML=pic(d.pic);o.el.setAttribute('aria-label',d.say);
  X.st.append(o.el);X.orns.push(o);xPos(o,X_SLOTS[slot],606);if(!calm())o.el.animate([{scale:'0'},{scale:'1.2',offset:.7},{scale:'1'}],{duration:300,easing:'ease-out'});
  let sx=0,sy=0,ox=0,oy=0,moved=false,down=false;
  o.el.addEventListener('pointerdown',e=>{if(X.phase!=='play')return;e.preventDefault();e.stopPropagation();down=true;moved=false;sx=e.clientX;sy=e.clientY;ox=o.x;oy=o.y;try{o.el.setPointerCapture(e.pointerId)}catch{}o.el.classList.add('lift')});
@@ -490,9 +490,9 @@ function xGlide(o,x,y,done){const S=session;o.el.style.transition=calm()?'':'lef
 function xHang(o){if(o.hung||X.phase!=='play')return;o.hung=true;o.el.classList.add('hung');const n=++X.count;hud(n);note(n-1,n>10?196:392);tone(1600+rand(500),{d:.4,g:.05});speak(o.say);xFill(o.slot);
  if(n===X.goal){X.st.querySelector('.xStar').classList.add('ready');lastPrompt=['Tap the star.'];speak(lastPrompt)}
  if(n>=20)X.orns.filter(p=>!p.hung).forEach(p=>{p.el.remove()})}
-function xmasBuild(host){host.replaceChildren();host.className='treeHost';const st=div('treeStage xmas',`<svg class="xSky" width="390" height="500" aria-hidden="true"></svg>
+function xmasBuild(host){host.replaceChildren();host.className='treeHost';const st=div('treeStage xmas',`<img class="xBg" src="img/bg_xmas.webp" alt="" draggable="false"><img class="xBg xBgN" src="img/bg_xmas_night.webp" alt="" draggable="false"><svg class="xSky" width="390" height="500" aria-hidden="true"></svg>
 <svg class="xTree" viewBox="0 0 390 520" width="390" height="520" aria-hidden="true"><rect x="175" y="460" width="40" height="52" rx="6" fill="#7A4B2C"/><path class="g0" d="M195 280 365 470H25Z"/><path class="g1" d="M195 160 330 330H60Z"/><path class="g2" d="M195 70 290 210H100Z"/><g fill="none" stroke="#F4E3A1" stroke-width="3" stroke-linecap="round"><path d="M122 186Q195 228 268 184"/><path d="M86 300Q195 356 304 296"/><path d="M52 434Q195 502 338 430"/></g><g class="bulbs"></g></svg>
-<button class="xStar" aria-label="Star: light the tree"><svg viewBox="0 0 100 100" aria-hidden="true">${ART.star}</svg></button>
+<button class="xStar" aria-label="Star: light the tree">${pic('topstar')}</button>
 <div class="xBox" aria-hidden="true"></div><div class="xGifts" aria-hidden="true"></div>`);
  host.append(st);X={st,K:1,orns:[],count:0,goal:10,phase:''};
  let s='';for(let i=0;i<26;i++)s+=`<circle cx="${8+rand(374)}" cy="${rand(470)}" r="${1+Math.random()*1.6}" fill="#fff" style="animation-delay:-${(Math.random()*3).toFixed(2)}s"/>`;st.querySelector('.xSky').innerHTML=s;
@@ -508,25 +508,30 @@ function xmasRound(){const host=el('gameChoices');if(!X||!X.st.isConnected||X.st
 function xmasDone(){const st=X.st,n=X.count;X.phase='done';st.querySelectorAll('.xOrn:not(.hung)').forEach(e=>e.remove());st.classList.add('lit');st.querySelector('.xStar').classList.remove('ready');st.querySelector('.xStar').classList.add('lit');
  fanfare();bell();hud(n);speak([`${n}.`,'Merry Christmas!',pick(praise)],true);stars();
  if(!calm())for(let i=0;i<22;i++){const f=div('xFlake');f.style.cssText=`left:${rand(390)}px;animation-duration:${3+Math.random()*3}s;animation-delay:-${Math.random()*3}s;width:${5+rand(6)}px`;st.append(f)}
- const gifts=st.querySelector('.xGifts');['#3F7FE8','#E8453C','#8B5CF6'].forEach((c,i)=>{const d=div('xGift',`<svg viewBox="0 0 100 100">${ART.gift.replace('#3F7FE8',c).replace('#5C97F2',c)}</svg>`);gifts.append(d);if(!calm())d.animate([{scale:'0'},{scale:'1.2',offset:.7},{scale:'1'}],{duration:400,delay:500+i*250,fill:'backwards',easing:'ease-out'})});
+ const gifts=st.querySelector('.xGifts');[0,205,270].forEach((c,i)=>{const d=div('xGift',pic('gift'));d.style.filter=`hue-rotate(${c}deg)`;gifts.append(d);if(!calm())d.animate([{scale:'0'},{scale:'1.2',offset:.7},{scale:'1'}],{duration:400,delay:500+i*250,fill:'backwards',easing:'ease-out'})});
  later(newRound,7500)}
 
 /* ---------- Feed the Zoo: each animal wants one food; feed it, counting, until it is full ---------- */
 let zooOrder=[];
-function zoo(){const host=el('gameChoices');host.className='zooHost';if(!zooOrder.length)zooOrder=shuffle(ZOO);const z=zooOrder.shift(),[lo,hi]=[[1,5],[4,10],[8,20]][level],n=lo+rand(hi-lo+1);let fed=0;
- host.innerHTML=`<div class="pen" style="--pen:${z[3]}"><div class="zooWant">${em(z[1])}</div><button class="zooAnimal" aria-label="${z[0]}">${em(z[0])}</button></div><div class="zooPlates${n>10?' dense':''}">${'<i></i>'.repeat(n)}</div><div class="zooTray"></div>`;
- const pen=host.querySelector('.pen'),animal=host.querySelector('.zooAnimal'),plates=host.querySelector('.zooPlates').children,tray=host.querySelector('.zooTray');
+function zoo(){const host=el('gameChoices');host.className='zooHost';if(!zooOrder.length)zooOrder=shuffle(ZOO);const z=zooOrder.shift(),[lo,hi]=[[3,5],[5,8],[8,12]][level],n=lo+rand(hi-lo+1);let fed=0,swapping=false;
+ const menu=[];for(let i=0;i<n;i++){let f;do{f=pick(z[1])}while(f===menu[i-1]);menu.push(f)}
+ host.innerHTML=`<div class="pen" style="--pen:${z[2]}"><div class="zooWant"></div><button class="zooAnimal" aria-label="${z[0]}">${em(z[0])}</button></div><div class="zooPlates${n>10?' dense':''}">${'<i></i>'.repeat(n)}</div><div class="zooTray"></div>`;
+ const pen=host.querySelector('.pen'),animal=host.querySelector('.zooAnimal'),want=host.querySelector('.zooWant'),plates=host.querySelector('.zooPlates').children,tray=host.querySelector('.zooTray');
  if(!calm())pen.animate([{transform:'translateX(60px)',opacity:0},{transform:'none',opacity:1}],{duration:380,easing:'ease-out'});
- el('gamePrompt').className='gamePrompt';el('gamePrompt').textContent='';lastPrompt=[zooSay(z)];speak(lastPrompt);
+ el('gamePrompt').className='gamePrompt';el('gamePrompt').textContent='';
  animal.onclick=()=>{if(locked)return;squeak();if(!calm())animal.animate([{transform:'translateY(0)'},{transform:'translateY(-22px)'},{transform:'translateY(0)'}],{duration:380,easing:'ease-out'});speak(lastPrompt)};
- shuffle([z[1],...shuffle(ZOO.filter(q=>q!==z).map(q=>q[1])).slice(0,3)]).forEach(f=>{let b=document.createElement('button');b.className='zooFood';b.innerHTML=em(f);b.setAttribute('aria-label',f);
-  b.onclick=()=>{if(locked)return;
-   if(f!==z[1]){sound('retry');if(!calm())animal.animate([{transform:'rotate(0)'},{transform:'rotate(-9deg)'},{transform:'rotate(9deg)'},{transform:'rotate(0)'}],{duration:320});b.classList.add('retry');setTimeout(()=>b.classList.remove('retry'),350);if(++misses>=2){misses=0;speak(lastPrompt)}return}
-   if(waiting()){notYet(b);return}misses=0;const k=++fed;wobble(b,.12);note(k-1,n>10?196:392);
-   flyTo(b.querySelector('.em'),animal,em(f),()=>{munch();animal.classList.add('chomp');setTimeout(()=>animal.classList.remove('chomp'),200)});
-   plates[k-1].innerHTML=em(f);plates[k-1].classList.add('full');sayNum([`${k}.`]);
-   if(k===n){locked=true;later(()=>{if(!calm())animal.animate([{transform:'translateY(0) rotate(0)'},{transform:'translateY(-34px) rotate(-10deg)'},{transform:'translateY(0) rotate(0)'},{transform:'translateY(-20px) rotate(8deg)'},{transform:'translateY(0) rotate(0)'}],{duration:900,easing:'ease-out'});squeak();success(animal,null,2600)},1100)}};
-  tray.append(b)})}
+ /* show what the animal wants next and lay out four foods to choose from */
+ const serve=()=>{swapping=false;const w=menu[fed];want.innerHTML=em(w);wobble(want,.15);tray.replaceChildren();
+  shuffle([w,...shuffle(ALLFOOD.map(f=>f.e).filter(k=>k!==w)).slice(0,3)]).forEach(f=>{let b=document.createElement('button');b.className='zooFood';b.innerHTML=em(f);b.setAttribute('aria-label',FOODBY[f].name);
+   b.onclick=()=>{if(locked||swapping)return;
+    if(f!==w){sound('retry');if(!calm())animal.animate([{transform:'rotate(0)'},{transform:'rotate(-9deg)'},{transform:'rotate(9deg)'},{transform:'rotate(0)'}],{duration:320});b.classList.add('retry');setTimeout(()=>b.classList.remove('retry'),350);if(++misses>=2){misses=0;speak([FOODBY[w].say])}return}
+    if(waiting()){notYet(b);return}misses=0;const k=++fed;wobble(b,.12);note(k-1,n>10?196:392);
+    flyTo(b.querySelector('.em'),animal,em(f),()=>{munch();animal.classList.add('chomp');setTimeout(()=>animal.classList.remove('chomp'),200)});
+    plates[k-1].innerHTML=em(f);plates[k-1].classList.add('full');
+    if(k===n){want.innerHTML='';want.classList.add('done');sayNum([`${k}.`]);locked=true;later(()=>{if(!calm())animal.animate([{transform:'translateY(0) rotate(0)'},{transform:'translateY(-34px) rotate(-10deg)'},{transform:'translateY(0) rotate(0)'},{transform:'translateY(-20px) rotate(8deg)'},{transform:'translateY(0) rotate(0)'}],{duration:900,easing:'ease-out'});squeak();success(animal,null,2600)},1100);return}
+    lastPrompt=[FOODBY[menu[k]].say];sayNum([`${k}.`,...lastPrompt]);swapping=true;after(serve,500)};
+   tray.append(b)})};
+ lastPrompt=[zooSay(z),FOODBY[menu[0]].say];speak(lastPrompt);lastPrompt=[FOODBY[menu[0]].say];serve()}
 
 /* ---------- shell: options, open, leave ---------- */
 function controls(){const G=GAMES[game],l=el('gameLevels'),m=el('gameModes');l.replaceChildren();m.replaceChildren();el('gameRepeat').hidden=game==='draw';el('gameGear').hidden=!(G.levels||G.modes);

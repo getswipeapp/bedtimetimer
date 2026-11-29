@@ -47,3 +47,6 @@ Shopping screen simplified: one large card shows the food being asked for (tap i
 
 ## V5.5
 Two new games. Christmas Tree: drag or tap ornaments from the box onto the tree (seven ball colors, star, heart, bell, candy cane, snowflake, bow); each is named as it is hung; tap the star to light the tree, count the ornaments and get presents. Feed the Zoo: each animal (monkey, elephant, giraffe, lion, penguin, bear, bunny, pig) wants one food; feed it one at a time, counted, until its plates are full. Praise lines no longer try to say her name. Shopping asks for 5 foods per aisle and walks through 2 aisles (3 on Medium and Hard) before checkout, always asking for food in the current aisle.
+
+## V5.6
+Feed the Zoo: each animal now eats a mixed meal of foods it likes (never the same food twice in a row); the bubble shows the next food and the four choices change each time. Food pictures fill their cards.

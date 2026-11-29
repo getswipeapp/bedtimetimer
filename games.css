@@ -220,7 +220,7 @@ body.inGame{overflow:hidden}
 .treeStage .xOrn.hung{width:46px;height:46px;margin:-23px;z-index:4}
 .treeStage .xOrn.lift{z-index:12;scale:1.25}
 .xGifts{left:95px;top:452px;width:200px;height:64px;display:flex;justify-content:space-between;z-index:3;pointer-events:none}
-.xGift{width:58px;height:58px}.xGift svg{width:100%;height:100%}
+.xGift{width:58px;height:58px}.xGift svg{width:100%;height:100%}.xGift{scale:1.25;transform-origin:50% 100%}
 .xFlake{top:-12px;aspect-ratio:1;border-radius:50%;background:#fff;z-index:11;pointer-events:none;animation:snow 5s linear infinite}
 @keyframes snow{to{transform:translate(30px,700px)}}
 
@@ -230,13 +230,15 @@ body.inGame{overflow:hidden}
 .pen{position:relative;flex:1;min-height:0;border-radius:32px;background:linear-gradient(#0000 78%,#0000001a 0),var(--pen,#BFE3A8);display:grid;place-items:center;overflow:hidden;box-shadow:inset 0 0 0 5px #7A4B2C,inset 0 -14px 0 5px #A9714B}
 .zooAnimal{border:0;background:none;padding:0;min-height:0;font-size:min(56vw,30vh);line-height:0;transition:transform .12s;transform-origin:50% 100%}
 .zooAnimal.chomp{transform:scale(1.08,.93)}
-.zooWant{position:absolute;right:12px;top:12px;width:84px;height:84px;border-radius:50% 50% 50% 12px;background:#fff;display:grid;place-items:center;font-size:56px;box-shadow:0 4px 0 #0000001f}
+.zooWant{position:absolute;right:10px;top:10px;width:104px;height:104px;border-radius:50% 50% 50% 14px;background:#fff;display:grid;place-items:center;font-size:84px;box-shadow:0 4px 0 #0000001f;border:4px solid #E8453C;z-index:2}
+.zooWant.done{display:none}
 .zooPlates{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
-.zooPlates i{width:40px;height:40px;border-radius:50%;background:#fff;border:3px dashed #C9A85A;display:grid;place-items:center;font-size:28px;font-style:normal}
+.zooPlates i{width:40px;height:40px;border-radius:50%;background:#fff;border:3px dashed #C9A85A;display:grid;place-items:center;font-size:34px;font-style:normal}
 .zooPlates i.full{border:3px solid #5DB85A;animation:pop .25s ease-out}
-.zooPlates.dense i{width:28px;height:28px;font-size:19px;border-width:2px}
+.zooPlates.dense i{width:28px;height:28px;font-size:24px;border-width:2px}
 .zooTray{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.zooFood{aspect-ratio:1;min-height:0;border:0;border-radius:24px;background:#fff;box-shadow:0 6px 0 #D9B95A;display:grid;place-items:center;padding:0;font-size:min(17vw,76px);transition:transform .12s}
+.zooFood{aspect-ratio:1;min-height:0;border:0;border-radius:20px;background:#fff;box-shadow:0 5px 0 #D9B95A;display:grid;place-items:center;padding:5px;transition:transform .12s}
+.zooFood .em{width:100%;height:100%}
 .zooFood:active{transform:translateY(4px)}
 
 /* ---------- 4. Count With Me — Sleepy Bear ---------- */
@@ -302,8 +304,8 @@ body.inGame{overflow:hidden}
 .gameChoices.memoryGrid.m8{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 #gameScreen[data-game=memory] .card{min-height:104px;background:#F6C445;color:#7A5A12;box-shadow:0 6px 0 #B98A14;font-size:44px;overflow:visible;transition:none}
 #gameScreen[data-game=memory] .m6 .card,#gameScreen[data-game=memory] .m8 .card{min-height:92px}
-.card .face{display:none;font-size:clamp(46px,14vw,64px)}
-.m8 .card .face{font-size:clamp(36px,10vw,48px)}
+.card .face{display:none;font-size:clamp(70px,22vw,92px);line-height:0}
+.m8 .card .face{font-size:clamp(50px,15vw,70px)}
 #gameScreen[data-game=memory] .card.up{background:#fff;box-shadow:0 6px 0 #1F5A39}
 .card.up .back{display:none}.card.up .face{display:block}
 #gameScreen[data-game=memory] .card.matched{background:#D9F7E2;box-shadow:0 0 0 4px #FFD23F,0 6px 0 #1F5A39;z-index:2}
@@ -328,3 +330,36 @@ body.inGame{overflow:hidden}
 @media(max-height:720px){.askCard.shopAsk{height:88px;font-size:64px;border-width:3px}.askCard.shopAsk span{font-size:26px}.shopBottom{margin-top:16px}.cart{max-width:170px}.payBtn{width:58px;height:58px;font-size:32px}.aisleSign span,.aisleSign button{height:34px}.shelf{min-height:200px}}
 @media(max-height:680px){.gameChoice{min-height:86px}.navBtn,#effect #closeEffect{width:56px;height:56px;min-height:56px}.gameTop{min-height:56px}.cart{margin-top:30px}}
 @media(prefers-reduced-motion:reduce){.gameChoice,.tApple,.tFly,.tStars circle{animation:none!important}}
+
+.em.pic{object-fit:contain;-webkit-user-drag:none;user-select:none;pointer-events:none;-webkit-touch-callout:none}
+
+.pic{object-fit:contain}
+.pic:not(.em){display:block;width:100%;height:100%;-webkit-user-drag:none;user-select:none;pointer-events:none;-webkit-touch-callout:none}
+.tApple .pic{filter:drop-shadow(0 3px 0 #0003)}
+.tApple.gold .pic{filter:sepia(1) saturate(5) hue-rotate(-12deg) brightness(1.15) drop-shadow(0 0 6px #FFD86B)}
+.tApple.hint .pic{filter:drop-shadow(0 0 10px #FFD86B) drop-shadow(0 0 4px #fff)}
+
+/* painted backgrounds */
+.tBg,.xBg{pointer-events:none;-webkit-user-drag:none;user-select:none;z-index:0}
+.tBg{left:-40px;top:-34px;width:470px;height:836px}
+#gameScreen[data-game=tree][data-sky=day]{--bg:#24B1FE;--ground:#6ABA0A;--ground2:#6ABA0A}
+.treeStage:not(.xmas)::before{top:790px}
+.tHill,.tTrunk,.tCanopy,.tMoon,.tBack,.tStars{display:none}
+.tFront{left:10px;top:462px;width:150px;height:126px;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 4px 0 #0002)}
+.xBg{left:-40px;top:-197px;width:470px;height:1035.5px}
+#gameScreen[data-game=xmas]{--bg:#FACB90;--ground:#E17F32}
+.treeStage.xmas::before{top:820px}
+.xSky,.xTree>rect,.xTree>path,.xTree>g:not(.bulbs){display:none}
+.bulbs circle{fill:#F4E9C8;stroke:#0003;stroke-width:1.5}
+.xGifts{top:486px}
+#gameScreen[data-game=xmas] #gameTitle{color:#5A2A0A;opacity:.9}
+#gameScreen[data-game=xmas] .gameTop,#gameScreen[data-game=tree] .gameTop{z-index:2}
+#gameScreen[data-game=xmas] .gamePrompt.bigNum{color:#FFD93B;-webkit-text-stroke:2px #5A2A0A;text-shadow:0 4px 0 #5A2A0A}
+#gameScreen[data-game=tree] .gamePrompt.bigNum{-webkit-text-stroke:2px #0C3A5A;text-shadow:0 4px 0 #0C3A5A}
+
+.tBgN,.xBgN,.tMoonPic{opacity:0;transition:opacity .8s}
+#gameScreen[data-sky=night] .tBgN,.treeStage.lit .xBgN{opacity:1}
+#gameScreen[data-game=tree][data-sky=night]{--bg:#001A64;--ground:#6ABA0A;--ground2:#6ABA0A}
+.tMoonPic{left:296px;top:-8px;width:84px;height:84px;z-index:1;pointer-events:none}
+#gameScreen[data-sky=night] .tMoonPic{opacity:1}
+#gameScreen[data-game=tree][data-sky=night] .gamePrompt.bigNum{-webkit-text-stroke:2px #0C1130;text-shadow:0 4px 0 #0C1130}
