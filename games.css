@@ -471,3 +471,8 @@ body.inGame{overflow:hidden}
 .prizeGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:460px;margin:auto}
 .prizeGrid i{aspect-ratio:1;background:#ffffffb0;border-radius:20px;padding:6px;box-shadow:0 4px 0 #0002}
 .prizeGrid i:not(.won) img{filter:brightness(0);opacity:.13}
+
+#gameScreen[data-game=zoo][data-pen=savanna]{background:#E9A040 url(img/bg_zoo_savanna.webp) center/cover}
+.rewardLayer{background:#7B3FB8 url(img/bg_stage.webp) center/cover;align-content:start;padding-top:24vh}
+.rewardLayer .rays{top:46%;background:repeating-conic-gradient(#FFF3B033 0 10deg,#0000 10deg 20deg);-webkit-mask:radial-gradient(circle,#000 0 22%,#0000 46%);mask:radial-gradient(circle,#000 0 22%,#0000 46%)}
+.rewardRow{background:#0006;border-radius:99px;padding:6px 14px}
