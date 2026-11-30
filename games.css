@@ -694,3 +694,26 @@ body.inGame{overflow:hidden}
 .cakeLight{position:absolute;right:10px;top:22%;width:78px;height:78px;min-height:0;padding:4px;border-radius:50%;border:4px solid #FFB21F;background:#fff;box-shadow:0 5px 0 #0004;z-index:3;animation:bob .7s ease-in-out infinite alternate;touch-action:none}
 .washStage .washSubj.truck{left:110px;top:640px;width:720px;height:720px}
 .washStage .washSubj.truck{left:70px;top:590px;width:800px;height:800px}
+
+.washTool.t-h_hose{width:210px;height:210px;margin:-105px 0 0 -105px}
+.washTool.t-h_shower{width:190px;height:190px;margin:-95px 0 0 -95px}
+.washTool.t-h_spray,.washTool.t-h_sponge{width:130px;height:130px;margin:-65px 0 0 -65px}
+.bugNet{width:170px;height:170px;margin:-66px 0 0 -104px;transform-origin:10% 92%}
+.bugJar{width:96px;height:110px}.bugJar b{top:4px;color:#fff;text-shadow:0 1px 0 #0006}
+.bugJar span{inset:26% 14% 8%}
+.cakeHand.pour{width:92px;height:92px;margin:-150px 0 0 -30px;rotate:155deg}
+#gameScreen .washTool.on{opacity:1}
+
+/* shopping v7.2: food sits on the three shelves, no labels, no aisle bar when it asks for food */
+.shopHost.list .aisleSign{display:none}
+.shopHost .shelf{display:block;position:relative;aspect-ratio:851/848;padding:0;gap:0;background:url(img/shelf.webp) center/100% 100% no-repeat;border-radius:0;filter:drop-shadow(0 8px 0 #0002);flex:1 1 0;min-height:0;max-width:100%;align-self:center}
+.shopHost .shelf .food{position:absolute;width:21%;aspect-ratio:1;translate:-50% -100%;padding:0}
+.shelf .food:nth-child(3n+1){left:22.2%}.shelf .food:nth-child(3n+2){left:49.8%}.shelf .food:nth-child(3n){left:77.4%}
+.shelf .food:nth-child(-n+3){top:35.6%}.shelf .food:nth-child(n+4):nth-child(-n+6){top:60.4%}.shelf .food:nth-child(n+7){top:85.6%}
+.shelf .food .em{filter:drop-shadow(0 4px 2px #0003)}
+.shopHost .cart{width:220px}
+.shopHost .cartPile{left:12%;right:26%;bottom:55%;z-index:1}
+.shopHost .cartItem{width:25%;font-size:50px;margin:0 -4px -14px}
+.shopHost .payBtn{width:130px;height:130px;font-size:124px}
+.shopHost .shopBottom{align-items:flex-end;justify-content:center;gap:10px}
+.shopHost .cartPile{left:14%;right:24%;bottom:40%;z-index:3}.shopHost .cartItem{width:25%;font-size:46px;margin:0 -3px -18px;filter:drop-shadow(0 2px 1px #0003)}

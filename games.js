@@ -10,7 +10,7 @@ const pick=a=>a[rand(a.length)];
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ART=window.GameArt||{};
 /* em(key) draws one picture from art.js, sized by the font-size around it */
-const PICS=new Set('apple b_circle b_diamond b_heart b_oval b_rectangle b_square b_star b_triangle bacon bag bagel baguette ball ball_blue ball_gold ball_orange ball_pink ball_purple ball_red balloon balloons banana barn basket bdaycake beans bear bee bell bg_abc bg_barn bg_barn_open bg_boom bg_bubbles bg_bugs bg_carwash bg_checkout bg_count bg_draw bg_memory bg_party bg_pop bg_shopfloor bg_splash bg_stage bg_table bg_tree_day bg_tree_night bg_xmas bg_xmas_night bg_zoo bg_zoo_farm bg_zoo_forest bg_zoo_ice bg_zoo_pond bg_zoo_savanna bird blueberries bow bowl box bread broccoli brush bubblewand bucket bulb bunny burger bush butter butterfly cake candle candle_lit candy cane cardback carrot cart cat caterpillar cereal cheese cherry chest chicken chocolate cloud clownfish cocoa cookie coolsun corn cow crab cream crocodile croissant crown cucumber cupcake deer dog donut drops duck egg eggs elephant fireworks fish flamingo flower foam fox frog gem gift gingerbread giraffe grapes grocerybag ham hammer happystar hat heart hedgehog hen hippo honey horse hose hotdog ic_abc ic_classic ic_color ic_count ic_draw ic_memory ic_number ic_shape ic_shop ic_tree ic_xmas ic_zoo icecream juice kangaroo kite koala ladybug lemon lettuce lilypad lion lobster lollipop medal milk monkey moon mouse mud mushroom nut orange owl pancakes panda partyhat pasta peach peanuts pear penguin pepper picnicbasket pie pig pineapple pizza plaincake plate plum pond popcorn popper potato pretzel queen raccoon rainbow register rice robot rocket roller rosette rubberduck salt sandwich santahat sheep shelf shootingstar shower shrimp sign smoothie snail snowflake sorter soup splat sponge spraybottle sprinkles squirrel star steak stocking strawberry sun sundae taco teddy tiger tomato topstar towel trophy turtle umbrella unicorn v_ambulance v_bulldozer v_bus v_crane v_dump v_excavator v_fire v_garbage v_mixer v_monster v_pickup v_police v_race v_tow v_tractor v_train van waffle wand watermelon wballoon xylophone yoyo zebra'.split(' '));
+const PICS=new Set('apple b_circle b_diamond b_heart b_oval b_rectangle b_square b_star b_triangle bacon bag bagel baguette ball ball_blue ball_gold ball_orange ball_pink ball_purple ball_red balloon balloons banana barn basket bdaycake beans bear bee bell bg_abc bg_barn bg_barn_open bg_boom bg_bubbles bg_bugs bg_carwash bg_checkout bg_count bg_draw bg_memory bg_party bg_pop bg_shopfloor bg_splash bg_stage bg_table bg_tree_day bg_tree_night bg_xmas bg_xmas_night bg_zoo bg_zoo_farm bg_zoo_forest bg_zoo_ice bg_zoo_pond bg_zoo_savanna bird blueberries bow bowl box bread broccoli brush bubblewand bucket bulb bunny burger bush butter butterfly cake candle candle_lit candy cane cardback carrot cart cat caterpillar cereal cheese cherry chest chicken chocolate cloud clownfish cocoa cookie coolsun corn cow crab cream creamcan crocodile croissant crown cucumber cupcake deer dog donut drops duck egg eggs elephant fireworks fish flamingo flower foam fox frog gem gift gingerbread giraffe grapes grocerybag h_hose h_shower h_sponge h_spray h_towel ham hammer happystar hat heart hedgehog hen hippo honey horse hose hotdog ic_abc ic_classic ic_color ic_count ic_draw ic_memory ic_number ic_shape ic_shop ic_tree ic_xmas ic_zoo icecream jar juice kangaroo kite koala ladybug lemon lettuce lilypad lion lobster lollipop match medal milk monkey moon mouse mud mushroom net nut orange owl pancakes panda partyhat pasta peach peanuts pear penguin pepper picnicbasket pie pig pineapple piping pizza plaincake plate plum pond popcorn popper potato pretzel queen raccoon rainbow register rice robot rocket roller rosette rubberduck salt sandwich santahat shaker sheep shelf shootingstar shower shrimp sign smoothie snail snowflake soap sorter soup splat sponge spraybottle sprinkles squirrel star steak stocking strawberry sun sundae taco teddy tiger tomato topstar towel trophy turtle umbrella unicorn v_ambulance v_bulldozer v_bus v_crane v_dump v_excavator v_fire v_garbage v_mixer v_monster v_pickup v_police v_race v_tow v_tractor v_train van waffle wand watermelon wballoon xylophone yoyo zebra'.split(' '));
 const em=k=>PICS.has(k)?`<img class="em pix" src="img/${k}.webp" alt="" draggable="false">`:`<svg class="em" viewBox="0 0 100 100" aria-hidden="true">${ART[k]||''}</svg>`;
 
 /* ---------- content ---------- */
@@ -558,7 +558,7 @@ function wash(){const host=el('gameChoices'),S=session,amount=[9,13,18][level];h
  const st=div('washStage',`<img class="washBg" src="img/${truck?'bg_carwash':'bg_bubbles'}.webp" alt="" draggable="false"><div class="washSubj ${truck?'truck':'animal'}">${pic(who)}<canvas class="wFilm" width="400" height="400"></canvas><canvas class="wMud" width="400" height="400"></canvas><canvas class="wFoam" width="400" height="400"></canvas></div>${truck?'':'<img class="washTub" src="img/bg_bubbles.webp" alt="" draggable="false">'}`),
   tray=div('washTray'),tool=div('washTool'),subj=st.querySelector('.washSubj');host.append(st,tool,tray);
  let k=1,ox=0,oy=0;const fit=()=>{const w=host.clientWidth||390,h=host.clientHeight||760;k=Math.max(w/941,h/1672);ox=(w-941*k)/2;oy=(h-1672*k)/2;st.style.transform=`translate(${ox}px,${oy}px) scale(${k})`};fit();setTimeout(fit,60);
- const TOOLS=[truck?'hose':'shower','spraybottle','sponge',truck?'hose':'shower'];TOOLS.forEach(t=>tray.insertAdjacentHTML('beforeend',`<i>${pic(t)}</i>`));
+ const TOOLS=[truck?'h_hose':'h_shower','h_spray','h_sponge',truck?'h_hose':'h_shower'];TOOLS.forEach(t=>tray.insertAdjacentHTML('beforeend',`<i>${pic(t)}</i>`));
  const cv=n=>subj.querySelector(n).getContext('2d'),film=cv('.wFilm'),mud=cv('.wMud'),foam=cv('.wFoam'),G=14,C=400/G,body=new Set();let step=-1,busy=true,done=new Set(),down=false,px=0,py=0,loopSnd=null,lastFx=0,mudIm=null,foamIm=null,tick=0;
  const stopSnd=()=>{if(loopSnd){loopSnd.stop();loopSnd=null}};
  const go=()=>{step++;done=new Set();if(step>=4){finish();return}[...tray.children].forEach((c,i)=>{c.className=i<step?'done':i===step?'on':''});tool.innerHTML=pic(TOOLS[step]);tool.className='washTool t-'+TOOLS[step];speak([WASH_SAY[step]],true);lastPrompt=[WASH_SAY[step]];busy=false};
@@ -569,7 +569,7 @@ function wash(){const host=el('gameChoices'),S=session,amount=[9,13,18][level];h
  const mark=(x,y,r)=>{for(const id of body){const cx=(id%G+.5)*C,cy=(Math.floor(id/G)+.5)*C;if(Math.hypot(cx-x,cy-y)<r)done.add(id)}};
  const act=()=>{if(busy||!down||S!==session)return;const r=subj.getBoundingClientRect(),x=(px-r.left)/r.width*400,y=(py-r.top)/r.height*400,on=body.has(Math.floor(y/C)*G+Math.floor(x/C)),now=Date.now();tick++;
   if(step===0||step===3){ /* water */
-   const tr=tool.getBoundingClientRect(),nx=truck?tr.left+tr.width*.78:tr.left+tr.width*.3,ny=truck?tr.top+tr.height*.2:tr.top+tr.height*.75;
+   const tr=tool.getBoundingClientRect(),nx=truck?tr.left+tr.width*.5+Math.cos(parseFloat(tool.style.rotate)-.42)*tr.width*.3:tr.left+tr.width*.72,ny=truck?tr.top+tr.height*.5+Math.sin(parseFloat(tool.style.rotate)-.42)*tr.width*.3:tr.top+tr.height*.3;
    if(!calm())for(let i=0;i<5;i++){const t=.16+Math.random()*.05,jx=(Math.random()-.5)*26,jy=(Math.random()-.5)*26;rfAdd({kind:'spark',x:nx,y:ny,vx:(px+jx-nx)/t,vy:(py+jy-ny)/t,g:0,drag:0,life:t,size:6,color:i%2?'#8FD6FF':'#E3F6FF'})}
    if(!calm()&&tick%2===0)for(let i=0;i<3;i++)rfAdd({kind:'spark',x:px,y:py,vx:(Math.random()-.5)*260,vy:-Math.random()*220,g:900,drag:.6,life:.45,size:4,color:'#CFEFFF'});
    if(step===0){erase(mud,x,y,58);if(!calm()&&on&&tick%3===0)rfAdd({kind:'spark',x:px,y:py,vx:(Math.random()-.5)*120,vy:60,g:900,drag:.3,life:.6,size:6,color:'#8A5A2B'})}else erase(foam,x,y,62);mark(x,y,52)}
@@ -583,13 +583,13 @@ function wash(){const host=el('gameChoices'),S=session,amount=[9,13,18][level];h
    mark(x,y,52)}
   if(done.size>=body.size*.88){busy=true;stopSnd();ding();const c=step===0?mud:step===3?foam:step===2?film:null;if(c){const cvs=c.canvas;cvs.style.transition='opacity .4s';cvs.style.opacity=0;setTimeout(()=>{c.clearRect(0,0,400,400);cvs.style.transition='';cvs.style.opacity=''},420)}after(()=>{if(S===session)go()},650)}};
  const place=e=>{px=e.clientX;py=e.clientY;const hr=host.getBoundingClientRect(),x=px-hr.left,y=py-hr.top,t=TOOLS[step];
-  if(t==='hose'){const bx=hr.width*.16,by=hr.height-170;tool.style.left=bx+'px';tool.style.top=by+'px';tool.style.rotate=(Math.atan2(y-by,x-bx)+.7)+'rad'}
-  else if(t==='shower'){tool.style.left=x+70+'px';tool.style.top=y-190+'px';tool.style.rotate='0rad'}
-  else if(t==='spraybottle'){tool.style.left=x+62+'px';tool.style.top=y-30+'px';tool.style.rotate='-.5rad'}
+  if(t==='h_hose'){const bx=hr.width*.16,by=hr.height-170;tool.style.left=bx+'px';tool.style.top=by+'px';tool.style.rotate=(Math.atan2(y-by,x-bx)+.42)+'rad'}
+  else if(t==='h_shower'){tool.style.left=x-70+'px';tool.style.top=y-170+'px';tool.style.rotate='.5rad'}
+  else if(t==='h_spray'){tool.style.left=x-78+'px';tool.style.top=y+10+'px';tool.style.rotate='0rad'}
   else{tool.style.left=x+'px';tool.style.top=y+'px';tool.style.rotate=(Math.sin(Date.now()/90)*.25)+'rad'}};
  host.addEventListener('pointerdown',e=>{if(busy||e.target.closest('button'))return;e.preventDefault();try{host.setPointerCapture(e.pointerId)}catch{}down=true;place(e);tool.classList.add('on');stopSnd();loopSnd=(step===0||step===3)?sfx('shower',{g:.45,loop:true}):step===2?sfx('scrub',{g:.5,loop:true}):null;act()});
  host.addEventListener('pointermove',e=>{if(down){place(e);act()}});
- const up=()=>{down=false;stopSnd();if(TOOLS[step]!=='hose')tool.classList.remove('on')};host.addEventListener('pointerup',up);host.addEventListener('pointercancel',up);
+ const up=()=>{down=false;stopSnd();if(TOOLS[step]!=='h_hose')tool.classList.remove('on')};host.addEventListener('pointerup',up);host.addEventListener('pointercancel',up);
  const hold=setInterval(()=>{if(S!==session||!host.isConnected||!host.classList.contains('washHost')){clearInterval(hold);stopSnd();return}act()},70);
  /* it arrives dirty: mud splats and a brown film, both cut to the shape of the body */
  Promise.all([loadImg(`img/${who}.webp`),loadImg('img/mud.webp'),loadImg('img/foam.webp')]).then(([im,m,f])=>{if(S!==session||!im)return;mudIm=m;foamIm=f;
@@ -606,7 +606,7 @@ function wash(){const host=el('gameChoices'),S=session,amount=[9,13,18][level];h
 const CAKE_ITEMS=['candle','sprinkles','cream','cherry','strawberry','blueberries','cookie','candy','lollipop','chocolate','star','heart'],CAKE_FROST=['#FFFFFF','#FFB3D1','#8B5A3C','#9AD4FF','#FFE27A','#C9A6FF'];
 function cake(){const host=el('gameChoices'),S=session;host.className='cakeHost';el('gamePrompt').textContent='';
  const st=div('cakeStage',`<img class="washBg" src="img/bg_party.webp" alt="" draggable="false"><div class="cakeBody"><span class="cakeFrost" style="--m:url(img/plaincake.webp)">${pic('plaincake')}</span><canvas class="cakeDeco" width="500" height="500"></canvas></div>`),
-  ui=div('cakeUI',`<div class="cakeSw"></div><div class="cakeTray"></div>`),hand=div('cakeHand'),light=document.createElement('button');light.className='cakeLight';light.hidden=true;light.setAttribute('aria-label','Light the candles');light.innerHTML=pic('candle_lit');
+  ui=div('cakeUI',`<div class="cakeSw"></div><div class="cakeTray"></div>`),hand=div('cakeHand'),light=document.createElement('button');light.className='cakeLight';light.hidden=true;light.setAttribute('aria-label','Light the candles');light.innerHTML=pic('match');
  host.append(st,ui,light,hand);const body=st.querySelector('.cakeBody'),deco=body.querySelector('.cakeDeco').getContext('2d'),tray=ui.querySelector('.cakeTray'),sw=ui.querySelector('.cakeSw');
  let k=1;const fit=()=>{const w=host.clientWidth||390,h=host.clientHeight||760;k=Math.max(w/941,h/1672);st.style.transform=`translate(${(w-941*k)/2}px,${(h-1672*k)/2}px) scale(${k})`};fit();setTimeout(fit,60);
  let sel='candle',phase='deco',candles=[],lit=0,down=false,carry=null,lastX=0,lastY=0,lastT=0,alpha=null,creamIm=null;
@@ -614,8 +614,8 @@ function cake(){const host=el('gameChoices'),S=session;host.className='cakeHost'
  /* is this screen point on the cake (not the plate)? -> position inside the cake box, 0..1 */
  const at=(cx,cy)=>{const r=body.getBoundingClientRect(),u=(cx-r.left)/r.width,v=(cy-r.top)/r.height;if(u<0||u>=1||v<0||v>=1||!alpha)return null;return alpha[(Math.floor(v*100)*100+Math.floor(u*100))*4+3]>90&&v<.74?{u,v}:null};
  CAKE_FROST.forEach((c,i)=>{const b=document.createElement('button');b.style.background=c;b.setAttribute('aria-label','Frosting');b.classList.toggle('selected',i===0);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(phase!=='deco')return;[...sw.children].forEach(x=>x.classList.toggle('selected',x===b));body.querySelector('.cakeFrost').style.setProperty('--c',c);body.querySelector('.cakeFrost').classList.toggle('on',i>0);noise(.25,{f:500,fto:1400,g:.08,a:.1});wobble(body,.04)});sw.append(b)});
- CAKE_ITEMS.forEach(key=>{const b=document.createElement('button');b.dataset.k=key;b.innerHTML=pic(key);b.setAttribute('aria-label',key);b.classList.toggle('selected',key===sel);tray.append(b)});
- const pickTool=key=>{sel=key;[...tray.children].forEach(x=>x.classList.toggle('selected',x.dataset.k===key));hand.innerHTML=pic(key);sound('tap')};hand.innerHTML=pic(sel);
+ CAKE_ITEMS.forEach(key=>{const b=document.createElement('button');b.dataset.k=key;b.innerHTML=pic(key==='sprinkles'?'shaker':key==='cream'?'creamcan':key);b.setAttribute('aria-label',key);b.classList.toggle('selected',key===sel);tray.append(b)});
+ const HANDPIC={sprinkles:'shaker',cream:'creamcan'},pickTool=key=>{sel=key;[...tray.children].forEach(x=>x.classList.toggle('selected',x.dataset.k===key));hand.innerHTML=pic(HANDPIC[key]||key);sound('tap')};hand.innerHTML=pic(sel);
  const showHand=(x,y,on)=>{const r=host.getBoundingClientRect();hand.style.left=x-r.left+'px';hand.style.top=y-r.top+'px';hand.classList.toggle('on',on);hand.classList.toggle('pour',sel==='sprinkles'||sel==='cream')};
  const place=(p)=>{const isC=sel==='candle';if(isC&&candles.length>=10){uhoh();return}const d=document.createElement(isC?'button':'div');d.className=isC?'cakeCandle':'cakeTop';d.innerHTML=isC?pic('candle')+'<i class="flame"></i>':pic(sel);d.style.cssText=`left:${p.u*100}%;top:${p.v*100}%;z-index:${Math.round(p.v*100)+(isC?10:5)}`;body.append(d);
   if(!calm())d.animate([{translate:isC?'-50% -160%':'-50% -140%',scale:'1.3'},{translate:isC?'-50% -86%':'-50% -54%',scale:'1',offset:.8},{translate:isC?'-50% -90%':'-50% -60%'}],{duration:260,easing:'ease-in'});thunk();tone(520,{d:.08,g:.08,type:'triangle',t:.2});
@@ -655,7 +655,7 @@ function toy(){const host=el('gameChoices'),S=session,kind=game;host.className='
    setTimeout(()=>{if(!alive())return;for(let k=0;k<6;k++)launch(g.left+g.width*(.1+k*.16),g.top+g.height*.25,9);tada(.4);cheer(.6);sfx('clap',{g:.5,t:.5})},26*230-700);setTimeout(()=>{busy=false;fin.classList.remove('go');if(alive())stars()},26*230+1800)}
   fin.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();finale()});return}
  /* bug garden: swing the net over a bug to catch it; it goes in the jar. Ten in the jar and they all fly free. */
- const net=div('bugNet',NET_SVG),jar=div('bugJar',JAR_SVG+'<b>0</b><span></span>');host.append(jar,net);const bugs=new Set(),inJar=[];
+ const net=div('bugNet',pic('net')),jar=div('bugJar',pic('jar')+'<b>0</b><span></span>');host.append(jar,net);const bugs=new Set(),inJar=[];
  const BUG_SND={butterfly:()=>twinkle(6),bee:()=>sfx('bee',{g:.6})||tone(190,{to:230,d:.4,g:.09,type:'sawtooth'}),ladybug:()=>boing(),bird:()=>tweet(),caterpillar:()=>squeak(),snail:()=>tone(300,{to:160,d:.35,g:.09,type:'triangle'}),frog:()=>animalSnd('frog')};
  const spawn=()=>{if(!alive())return false;if(bugs.size>=7)return true;const k=pick(['butterfly','butterfly','bee','ladybug','bird','caterpillar','snail','frog']),slow=k==='snail'||k==='caterpillar'||k==='frog',sz=slow?66:74,b=div('toyBit bug',pic(k));
   const o={k,b,slow,x:Math.random()<.5?-80:W()+10,y:0,gone:false,sz};o.y=slow?H()*(.7+Math.random()*.18):H()*(.1+Math.random()*.5);b.style.cssText=`left:0;top:0;width:${sz}px;height:${sz}px;transform:translate(${o.x}px,${o.y}px)`;host.append(b);bugs.add(o);
@@ -765,21 +765,21 @@ function shopBuild(host){host.replaceChildren();host.className='shopHost';
  /* swipe the shelf left or right to walk to the next aisle */
  const shelf=host.querySelector('.shelf');let x0=0,y0=0,on=false;
  shelf.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;on=true});
- shelf.addEventListener('pointerup',e=>{if(!on)return;on=false;const dx=e.clientX-x0,dy=e.clientY-y0;if(Math.abs(dx)<45||Math.abs(dx)<Math.abs(dy)*1.4||locked)return;SH.swiped=Date.now();go(dx<0?1:-1)});
+ shelf.addEventListener('pointerup',e=>{if(!on)return;on=false;const dx=e.clientX-x0,dy=e.clientY-y0;if(gmode!=='free'||Math.abs(dx)<45||Math.abs(dx)<Math.abs(dy)*1.4||locked)return;SH.swiped=Date.now();go(dx<0?1:-1)});
  shelf.addEventListener('pointercancel',()=>{on=false})}
 /* when the food she needs is in another aisle, the arrow pointing the short way there pulses */
 function shopNeed(){const f=SH.list[SH.at],d=gmode==='list'&&f?(f.aisle-SH.aisle+AISLES.length)%AISLES.length:0,h=SH.host;
  h.querySelector('.nextA').classList.toggle('need',d>0&&d<=AISLES.length/2);h.querySelector('.prevA').classList.toggle('need',d>AISLES.length/2)}
 function shopAisle(i,say){SH.aisle=i;const a=AISLES[i],shelf=SH.host.querySelector('.shelf');shelf.style.setProperty('--tint',a[2]);shelf.replaceChildren();
  const sign=SH.host.querySelector('.aisleSign');sign.style.setProperty('--tint',a[2]);sign.querySelector('span').textContent=a[0];
- ALLFOOD.filter(f=>f.aisle===i).forEach(f=>{let b=document.createElement('button');b.className='food';b.innerHTML=em(f.e)+`<span>${f.name}</span>`;b.setAttribute('aria-label',f.name);b.onclick=()=>shopTap(b,f);shelf.append(b)});
+ ALLFOOD.filter(f=>f.aisle===i).forEach(f=>{let b=document.createElement('button');b.className='food';b.innerHTML=em(f.e);b.setAttribute('aria-label',f.name);b.onclick=()=>shopTap(b,f);shelf.append(b)});
  if(!calm())shelf.animate([{opacity:.3,transform:`translateX(${SH.dir<0?-24:24}px)`},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});
- if(say)speak(a[0]+'.');shopNeed()}
+ if(say&&gmode==='free')speak(a[0]+'.');shopNeed()}
 function shopAsk(){const f=SH.list[SH.at],card=SH.host.querySelector('.shopAsk');card.hidden=false;card.innerHTML=em(f.e)+`<span>${f.name}</span>`;wobble(card,.06);shopNeed();ask('',[`Can you find the ${f.name.toLowerCase()}?`])}
 /* one aisle's worth of things to find */
 function shopLoad(){SH.list=shuffle(ALLFOOD.filter(f=>f.aisle===SH.aisle)).slice(0,[5,5,6][level]);SH.at=0;shopAsk()}
 function shopRound(){const host=el('gameChoices');if(!SH||SH.host!==host||!host.querySelector('.shelf'))shopBuild(host);
- const free=gmode==='free',pay=host.querySelector('.payBtn'),P=el('gamePrompt'),card=host.querySelector('.shopAsk');
+ const free=gmode==='free',pay=host.querySelector('.payBtn'),P=el('gamePrompt'),card=host.querySelector('.shopAsk');host.classList.toggle('list',!free);
  host.querySelector('.cartPile').replaceChildren();host.querySelector('.cart').classList.remove('away');host.querySelector('.cartBadge').textContent='0';
  SH.n=0;SH.at=0;SH.list=[];SH.dir=1;SH.aislesDone=0;SH.trip=[2,3,3][level];pay.disabled=true;pay.classList.remove('go');card.hidden=true;P.className='gamePrompt';P.textContent='';
  if(free){SH.goal=[6,12,20][level];P.textContent='Fill the cart';shopAisle(SH.aisle,false);ask('Fill up the cart.')}
