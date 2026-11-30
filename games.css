@@ -787,3 +787,10 @@ body.inGame{overflow:hidden}
 .drawPages button:active{translate:0 2px;box-shadow:0 2px 0 #0003}
 .drawPages img,.drawPages svg{position:absolute;left:8px;top:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:contain}
 .drawPages button.free{background:#FFE48A}
+
+/* v8.7 star counter clear of the first tile; prize shelf has a spend button */
+.starChip.big{top:-22px}
+.prizeBuy{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px auto 16px;min-height:64px;padding:6px 22px;border:0;border-radius:99px;background:linear-gradient(#FFE27A,#FFB938);color:#7A4B00;font:900 30px/1 Nunito,system-ui,sans-serif;box-shadow:0 5px 0 #B87A10}
+.prizeBuy img.pix{width:48px;height:48px}
+.prizeBuy.off{filter:grayscale(.8);opacity:.55}
+.prizeBuy:active{translate:0 3px;box-shadow:0 2px 0 #B87A10}
