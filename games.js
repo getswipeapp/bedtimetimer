@@ -596,9 +596,12 @@ function wash(){const host=el('gameChoices'),S=session,amount=[9,13,18][level];h
  Promise.all([loadImg(`img/${who}.webp`),loadImg('img/mud.webp'),loadImg('img/foam.webp')]).then(([im,m,f])=>{if(S!==session||!im)return;mudIm=m;foamIm=f;
   const t=document.createElement('canvas');t.width=t.height=G*4;const tc=t.getContext('2d',{willReadFrequently:true});tc.drawImage(im,0,0,G*4,G*4);const d=tc.getImageData(0,0,G*4,G*4).data;
   for(let cy=0;cy<G;cy++)for(let cx=0;cx<G;cx++){let a=0;for(let yy=0;yy<4;yy++)for(let xx=0;xx<4;xx++)a+=d[((cy*4+yy)*G*4+cx*4+xx)*4+3]>80;if(a>=9)body.add(cy*G+cx)}
-  const cells=shuffle([...body]);for(let i=0;i<70;i++){const id=cells[i%cells.length],x=(id%G+Math.random())*C,y=(Math.floor(id/G)+Math.random())*C;film.save();film.translate(x,y);film.rotate(Math.random()*3.2);film.fillStyle=i%3?'#7A5230':'#5E3D20';film.globalAlpha=.78;film.beginPath();film.ellipse(0,0,7+Math.random()*16,2.5+Math.random()*4,0,0,7);film.fill();if(i%4===0){film.beginPath();film.arc(14,6,2.5,0,7);film.arc(-12,-7,2,0,7);film.fill()}film.restore()}film.globalAlpha=1;film.globalCompositeOperation='destination-in';film.drawImage(im,0,0,400,400);film.globalCompositeOperation='source-over';
-  if(m)for(let i=0;i<amount;i++){const id=cells[i%cells.length],sz=80+Math.random()*60;mud.save();mud.translate((id%G+.5)*C,(Math.floor(id/G)+.5)*C);mud.rotate(Math.random()*6);mud.drawImage(m,-sz/2,-sz/2,sz,sz);mud.restore()}
-  mud.globalCompositeOperation='destination-in';mud.drawImage(im,0,0,400,400);mud.globalCompositeOperation='source-over';
+  const cells=shuffle([...body]);
+  /* keep the mud off the white sticker border: shrink the body shape inwards and cut every layer to that */
+  const inner=document.createElement('canvas');inner.width=inner.height=400;const ic=inner.getContext('2d');ic.drawImage(im,0,0,400,400);ic.globalCompositeOperation='destination-in';for(let a=0;a<8;a++)ic.drawImage(im,Math.cos(a*Math.PI/4)*15,Math.sin(a*Math.PI/4)*15,400,400);
+  if(m)for(let i=0;i<amount;i++){const id=cells[i%cells.length],sz=80+Math.random()*60,x=(id%G+.5)*C,y=(Math.floor(id/G)+.5)*C,r=Math.random()*6;
+   for(const [c,al,k] of [[mud,1,1],[film,.3,.92]]){c.save();c.translate(x,y);c.rotate(r);c.globalAlpha=al;c.drawImage(m,-sz*k/2,-sz*k/2,sz*k,sz*k);c.restore()}}
+  for(const c of [mud,film]){c.globalAlpha=1;c.globalCompositeOperation='destination-in';c.drawImage(inner,0,0);c.globalCompositeOperation='source-over'}
   if(!calm())subj.animate([{translate:'-1300px 0'},{translate:'24px 0',offset:.85},{translate:'0 0'}],{duration:1200,easing:'ease-out'});truck?vroom(who):setTimeout(()=>animalSnd(who),500);
   speak([`Uh oh! The ${name} is all muddy!`],true);after(()=>{if(S===session)go()},2300)})}
 
