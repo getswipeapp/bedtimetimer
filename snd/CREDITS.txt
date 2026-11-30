@@ -1,0 +1,28 @@
+Sound clips in this folder are short excerpts from the ESC-50 dataset (K. J. Piczak), https://github.com/karolpiczak/ESC-50
+Licensed Creative Commons Attribution-NonCommercial 3.0. Original recordings from freesound.org.
+
+dog.mp3 <- 1-97392-A-0.wav
+cat.mp3 <- 2-110010-A-5.wav
+cow.mp3 <- 1-69422-A-3.wav
+pig.mp3 <- 1-208757-E-2.wav
+sheep.mp3 <- 1-57795-A-8.wav
+hen.mp3 <- 1-18074-A-6.wav
+rooster.mp3 <- 1-40730-A-1.wav
+frog.mp3 <- 1-15689-A-4.wav
+crow.mp3 <- 1-56234-A-9.wav
+bird.mp3 <- 1-34495-A-14.wav
+horn.mp3 <- 1-26176-A-43.wav
+drip.mp3 <- 1-90797-A-15.wav
+creak.mp3 <- 2-70344-A-33.wav
+knock.mp3 <- 2-118624-A-30.wav
+firework.mp3 <- 1-115545-C-48.wav
+giggle.mp3 <- 1-30043-A-26.wav
+bee.mp3 <- 1-73585-A-7.wav
+crickets.mp3 <- 2-110613-A-13.wav
+engine.mp3 <- 1-50661-A-44.wav
+train.mp3 <- 1-64473-A-45.wav
+siren.mp3 <- 1-76831-B-42.wav
+pour.mp3 <- 1-51436-A-17.wav
+clap.mp3 <- 1-110537-A-22.wav
+scrub.mp3 <- 1-45641-A-27.wav
+shower.mp3 <- 1-50060-A-10.wav

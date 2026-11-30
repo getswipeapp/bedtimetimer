@@ -607,3 +607,90 @@ body.inGame{overflow:hidden}
 .cakeTray button{width:68px;height:68px;min-height:0;padding:6px;border:0;border-radius:20px;background:#fffffff0;box-shadow:0 5px 0 #0003}
 .cakeTray button.main{width:92px;height:92px;background:#FFE48A;box-shadow:0 5px 0 #C99A1E}
 .cakeTray button:active{translate:0 4px;box-shadow:0 1px 0 #0003}
+
+/* ===== v7 ===== */
+/* phone-shaped play area on wide screens, so nothing stretches on a desktop or iPad */
+@media (min-aspect-ratio:7/10){#gameScreen{inset:0 auto 0 50%;width:calc(100vh*.58);width:calc(100dvh*.58);translate:-50% 0;box-shadow:0 0 0 100vmax #0B0D22}}
+.splatV{display:block;width:100%;height:100%;overflow:visible}
+.splBig{position:absolute;width:260vmax;height:260vmax;margin:-130vmax;z-index:20;pointer-events:none}
+.askCard.splAsk .splatV{width:100%;height:100%}
+.zooFood{background:none;box-shadow:none;border-radius:0;padding:0;filter:drop-shadow(0 5px 3px #0004)}
+.zooWant{background:#fffffff2}
+.tLip{z-index:4;clip-path:inset(47% 0 0 0);pointer-events:none}
+.treeStage .tApple.off{z-index:3}
+.treeStage .tFront{z-index:2}.treeStage .tFront.tLip{z-index:4}
+
+.barnHost{margin:0 -14px -56px;overflow:hidden}
+.barnWho{position:absolute;left:50%;top:6px;translate:-50% 0;width:104px;height:104px;min-height:0;border-radius:26px;background:#fff;border:5px solid #E8453C;padding:6px;box-shadow:0 6px 0 #0004;z-index:5;animation:bob 1.6s ease-in-out infinite alternate}
+#gameScreen[data-game=barn] .gameFoot{z-index:3;pointer-events:none}#gameScreen[data-game=barn] .gameFoot>*{pointer-events:auto}
+#gameScreen[data-game=barn] .gameFeedback{display:none}
+
+.gameTop .barnWho{left:50%;top:-2px;translate:-50% 0;width:70px;height:70px;border-radius:20px;border-width:4px;padding:3px;margin-left:-28px}
+#gameScreen[data-game=barn] #gameTitle{display:none}
+
+.menuFoot{display:flex;gap:12px;align-items:stretch;margin:18px 0 6px}
+.menuFoot .t-bed{flex:1;min-height:96px;flex-direction:row;gap:12px;background:linear-gradient(160deg,#141B4F,#3A3A8C 60%,#6A4E9C);color:#fff;box-shadow:0 6px 0 #0006,inset 0 0 0 2px #ffffff30;font-size:19px}
+.menuFoot .t-bed .tileIc{width:64px;height:64px}
+.gearTile{flex:none;width:72px;min-height:0;border-radius:24px;border:2px solid #ffffff35;background:#ffffff14;color:#cfc8e6;display:grid;place-items:center;padding:0}
+.gearTile svg{width:34px;height:34px}
+.gameAudioPanel>summary{display:none}
+
+/* fireworks + bug garden */
+.fwAim{position:absolute;height:0;border-top:5px dotted #ffffffaa;transform-origin:0 0;pointer-events:none;opacity:0;z-index:2}
+.fwFinale{position:absolute;right:0;bottom:0;width:84px;height:84px;min-height:0;padding:6px;border:3px solid #FFD23F;border-radius:26px;background:#ffffff22;box-shadow:0 5px 0 #0006;touch-action:none;z-index:3}
+.fwFinale.go{animation:bob .3s ease-in-out infinite alternate;background:#FFD23F66}
+.toyBit.bug{pointer-events:none;will-change:transform}
+.bugNet{position:absolute;width:120px;height:200px;margin:-50px 0 0 -60px;transform-origin:50% 100%;pointer-events:none;opacity:0;z-index:6;filter:drop-shadow(3px 6px 3px #0004)}
+.bugNet svg,.bugJar svg{width:100%;height:100%;display:block}
+.bugJar{position:absolute;left:4px;bottom:0;width:92px;height:120px;z-index:4;pointer-events:none;filter:drop-shadow(0 5px 3px #0004)}
+.bugJar b{position:absolute;left:0;right:0;top:-2px;text-align:center;font:900 13px/20px Nunito,system-ui,sans-serif;color:#fff}
+.bugJar span{position:absolute;inset:0}.bugJar span div{position:absolute;width:30px;height:30px}
+.t-pop,.t-bubbles{background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff30}
+
+/* ---------- Bath Time v2 ---------- */
+#gameScreen[data-game=wash]{background:#3A9BE0}
+#gameScreen .washHost{position:absolute;inset:0;z-index:0;margin:0;overflow:hidden;touch-action:none}
+#gameScreen[data-game=wash] .gameTop{z-index:2}
+#gameScreen[data-game=wash] .gameFoot{z-index:3;margin-top:auto;pointer-events:none}#gameScreen[data-game=wash] .gameFoot>*{pointer-events:auto}
+#gameScreen[data-game=wash] .gameFeedback{display:none}
+#gameScreen[data-game=wash] .gamePrompt.bigNum{font-size:26px;color:#fff;-webkit-text-stroke:0;text-shadow:0 2px 0 #0006;translate:-32px 0}
+.washStage{position:absolute;left:0;top:0;width:941px;height:1672px;transform-origin:0 0}
+.washBg,.washTub{position:absolute;inset:0;width:941px;height:1672px;pointer-events:none;-webkit-user-drag:none}
+.washTub{clip-path:polygon(0 1128px,120px 1176px,300px 1206px,470px 1216px,640px 1206px,820px 1176px,941px 1128px,941px 1672px,0 1672px);z-index:2}
+.washStage .washSubj{position:absolute;margin:0;filter:drop-shadow(0 14px 8px #0003)}
+.washStage .washSubj.animal{left:190px;top:680px;width:560px;height:560px}
+.washStage .washSubj.truck{left:40px;top:760px;width:860px;height:860px}
+.washSubj canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.washSubj:not(.clean)>.pix{filter:none}
+#gameScreen .washTray{left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:3}
+#gameScreen .washTool{position:absolute;left:0;top:0;width:120px;height:120px;margin:-60px 0 0 -60px;pointer-events:none;opacity:0;z-index:4;filter:drop-shadow(2px 6px 3px #0005)}
+.washTool.on{opacity:1}
+.washTool.t-hose{width:190px;height:190px;margin:-95px 0 0 -95px}
+.washTool.t-shower{width:170px;height:170px;margin:-85px 0 0 -85px}
+
+/* ---------- Birthday Cake v2 ---------- */
+#gameScreen[data-game=cake]{background:#F8DDB0}
+#gameScreen .cakeHost{position:absolute;inset:0;z-index:0;margin:0;overflow:hidden;touch-action:none}
+#gameScreen[data-game=cake] .gameTop{z-index:2}
+#gameScreen[data-game=cake] .gameFoot{display:none}
+#gameScreen[data-game=cake] .gameFeedback{display:none}
+.cakeStage{position:absolute;left:0;top:0;width:941px;height:1672px;transform-origin:0 0}
+.cakeStage .cakeBody{position:absolute;left:130px;top:560px;width:680px;height:680px;translate:none;filter:drop-shadow(0 16px 8px #0003)}
+.cakeFrost{position:absolute;inset:0;display:block;isolation:isolate}
+.cakeFrost::after{content:'';position:absolute;inset:0;background:var(--c);opacity:0;mix-blend-mode:multiply;-webkit-mask:var(--m) center/contain no-repeat,linear-gradient(#000 73%,#0000 77%);-webkit-mask-composite:source-in;mask:var(--m) center/contain no-repeat,linear-gradient(#000 73%,#0000 77%);mask-composite:intersect;pointer-events:none;transition:opacity .25s}
+.cakeFrost.on::after{opacity:1}
+.cakeDeco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cakeStage .cakeTop{position:absolute;width:15%;aspect-ratio:1;translate:-50% -60%;pointer-events:none;filter:drop-shadow(0 4px 2px #0003)}
+.cakeStage .cakeCandle{position:absolute;width:17%;aspect-ratio:1;translate:-50% -90%;border:0;background:none;padding:0;min-height:0;touch-action:none;animation:none}
+.cakeUI{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);display:grid;justify-items:center;gap:8px;z-index:3;padding:0 8px}
+.cakeSw{display:flex;gap:8px;background:#ffffffd0;border-radius:99px;padding:6px 10px;box-shadow:0 3px 0 #0003}
+.cakeSw button{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #0003}
+.cakeSw button.selected{box-shadow:0 0 0 3px #E8453C;scale:1.15}
+#gameScreen .cakeTray{position:static;translate:none;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:100%;max-width:372px;background:#ffffffd0;border-radius:22px;padding:7px;box-shadow:0 4px 0 #0003}
+#gameScreen .cakeTray button{width:auto;height:auto;aspect-ratio:1;min-height:0;padding:4px;border:0;border-radius:14px;background:#fff;box-shadow:0 3px 0 #0002;touch-action:none}
+#gameScreen .cakeTray button.selected{background:#FFE48A;box-shadow:0 0 0 3px #E8453C}
+.cakeHand{position:absolute;left:0;top:0;width:76px;height:76px;margin:-64px 0 0 -38px;pointer-events:none;opacity:0;z-index:5;filter:drop-shadow(2px 6px 3px #0005)}
+.cakeHand.on{opacity:1}.cakeHand.pour{margin:-150px 0 0 -10px;rotate:150deg}
+.cakeLight{position:absolute;right:10px;top:22%;width:78px;height:78px;min-height:0;padding:4px;border-radius:50%;border:4px solid #FFB21F;background:#fff;box-shadow:0 5px 0 #0004;z-index:3;animation:bob .7s ease-in-out infinite alternate;touch-action:none}
+.washStage .washSubj.truck{left:110px;top:640px;width:720px;height:720px}
+.washStage .washSubj.truck{left:70px;top:590px;width:800px;height:800px}
