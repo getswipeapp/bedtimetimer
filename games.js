@@ -424,11 +424,13 @@ function count(){const n=([1,3,5][level])+rand([4,5,6][level]),host=el('gameChoi
 function classicCount(){let n=1+Math.floor(Math.random()*[10,15,20][level]),list=el('gameChoices');list.classList.add('countGrid');showPrompt('Tap each apple',['Tap each apple.']);for(let i=0;i<n;i++){let b=document.createElement('button');b.className='gameChoice';b.innerHTML=apple();b.setAttribute('aria-label','Apple '+(i+1));b.onclick=()=>{if(locked||counted.has(i))return;counted.add(i);b.classList.add('counted');b.disabled=true;b.textContent=String(counted.size);reward(b);sound('count');locked=true;speak(`${counted.size}.`);if(counted.size===n){later(()=>success(b),1150)}else later(()=>{locked=false},650)};list.append(b)}}
 
 /* Drawing Pad — pens, a rainbow color, and picture stamps */
+const CB_PAGES=['cb_santa','cb_tree','cb_snowman','cb_reindeer','cb_gift','cb_stocking','cb_cane','cb_ornament'];
 const TOOL_SVG={
  Pen:'<rect x="13" y="6" width="14" height="88" rx="5" fill="currentColor"/><rect x="13" y="6" width="14" height="16" rx="5" fill="#0003"/><path d="M13 92H27L20 118Z" fill="#F2D2A0"/><path d="M17.6 109 20 118 22.4 109Z" fill="currentColor"/>',
  Marker:'<rect x="8" y="4" width="24" height="82" rx="7" fill="currentColor"/><rect x="8" y="4" width="24" height="20" rx="7" fill="#0003"/><rect x="8" y="60" width="24" height="8" fill="#fff6"/><rect x="13" y="86" width="14" height="14" fill="#3A3A44"/><path d="M14 100H26L23 116Q20 120 17 116Z" fill="currentColor"/>',
  Crayon:'<rect x="9" y="6" width="22" height="86" rx="4" fill="currentColor"/><rect x="9" y="28" width="22" height="46" fill="#fff5"/><path d="M9 34H31M9 68H31" stroke="#0005" stroke-width="2.5"/><path d="M9 92H31L24 114Q20 121 16 114Z" fill="currentColor"/><path d="M9 92H31L29.5 97H10.5Z" fill="#0002"/>',
  Brush:'<rect x="15" y="2" width="10" height="72" rx="5" fill="#C98A4B"/><rect x="15" y="2" width="4" height="72" rx="2" fill="#fff3"/><rect x="12" y="70" width="16" height="18" rx="2" fill="#B8BEC8"/><path d="M12 76H28M12 82H28" stroke="#0003" stroke-width="1.5"/><path d="M12 88Q8 104 20 120Q32 104 28 88Z" fill="currentColor"/><path d="M16 92Q15 104 20 114" stroke="#fff5" stroke-width="2" fill="none" stroke-linecap="round"/>',
+ Fill:'<path d="M5 64H35L31 114Q30.500 118 27 118H13Q9.500 118 9 114Z" fill="currentColor" stroke="#3B2415" stroke-width="3" stroke-linejoin="round"/><ellipse cx="20" cy="64" rx="15" ry="5" fill="#fff" stroke="#3B2415" stroke-width="3"/><path d="M6 64Q20 22 34 64" fill="none" stroke="#3B2415" stroke-width="3" stroke-linecap="round"/><path d="M20 80Q27 91 20 99Q13 91 20 80Z" fill="#fff9"/>',
  Eraser:'<rect x="8" y="58" width="24" height="60" rx="7" fill="#FF9DB5"/><rect x="8" y="30" width="24" height="52" rx="3" fill="#4C8DF0"/><rect x="8" y="46" width="24" height="8" fill="#fff5"/>'};
 const toolSvg=(n,col)=>`<svg viewBox="0 0 40 122" style="color:${col}" aria-hidden="true">${TOOL_SVG[n]}</svg>`;
 const hex3=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mixHex=(a,b,t=.5)=>'#'+hex3(a).map((v,i)=>Math.round(v*(1-t)+hex3(b)[i]*t).toString(16).padStart(2,'0')).join('');
@@ -436,11 +438,11 @@ const hex3=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mixHex=(a,b,t=.5)=>'#'
 const paintMix=(a,b)=>'#'+hex3(a).map((v,i)=>Math.min(255,Math.round(v*hex3(b)[i]/255*1.5+20)).toString(16).padStart(2,'0')).join('');
 function drawing(){
  const list=el('gameChoices');list.className='drawingArea';el('gamePrompt').textContent='';el('gameFeedback').textContent='';el('gameProgress').textContent='';
- const tools=div('drawTools'),palette=div('drawPalette'),stampRow=div('drawStamps'),wrap=div('drawWrap'),hand=div('drawHand'),cup=document.createElement('button'),canvas=document.createElement('canvas');
+ const tools=div('drawTools'),palette=div('drawPalette'),stampRow=div('drawStamps'),wrap=div('drawWrap'),hand=div('drawHand'),cup=document.createElement('button'),canvas=document.createElement('canvas'),lines=document.createElement('canvas'),pages=div('drawPages');
  canvas.className='drawCanvas';canvas.setAttribute('aria-label','Drawing canvas');cup.className='drawCup';cup.setAttribute('aria-label','Wash the brush');cup.hidden=true;
- wrap.append(canvas,cup,hand);list.append(tools,wrap,palette,stampRow);
- const CLEAN='#EFE6D2';let W=720,H=Math.max(480,Math.round(720*(wrap.clientHeight||480)/(wrap.clientWidth||360)));canvas.width=W;canvas.height=H;
- const c=canvas.getContext('2d');let pen='Crayon',color='#e93b68',brush=CLEAN,water='#BFE6F7',stampCh=STAMPS[0],hue=0,pointer=null,last=null,history=[],inCup=false;c.fillStyle='white';c.fillRect(0,0,W,H);
+ lines.className='drawLines';lines.setAttribute('aria-hidden','true');wrap.append(canvas,lines,cup,hand,pages);list.append(tools,wrap,palette,stampRow);
+ const CLEAN='#EFE6D2';let W=720,H=Math.max(480,Math.round(720*(wrap.clientHeight||480)/(wrap.clientWidth||360)));canvas.width=W;canvas.height=H;lines.width=W;lines.height=H;
+ const c=canvas.getContext('2d');let mask=null,pageKey=null;let pen='Crayon',color='#e93b68',brush=CLEAN,water='#BFE6F7',stampCh=STAMPS[0],hue=0,pointer=null,last=null,history=[],inCup=false;c.fillStyle='white';c.fillRect(0,0,W,H);
  const ink=()=>pen==='Brush'?brush:color==='rainbow'?`hsl(${hue},92%,55%)`:color;
  function showCup(){cup.innerHTML=`<svg viewBox="0 0 70 80" aria-hidden="true"><path d="M8 14H62L56 72Q55 77 50 77H20Q15 77 14 72Z" fill="#ffffffcc" stroke="#7FB6D6" stroke-width="3"/><path d="M11.500 30H58.500L55 70Q54.500 74 50 74H20Q15.500 74 15 70Z" fill="${water}"/><path d="M11.500 30Q23 24 35 30T58.500 30" fill="none" stroke="#fff9" stroke-width="3"/></svg>`;cup.hidden=pen!=='Brush'}
  function showHand(){hand.innerHTML=pen==='Stamp'?em(stampCh):toolSvg(pen,pen==='Eraser'?'#FF9DB5':ink());hand.classList.toggle('stamp',pen==='Stamp');icons()}
@@ -449,10 +451,11 @@ function drawing(){
  function select(group,b){for(const x of group.children)x.classList.toggle('selected',x===b)}
  const mk=(label,fn)=>{const b=document.createElement('button');b.setAttribute('aria-label',label);b.onclick=()=>{sound('tap');fn(b)};return b};
  const toolBtn={};function setTool(name){pen=name;for(const n in toolBtn)toolBtn[n].classList.toggle('selected',n===name);stampRow.hidden=name!=='Stamp';palette.hidden=name==='Stamp';showCup();showHand()}
- for(const name of ['Crayon','Marker','Pen','Brush','Stamp','Eraser']){const b=mk(name,()=>setTool(name));toolBtn[name]=b;tools.append(b)}toolBtn.Stamp.innerHTML=em('star');
+ for(const name of ['Crayon','Marker','Pen','Brush','Fill','Stamp','Eraser']){const b=mk(name,()=>setTool(name));toolBtn[name]=b;tools.append(b)}toolBtn.Stamp.innerHTML=em('star');toolBtn.Fill.hidden=true;
  const undo=mk('Undo',()=>{if(pointer!==null||!history.length)return;c.globalAlpha=1;c.drawImage(history.pop(),0,0);undo.disabled=!history.length});undo.className='act';undo.innerHTML='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M14 10 6 18l8 8M7 18h17a9 9 0 0 1 0 18h-6" fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></svg>';undo.disabled=true;
- const fresh=mk('New page',()=>{if(pointer!==null)return;if(!confirm('Start a new blank drawing?'))return;snapshot();c.fillStyle='white';c.fillRect(0,0,W,H)});fresh.className='act';fresh.innerHTML='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 4h15l8 8v24H9Z" fill="#fff" stroke="currentColor" stroke-width="3.500" stroke-linejoin="round"/><path d="M24 4v8h8" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linejoin="round"/></svg>';
- tools.append(undo,fresh);
+ const fresh=mk('New page',()=>{if(pointer!==null)return;if(!confirm(mask?'Start this page over?':'Start a new blank drawing?'))return;snapshot();c.fillStyle='white';c.fillRect(0,0,W,H)});fresh.className='act';fresh.innerHTML='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 4h15l8 8v24H9Z" fill="#fff" stroke="currentColor" stroke-width="3.500" stroke-linejoin="round"/><path d="M24 4v8h8" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linejoin="round"/></svg>';
+ const book=mk('Pages',()=>openPages());book.className='act';book.innerHTML='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 8Q14 5 20 10Q26 5 35 8V32Q26 29 20 34Q14 29 5 32Z" fill="#fff" stroke="currentColor" stroke-width="3.500" stroke-linejoin="round"/><path d="M20 10V34" stroke="currentColor" stroke-width="3"/></svg>';
+ tools.append(undo,fresh,book);
  for(const k of ['#e93b68','#ff8c26','#ffd323','#36bc65','#20b9e2','#345bd9','#a54de0','#f68dc3','#875432','#222222','#ffffff','rainbow']){const b=mk(k==='rainbow'?'Rainbow':'Color '+k,()=>{color=k;select(palette,b);
    if(pen==='Brush'){const dip=k==='rainbow'?'#e93b68':k;brush=brush===CLEAN||brush===dip?dip:paintMix(brush,dip);tone(300,{to:200,d:.12,g:.05})}   /* a dirty brush blends the colours */
    else if(pen==='Eraser')setTool('Crayon');showHand()});
@@ -461,20 +464,39 @@ function drawing(){
  /* dunk the brush in the water to wash the colour off */
  function rinse(){if(pen!=='Brush')return;if(brush!==CLEAN)water=mixHex(water,brush,.4);brush=CLEAN;tone(900,{to:500,d:.18,g:.06});tone(700,{to:1100,d:.14,g:.05,t:.12});showCup();showHand();if(!calm())cup.animate([{rotate:'0deg'},{rotate:'-8deg'},{rotate:'7deg'},{rotate:'0deg'}],{duration:350})}
  cup.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();rinse()});cup.addEventListener('click',e=>{if(e.detail===0)rinse()});
+ /* coloring pages: black line art sits on top of the colour layer; Fill floods one area up to the lines */
+ function openPages(){pages.hidden=false;hand.classList.remove('on')}
+ function buildPages(){const free=document.createElement('button');free.setAttribute('aria-label','Free draw');free.className='free';free.innerHTML='<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 40Q16 10 26 34T44 22 52 42" fill="none" stroke="#e93b68" stroke-width="7" stroke-linecap="round"/><path d="M10 50Q24 42 34 50T52 48" fill="none" stroke="#20b9e2" stroke-width="7" stroke-linecap="round"/></svg>';
+  free.onclick=()=>{sound('tap');setPage(null)};pages.append(free);
+  for(const k of CB_PAGES){const b=document.createElement('button');b.setAttribute('aria-label','Coloring page');b.innerHTML=`<img src="img/${k}.webp" alt="" draggable="false">`;b.onclick=()=>{sound('tap');setPage(k)};pages.append(b)}}
+ async function setPage(key){pages.hidden=true;pageKey=key;history=[];undo.disabled=true;c.globalAlpha=1;c.fillStyle='white';c.fillRect(0,0,W,H);const lc=lines.getContext('2d');lc.clearRect(0,0,W,H);mask=null;
+  if(key){const im=await loadImg(`img/${key}.webp`);if(im&&canvas.isConnected&&pageKey===key){const m=16,k=Math.min((W-2*m)/im.width,(H-2*m)/im.height),w=im.width*k,h=im.height*k;lc.drawImage(im,(W-w)/2,(H-h)/2,w,h);const d=lc.getImageData(0,0,W,H).data;mask=new Uint8Array(W*H);for(let i=0;i<W*H;i++)mask[i]=d[i*4+3]}}
+  toolBtn.Fill.hidden=!mask;if(mask)setTool('Fill');else if(pen==='Fill')setTool('Crayon')}
+ const rgbOf=css=>{const t=document.createElement('canvas');t.width=t.height=1;const x=t.getContext('2d');x.fillStyle=css;x.fillRect(0,0,1,1);return x.getImageData(0,0,1,1).data};
+ function doFill(p){if(!mask)return;const B=150;let sx=Math.round(p.x),sy=Math.round(p.y);if(sx<0||sy<0||sx>=W||sy>=H)return;const bar=i=>mask[i]>B;
+  if(bar(sy*W+sx)){let f=false;for(let r=1;r<=10&&!f;r++)for(let dy=-r;dy<=r&&!f;dy++)for(let dx=-r;dx<=r;dx++){const nx=sx+dx,ny=sy+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;if(!bar(ny*W+nx)){sx=nx;sy=ny;f=true;break}}if(!f)return}
+  const N=W*H;let reg=new Uint8Array(N);const st=[sy*W+sx];reg[st[0]]=1;
+  while(st.length){const i=st.pop(),x=i%W;if(x>0&&!reg[i-1]&&!bar(i-1)){reg[i-1]=1;st.push(i-1)}if(x<W-1&&!reg[i+1]&&!bar(i+1)){reg[i+1]=1;st.push(i+1)}if(i>=W&&!reg[i-W]&&!bar(i-W)){reg[i-W]=1;st.push(i-W)}if(i<N-W&&!reg[i+W]&&!bar(i+W)){reg[i+W]=1;st.push(i+W)}}
+  for(let pass=0;pass<3;pass++){const nx=reg.slice();for(let i=W+1;i<N-W-1;i++)if(!reg[i]&&mask[i]>0&&(reg[i-1]|reg[i+1]|reg[i-W]|reg[i+W]))nx[i]=1;reg=nx}   /* tuck the colour under the lines */
+  if(color==='rainbow')hue=(hue+57)%360;const rgb=rgbOf(color==='rainbow'?`hsl(${hue},92%,55%)`:color),fc=document.createElement('canvas');fc.width=W;fc.height=H;const fx=fc.getContext('2d'),id=fx.createImageData(W,H),o=id.data;
+  let x0=W,x1=0,y0=H,y1=0;for(let i=0;i<N;i++)if(reg[i]){const k=i*4;o[k]=rgb[0];o[k+1]=rgb[1];o[k+2]=rgb[2];o[k+3]=255;const x=i%W,y=(i/W)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}fx.putImageData(id,0,0);
+  const R=Math.max(Math.hypot(x0-sx,y0-sy),Math.hypot(x1-sx,y0-sy),Math.hypot(x0-sx,y1-sy),Math.hypot(x1-sx,y1-sy))+4;tone(420,{to:820,d:.16,g:.07,type:'triangle'});tone(620,{to:1100,d:.14,g:.05,type:'triangle',t:.08});
+  if(calm()){c.globalAlpha=1;c.drawImage(fc,0,0);return}
+  const t0=performance.now();(function step(now){const k=Math.max(0,Math.min(1,(now-t0)/340));c.save();c.beginPath();c.arc(sx,sy,R*(1-(1-k)*(1-k)),0,7);c.clip();c.globalAlpha=1;c.drawImage(fc,0,0);c.restore();if(k<1&&canvas.isConnected)requestAnimationFrame(step)})(t0)}
  function point(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height,cx:e.clientX-r.left,cy:e.clientY-r.top,gx:e.clientX,gy:e.clientY}}
  function hold(p){hand.style.translate=`${p.cx}px ${p.cy}px`;hand.classList.add('on')}
  const end=()=>{if(pointer===null)return;try{canvas.releasePointerCapture(pointer)}catch{}pointer=null;last=null;inCup=false;hand.classList.remove('on')};
  function stamp(p){const im=STAMP_IMG[stampCh];c.globalAlpha=1;if(im&&im.complete&&im.naturalWidth)c.drawImage(im,p.x-56,p.y-56,112,112);sound('tap')}
  function line(a,b){if(color==='rainbow'&&pen!=='Brush')hue=(hue+5)%360;c.globalAlpha=pen==='Crayon'?.6:pen==='Brush'?.88:1;c.lineWidth={Pen:7,Marker:24,Crayon:16,Brush:34,Eraser:44}[pen]||12;c.strokeStyle=pen==='Eraser'?'white':ink();c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x+.01,b.y+.01);c.stroke();c.globalAlpha=1}
  function overCup(p){if(cup.hidden)return false;const r=cup.getBoundingClientRect();return p.gx>r.left&&p.gx<r.right&&p.gy>r.top&&p.gy<r.bottom}
- canvas.onpointerdown=e=>{if(pointer!==null)end();if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();snapshot();pointer=e.pointerId;try{canvas.setPointerCapture(pointer)}catch{}last=point(e);hold(last);if(pen==='Stamp')stamp(last);else if(!(pen==='Brush'&&brush===CLEAN))line(last,last)};
+ canvas.onpointerdown=e=>{if(pointer!==null)end();if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();if(pen==='Fill'){snapshot();doFill(point(e));return}snapshot();pointer=e.pointerId;try{canvas.setPointerCapture(pointer)}catch{}last=point(e);hold(last);if(pen==='Stamp')stamp(last);else if(!(pen==='Brush'&&brush===CLEAN))line(last,last)};
  canvas.onpointermove=e=>{if(e.pointerId!==pointer)return;if(e.pointerType==='mouse'&&!(e.buttons&1)){end();return}let p=point(e);hold(p);
   if(overCup(p)){if(!inCup){inCup=true;rinse()}last=p;return}inCup=false;
   if(pen==='Stamp'){let d=Math.hypot(p.x-last.x,p.y-last.y);while(d>=112){last={x:last.x+(p.x-last.x)*112/d,y:last.y+(p.y-last.y)*112/d};stamp(last);d=Math.hypot(p.x-last.x,p.y-last.y)}}
   else{if(!(pen==='Brush'&&brush===CLEAN))line(last,p);last=p;if(color==='rainbow'&&pen!=='Brush'&&pen!=='Eraser')hand.firstChild.style.color=ink()}};
  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(e.pointerId===pointer)end()};
  const stop=()=>{if(!canvas.isConnected){for(const t of ['pointerup','pointercancel','mouseup','blur'])removeEventListener(t,stop);return}end()};for(const t of ['pointerup','pointercancel','mouseup','blur'])addEventListener(t,stop);
- setTool('Crayon')}
+ buildPages();setPage(null);setTool('Crayon');openPages()}
 
 /* ---------- Splash: find the colour, the number, or both — the right balloon bursts in a huge paint splat ---------- */
 const SPL={red:'#F0323C',blue:'#2F8CFF',yellow:'#FFD21F',green:'#3CC24A',purple:'#9B51E0',orange:'#FF8A1F',pink:'#FF5FA8'};
