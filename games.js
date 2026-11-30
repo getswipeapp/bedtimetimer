@@ -10,7 +10,7 @@ const pick=a=>a[rand(a.length)];
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ART=window.GameArt||{};
 /* em(key) draws one picture from art.js, sized by the font-size around it */
-const PICS=new Set('apple b_circle b_diamond b_heart b_oval b_rectangle b_square b_star b_triangle bacon bag bagel baguette ball ball_blue ball_gold ball_orange ball_pink ball_purple ball_red balloon balloons banana barn basket bdaycake beans bear bee bell bg_abc bg_checkout bg_count bg_draw bg_memory bg_shopfloor bg_splash bg_stage bg_tree_day bg_tree_night bg_xmas bg_xmas_night bg_zoo bg_zoo_farm bg_zoo_forest bg_zoo_ice bg_zoo_pond bg_zoo_savanna bird blueberries bow bowl box bread broccoli bubblewand bucket bulb bunny burger bush butter butterfly cake candy cane cardback carrot cart cat caterpillar cereal cheese chest chicken chocolate cloud clownfish cocoa cookie coolsun corn cow crab crocodile croissant crown cucumber cupcake deer dog donut drops duck egg eggs elephant fireworks fish flamingo flower fox frog gem gift gingerbread giraffe grapes grocerybag ham hammer happystar hat heart hedgehog hen hippo honey horse hotdog ic_abc ic_classic ic_color ic_count ic_draw ic_memory ic_number ic_shape ic_shop ic_tree ic_xmas ic_zoo icecream juice kangaroo kite koala ladybug lemon lettuce lilypad lion lobster lollipop medal milk monkey moon mouse mushroom nut orange owl pancakes panda pasta peach peanuts pear penguin pepper picnicbasket pie pig pineapple pizza plate plum pond popcorn popper potato pretzel queen raccoon rainbow register rice robot rocket roller rosette salt sandwich santahat sheep shelf shootingstar shrimp sign smoothie snail snowflake sorter soup splat squirrel star steak stocking strawberry sun sundae taco teddy tiger tomato topstar trophy turtle umbrella unicorn van waffle wand watermelon wballoon xylophone yoyo zebra'.split(' '));
+const PICS=new Set('apple b_circle b_diamond b_heart b_oval b_rectangle b_square b_star b_triangle bacon bag bagel baguette ball ball_blue ball_gold ball_orange ball_pink ball_purple ball_red balloon balloons banana barn basket bdaycake beans bear bee bell bg_abc bg_barn bg_barn_open bg_boom bg_bubbles bg_bugs bg_carwash bg_checkout bg_count bg_draw bg_memory bg_party bg_pop bg_shopfloor bg_splash bg_stage bg_table bg_tree_day bg_tree_night bg_xmas bg_xmas_night bg_zoo bg_zoo_farm bg_zoo_forest bg_zoo_ice bg_zoo_pond bg_zoo_savanna bird blueberries bow bowl box bread broccoli brush bubblewand bucket bulb bunny burger bush butter butterfly cake candle candle_lit candy cane cardback carrot cart cat caterpillar cereal cheese cherry chest chicken chocolate cloud clownfish cocoa cookie coolsun corn cow crab cream crocodile croissant crown cucumber cupcake deer dog donut drops duck egg eggs elephant fireworks fish flamingo flower foam fox frog gem gift gingerbread giraffe grapes grocerybag ham hammer happystar hat heart hedgehog hen hippo honey horse hose hotdog ic_abc ic_classic ic_color ic_count ic_draw ic_memory ic_number ic_shape ic_shop ic_tree ic_xmas ic_zoo icecream juice kangaroo kite koala ladybug lemon lettuce lilypad lion lobster lollipop medal milk monkey moon mouse mud mushroom nut orange owl pancakes panda partyhat pasta peach peanuts pear penguin pepper picnicbasket pie pig pineapple pizza plaincake plate plum pond popcorn popper potato pretzel queen raccoon rainbow register rice robot rocket roller rosette rubberduck salt sandwich santahat sheep shelf shootingstar shower shrimp sign smoothie snail snowflake sorter soup splat sponge spraybottle sprinkles squirrel star steak stocking strawberry sun sundae taco teddy tiger tomato topstar towel trophy turtle umbrella unicorn v_ambulance v_bulldozer v_bus v_crane v_dump v_excavator v_fire v_garbage v_mixer v_monster v_pickup v_police v_race v_tow v_tractor v_train van waffle wand watermelon wballoon xylophone yoyo zebra'.split(' '));
 const em=k=>PICS.has(k)?`<img class="em pix" src="img/${k}.webp" alt="" draggable="false">`:`<svg class="em" viewBox="0 0 100 100" aria-hidden="true">${ART[k]||''}</svg>`;
 
 /* ---------- content ---------- */
@@ -70,6 +70,8 @@ const GAME_WORDS={
  count:['Count with me.','Count down.','All gone!',...N20,...praise],
  abc:['Find the letter I say.','Tap a letter to hear it.',...letters.map(x=>`The letter ${x}.`),...letters.map(x=>`Lowercase ${x}.`),...letters.map(isFor),...praise],
  barn:['Who is in the barn?','Nobody there.',...['cow','horse','sheep','pig','dog','cat','hen','duck','bunny','mouse'].flatMap(a=>[`Find the ${a}.`,`The ${a}.`]),...praise],
+ wash:['Spray off the mud.','Now the bubbles.','Scrub, scrub, scrub.','Rinse it off.','All clean!',...praise],
+ cake:['Put 1 candle on the cake.',...[2,3,4,5,6,7,8,9,10].map(n=>`Put ${n} candles on the cake.`),'Happy birthday!','Blow out the candles.',...N20.slice(0,10),...praise],
  splash:['Find the color I say.','Find the number I say.','Find the color and the number.',...Object.keys({red:1,blue:1,yellow:1,green:1,purple:1,orange:1,pink:1}).map(x=>`${x}.`),...N20.slice(0,10),...praise],
  shape:['Find the shape I say.','Drag the matching shape.','Tap a shape to hear its name.',...shapes.map(x=>`A ${x}.`),...praise],
  memory:['Find two pictures that match.',...ANIMALS.map(a=>a.say),...ALLFOOD.map(f=>f.say),...praise]
@@ -89,6 +91,8 @@ const GAMES={
  xmas:{name:'Christmas Tree',levels:['6 presents','9 presents','12 presents'],level:1},
  zoo:{name:'Feed the Zoo',levels:['3 to 5 foods','5 to 8 foods','8 to 12 foods']},
  barn:{name:'Peekaboo Barn',levels:['3 animals','4 animals','6 animals'],modes:[['Find the animal','find'],['Peek at everyone','peek']],mode:'find',level:1},
+ wash:{name:'Bath Time',levels:['5 muddy spots','7 muddy spots','9 muddy spots'],modes:[['Animals and trucks','both'],['Animals','animals'],['Trucks','trucks']],mode:'both',level:0},
+ cake:{name:'Birthday Cake',levels:['Up to 3 candles','Up to 5 candles','Up to 10 candles'],level:1},
  count:{name:'Count With Me',levels:['1 to 5','6 to 10','11 to 20'],modes:[['Count up','up'],['Count down','down']],mode:'up'},
  abc:{name:'ABC Pop',levels:LV,modes:[MIX,FIND,['A is for…','pic'],LEARN],mode:'mix'},
  splash:{name:'Splash',levels:['3 balloons','4 balloons','6 balloons'],modes:[MIX,['Colors','color'],['Numbers','num'],['Color and number','both']],mode:'mix',level:1},
@@ -97,7 +101,7 @@ const GAMES={
  draw:{name:'Drawing Pad'},
  pop:{name:'Balloon Pop',fun:1},bubbles:{name:'Bubbles',fun:1},boom:{name:'Fireworks',fun:1},bugs:{name:'Bug Garden',fun:1}
 };
-const ICON={barn:'barn',splash:'ic_color',pop:'balloons',bubbles:'bubblewand',boom:'fireworks',bugs:'butterfly'};
+const ICON={wash:'sponge',cake:'bdaycake',barn:'barn',splash:'ic_color',pop:'balloons',bubbles:'bubblewand',boom:'fireworks',bugs:'butterfly'};
 const fxNames=FX.kinds.slice(1,7);
 let opts={};try{opts=JSON.parse(localStorage.getItem('rya-game-opts')||'{}')||{}}catch{}
 const saveOpts=()=>{try{localStorage.setItem('rya-game-opts',JSON.stringify(opts))}catch{}};
@@ -302,6 +306,8 @@ function newRound(){
  if(game==='draw'){drawing();return}
  if(game==='splash'){splash();return}
  if(game==='barn'){barn();return}
+ if(game==='wash'){wash();return}
+ if(game==='cake'){cake();return}
  if(GAMES[game].fun){toy();return}
  findRound(list)}
 
@@ -509,6 +515,54 @@ function barn(){const host=el('gameChoices'),S=session,n=[3,4,6][level],peek=gmo
    if(peek){speak([`The ${a}.`]);rfBurst(hole,'star',10,['#FFD23F','#fff']);if(--left===0){locked=true;after(()=>{if(S===session)success(hole,null,2600)},1300)}return}
    if(a===goal){rfBurst(hole,'star',18,['#FFD23F','#fff','#FF8FB8']);if(!calm())im.animate([{scale:'1'},{scale:'1.25'},{scale:'1'}],{duration:500,delay:420});success(hole,[`The ${a}.`],2800)}
    else{misses++;speak([`The ${a}.`,`Find the ${goal}.`]);after(shut,1700)}})})}
+
+/* ---------- Bath Time: a muddy animal or truck. Four steps, each with its own tool: hose, bubbles, sponge, rinse. ---------- */
+const WASH_A=['pig','dog','elephant','hippo','bear','cow','horse','sheep','monkey','lion','bunny','cat','duck','panda','tiger','zebra'],
+ WASH_V=['excavator','dump','garbage','bulldozer','mixer','fire','tractor','bus','tow','crane','monster','race','police','ambulance','pickup','train'].map(v=>'v_'+v);
+const WASH_STEPS=[['hose','Spray off the mud.'],['spraybottle','Now the bubbles.'],['sponge','Scrub, scrub, scrub.'],['shower','Rinse it off.']];
+let washLast='';
+function wash(){const host=el('gameChoices'),S=session,n=[5,7,9][level];host.className='washHost';el('gamePrompt').textContent='';
+ const pool=gmode==='animals'?WASH_A:gmode==='trucks'?WASH_V:(rounds%2?WASH_A:WASH_V);let who;do{who=pick(pool)}while(who===washLast);washLast=who;const truck=who.startsWith('v_');
+ el('gameScreen').dataset.scene=truck?'car':'bath';
+ const subj=div('washSubj'+(truck?' truck':''),pic(who)),tray=div('washTray'),hand=div('washHand');host.append(subj,tray,hand);
+ WASH_STEPS.forEach(([t])=>tray.insertAdjacentHTML('beforeend',`<i>${pic(t)}</i>`));
+ /* muddy spots spread over the body */
+ const spots=[];for(let i=0,tries=0;i<n&&tries<400;tries++){const x=14+Math.random()*72,y=(truck?30:18)+Math.random()*(truck?48:64);if(spots.some(p=>Math.hypot(p.x-x,(p.y-y)*.8)<(n>7?17:21)))continue;
+  const d=div('washSpot',`<span class="mud">${pic('mud')}</span><span class="suds">${pic('foam')}</span>`);d.style.cssText=`left:${x}%;top:${y}%;rotate:${rand(360)}deg`;subj.append(d);spots.push({x,y,d,at:-1});i++}
+ let step=-1,left=0,busy=true,lastFx=0;
+ const go=()=>{step++;if(step>=WASH_STEPS.length){finish();return}left=spots.length;[...tray.children].forEach((c,i)=>{c.className=i<step?'done':i===step?'on':''});hand.innerHTML=pic(WASH_STEPS[step][0]);speak([WASH_STEPS[step][1]],true);lastPrompt=[WASH_STEPS[step][1]];busy=false};
+ const finish=()=>{busy=true;[...tray.children].forEach(c=>c.className='done');hand.classList.remove('on');subj.classList.add('clean');twinkle(14);bell();rfBurst(subj,'star',26,['#fff','#BFE9FF','#FFD23F'],520);
+  success(subj,['All clean!'],3000);if(!calm())setTimeout(()=>{if(S===session&&subj.isConnected)subj.animate([{translate:'0 0'},{translate:'-14px 0',offset:.25},{translate:'120vw 0'}],{duration:900,easing:'ease-in',fill:'forwards'})},2000)};
+ const fx=(x,y)=>{const now=Date.now();if(now-lastFx<70)return;lastFx=now;
+  if(step===0||step===3){noise(.14,{type:'highpass',f:2600,g:.05});if(!calm())for(let i=0;i<4;i++)rfAdd({kind:'spark',x:x+rand(30)-15,y:y+rand(20)-10,vx:(Math.random()-.5)*260,vy:-60+Math.random()*200,g:1100,drag:.5,life:.55,size:4+Math.random()*4,color:i%2?'#7FD0FF':'#DDF4FF'})}
+  else if(step===1){noise(.1,{type:'bandpass',f:900,g:.07});if(!calm())rfAdd({kind:'spark',x:x+rand(40)-20,y:y+rand(30)-15,vx:(Math.random()-.5)*90,vy:-90,g:-60,drag:1,life:.8,size:7+Math.random()*6,color:'#ffffff'})}
+  else tone(700+rand(500),{to:1000+rand(500),d:.07,g:.05,type:'triangle'})};
+ const touch=e=>{if(busy||S!==session)return;const hr=host.getBoundingClientRect(),x=e.clientX,y=e.clientY;hand.style.left=x-hr.left+'px';hand.style.top=y-hr.top+'px';hand.classList.add('on');fx(x,y);
+  for(const p of spots){if(p.at>=step)continue;const r=p.d.getBoundingClientRect();if(Math.hypot(r.left+r.width/2-x,r.top+r.height/2-y)>62)continue;p.at=step;p.d.dataset.s=step;
+   if(step===3){if(!calm())for(let i=0;i<6;i++)rfAdd({kind:'star',x:r.left+r.width/2,y:r.top+r.height/2,vx:(Math.random()-.5)*300,vy:-200*Math.random()-60,g:500,drag:1,life:.7,size:6,color:'#fff'});ding()}
+   else if(step===1)popSnd();
+   if(--left===0){busy=true;after(()=>{if(S===session)go()},450)}}};
+ host.addEventListener('pointerdown',e=>{e.preventDefault();try{host.setPointerCapture(e.pointerId)}catch{}touch(e)});host.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')touch(e)});
+ const up=()=>hand.classList.remove('on');host.addEventListener('pointerup',up);host.addEventListener('pointercancel',up);
+ /* it drives / walks in dirty, then the first tool is called */
+ if(!calm())subj.animate([{translate:'-120vw 0'},{translate:'10px 0',offset:.85},{translate:'0 0'}],{duration:900,easing:'ease-out'});truck?tone(90,{to:140,d:.7,g:.1,type:'sawtooth'}):squeak();after(()=>{if(S===session)go()},1000)}
+
+/* ---------- Birthday Cake: put the candles on (counted out loud), decorate, light them, blow them out ---------- */
+function cake(){const host=el('gameChoices'),S=session,max=[3,5,10][level],N=1+rand(max);host.className='cakeHost';el('gamePrompt').textContent='';hud(0);
+ const ck=div('cakeBody',pic('plaincake')),tray=div('cakeTray');host.append(ck,tray);let k=0,lit=0,phase='add',tops=0;
+ const slots=[];for(let i=0;i<N;i++){const back=N>5&&i>=Math.ceil(N/2),row=N>5?(back?N-Math.ceil(N/2):Math.ceil(N/2)):N,j=back?i-Math.ceil(N/2):i,x=50+(j-(row-1)/2)*(row>4?11.5:14),y=back?19:26;
+  const c=document.createElement('button');c.className='cakeCandle ghost';c.setAttribute('aria-label','Candle');c.innerHTML=pic('candle')+'<i class="flame"></i>';c.style.cssText=`left:${x}%;top:${y}%;z-index:${back?2:3}`;ck.append(c);slots.push(c)}
+ slots.sort((a,b)=>parseFloat(a.style.left)-parseFloat(b.style.left));
+ const add=src=>{if(phase!=='add'||S!==session)return;if(waiting()){notYet(src);return}const c=slots[k++];c.classList.remove('ghost');thunk();hud(k);sayNum([`${k}.`]);if(!calm())c.animate([{translate:'0 -120px',opacity:0},{translate:'0 6px',opacity:1,offset:.75},{translate:'0 0'}],{duration:320,easing:'ease-in'});
+  if(k===N){phase='wait';const go=()=>{if(S!==session)return;if(waiting()){setTimeout(go,150);return}phase='lit';lit=N;slots.forEach((s,i)=>setTimeout(()=>{if(S===session){s.classList.add('lit');tone(900+i*60,{d:.12,g:.07})}},i*130));setTimeout(()=>{if(S===session){fanfare();speak(['Happy birthday!','Blow out the candles.'],true);lastPrompt=['Blow out the candles.']}},N*130+150)};setTimeout(go,300)}};
+ const blow=c=>{if(phase!=='lit'||!c.classList.contains('lit'))return;c.classList.remove('lit');noise(.25,{type:'bandpass',f:700,fto:2200,g:.12,a:.08});const r=c.getBoundingClientRect();if(!calm())for(let i=0;i<5;i++)rfAdd({kind:'spark',x:r.left+r.width/2,y:r.top+8,vx:(Math.random()-.5)*50,vy:-80-Math.random()*60,g:-40,drag:1.2,life:.9,size:6,color:'#D8D8DE'});
+  if(--lit===0){phase='done';after(()=>{if(S!==session)return;if(!calm()){fxConfetti(120);pops(8)}cheer();success(ck,null,3200)},350)}};
+ slots.forEach(c=>c.addEventListener('pointerdown',e=>{e.preventDefault();c.classList.contains('ghost')?add(c):blow(c)}));
+ const mk=(key,fn)=>{const b=document.createElement('button');b.innerHTML=pic(key);b.setAttribute('aria-label',key);b.addEventListener('pointerdown',e=>{e.preventDefault();fn(b)});tray.append(b);return b};
+ mk('candle',b=>add(b)).classList.add('main');
+ for(const t of ['cherry','cream','sprinkles'])mk(t,()=>{if(tops>=14||phase==='done')return;tops++;popSnd();const d=div('cakeTop '+t,pic(t));d.style.cssText=t==='sprinkles'?`left:${24+rand(52)}%;top:${52+rand(22)}%;rotate:${rand(360)}deg`:`left:${20+rand(60)}%;top:${27+rand(6)}%`;ck.append(d);if(!calm())d.animate([{scale:'0'},{scale:'1.3',offset:.7},{scale:'1'}],{duration:260})});
+ if(!calm())ck.animate([{translate:'0 -40px',opacity:0},{translate:'0 0',opacity:1}],{duration:400});
+ speak([N===1?'Put 1 candle on the cake.':`Put ${N} candles on the cake.`],true);lastPrompt=[N===1?'Put 1 candle on the cake.':`Put ${N} candles on the cake.`]}
 
 /* ---------- Just for fun: four tap toys with no right or wrong ---------- */
 function toy(){const host=el('gameChoices'),S=session,kind=game;host.className='toyHost toy-'+kind;el('gamePrompt').textContent='';lastPrompt=[];let n=0;hud(0);

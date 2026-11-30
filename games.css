@@ -564,3 +564,46 @@ body.inGame{overflow:hidden}
 .barnDoor.open .barnOpen,.barnDoor.open .barnHole{opacity:1}
 .barnTap{position:absolute;border:0;background:none;padding:0;min-height:0;touch-action:none}
 .barnWho{position:absolute;left:404px;top:538px;width:142px;height:142px;border-radius:50%;background:#fff;overflow:hidden;padding:8px;box-shadow:inset 0 0 0 6px #F7E6BE;animation:bob 1.6s ease-in-out infinite alternate}
+
+/* ---------- Bath Time ---------- */
+#gameScreen[data-game=wash]{background:#6CCBF5 url(img/bg_bubbles.webp) center bottom/cover}
+#gameScreen[data-game=wash][data-scene=car]{background:#8C8F96 url(img/bg_carwash.webp) center/cover}
+#gameScreen:is([data-game=wash],[data-game=cake]) #gameTitle{background:#ffffff99;color:#3B2A14;opacity:1;padding:2px 12px;border-radius:99px}
+#gameScreen:is([data-game=wash],[data-game=cake]) .gameFoot{color:#3B2A14}
+.t-wash{background:linear-gradient(160deg,#8FE0FF,#3FA9F5);color:#0C3A5A;box-shadow:0 6px 0 #2B7FC0}
+.t-cake{background:linear-gradient(160deg,#FFC2E0,#FF8FB8);color:#6A1240;box-shadow:0 6px 0 #D95F92}
+.washHost{position:relative;flex:1;min-height:0;padding:0;touch-action:none;overflow:visible}
+.washSubj{position:absolute;left:50%;top:50%;width:min(74vw,300px);aspect-ratio:1;margin:-10% 0 0 calc(min(74vw,300px)/-2);filter:drop-shadow(0 10px 6px #0003)}
+.washSubj.truck{width:min(92vw,370px);margin:-22% 0 0 calc(min(92vw,370px)/-2)}
+.washSubj>.pix{transition:filter .5s}
+.washSubj:not(.clean)>.pix{filter:saturate(.75) brightness(.93)}
+.washSubj.clean{filter:drop-shadow(0 0 16px #fff) drop-shadow(0 10px 6px #0003)}
+.washSpot{position:absolute;width:30%;aspect-ratio:1;translate:-50% -50%;pointer-events:none}
+.washSpot span{position:absolute;inset:0;transition:opacity .3s,scale .3s}
+.washSpot .suds{opacity:0;scale:.4}
+.washSpot[data-s="0"] .mud{opacity:.7;scale:.85}
+.washSpot[data-s="1"] .mud{opacity:.55;scale:.85}.washSpot[data-s="1"] .suds{opacity:.95;scale:1}
+.washSpot[data-s="2"] .mud{opacity:0}.washSpot[data-s="2"] .suds{opacity:1;scale:1.25}
+.washSpot[data-s="3"] .mud,.washSpot[data-s="3"] .suds{opacity:0;scale:.3}
+.washTray{position:absolute;left:50%;bottom:0;translate:-50% 0;display:flex;gap:8px;background:#ffffffcc;border-radius:22px;padding:6px 10px;box-shadow:0 4px 0 #0003}
+.washTray i{width:56px;height:56px;opacity:.4;transition:scale .2s,opacity .2s}
+.washTray i.on{opacity:1;scale:1.25;animation:bob 1s ease-in-out infinite alternate}
+.washTray i.done{opacity:1;filter:grayscale(1) brightness(1.2)}
+.washHand{position:absolute;left:0;top:0;width:96px;height:96px;margin:-100px 0 0 -30px;pointer-events:none;opacity:0;z-index:5;filter:drop-shadow(2px 5px 3px #0004)}
+.washHand.on{opacity:1}
+/* ---------- Birthday Cake ---------- */
+#gameScreen[data-game=cake]{background:#F8DDB0 url(img/bg_party.webp) center/cover}
+.cakeHost{position:relative;flex:1;min-height:0;padding:0;touch-action:none;overflow:visible}
+.cakeBody{position:absolute;left:50%;top:52%;width:min(84vw,330px);aspect-ratio:1;translate:-50% -50%;filter:drop-shadow(0 12px 6px #0003)}
+.cakeCandle{position:absolute;width:21%;aspect-ratio:1;translate:-50% -88%;border:0;background:none;padding:0;min-height:0;touch-action:none}
+.cakeCandle.ghost .pix{filter:brightness(0);opacity:.16}
+.cakeCandle.ghost{animation:bob 1s ease-in-out infinite alternate}
+.cakeCandle .flame{position:absolute;left:50%;top:-12%;width:26%;aspect-ratio:.7;translate:-50% 0;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(circle at 50% 72%,#FFF3A8 0 28%,#FFB21F 55%,#FF5A1F);box-shadow:0 0 14px 4px #FFC93C;opacity:0;transform-origin:50% 100%}
+.cakeCandle.lit .flame{opacity:1;animation:flick .22s ease-in-out infinite alternate}
+@keyframes flick{to{transform:scale(1.12,.9) rotate(4deg)}}
+.cakeTop{position:absolute;width:16%;aspect-ratio:1;translate:-50% -60%;pointer-events:none;z-index:1}
+.cakeTop.sprinkles{width:22%;translate:-50% -50%;opacity:.95}
+.cakeTray{position:absolute;left:50%;bottom:0;translate:-50% 0;display:flex;gap:10px;align-items:flex-end}
+.cakeTray button{width:68px;height:68px;min-height:0;padding:6px;border:0;border-radius:20px;background:#fffffff0;box-shadow:0 5px 0 #0003}
+.cakeTray button.main{width:92px;height:92px;background:#FFE48A;box-shadow:0 5px 0 #C99A1E}
+.cakeTray button:active{translate:0 4px;box-shadow:0 1px 0 #0003}
