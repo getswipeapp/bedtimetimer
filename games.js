@@ -75,12 +75,12 @@ const GAME_WORDS={
  shop:['Fill up the cart.','Time to check out!',...AISLES.map(a=>a[0]+'.'),...ALLFOOD.map(f=>`Can you find the ${f.name.toLowerCase()}?`),...N20,...praise],
  xmas:['Decorate the tree.','Merry Christmas!',...ORNS.map(o=>o.say),...['Teddy bear!','Balloon!','Yo-yo!','Kite!','Van!','Xylophone!','Bunny!','Puppy!','Kitty!','Cookie!','Lollipop!','Cupcake!','Hat!','Candy!','Duck!','Penguin!','Chocolate!','Gingerbread man!','Donut!','Trophy!'],...N20,...praise],
  zoo:[...ZOO.map(zooSay),...new Set(ZOO.flatMap(z=>z[1].map(k=>zooWants(z,k)))),'Yum yum! All full!',...N20,...praise],
- count:[...TEDDY_F.map(f=>`Teddy wants ${f}.`),...TEDDY_F.flatMap(f=>nums.slice(0,10).map(n=>`Teddy wants ${n} ${+n===1?teddySing(f):f}.`)),'Yummy!',...N20.slice(0,10),...praise],
+ count:[...TEDDY_F.map(f=>`Teddy wants ${f}.`),'Yummy!',...N20.slice(0,10),...praise],
  abc:['Tap a letter to hear it.',...letters.map(x=>`Can you find the letter ${x}?`),...letters.map(x=>`Can you find lowercase ${x}?`),...letters.map(x=>`The letter ${x}.`),...letters.map(x=>`Lowercase ${x}.`),...letters.map(isFor),...praise],
  barn:['Who is in the barn?','Nobody there.',...BARN_A.flatMap(a=>[`Can you find the ${a}?`,`You found the ${a}!`,`The ${a}.`,`No, that's the ${a}!`]),...praise],
  wash:[...WASH_LINES,...[...MUD_A,...MUD_V].map(n=>`Uh oh! The ${n} is all muddy!`),'All clean!',...praise],
  cake:["Let's bake a cake! Put everything in the bowl.",'Flour!','Sugar!','Egg!','Milk!','Butter!','Now mix it all up!','Pour it in the pan.','Put it in the oven.','Ding! Take it out.',"Let's decorate the cake!",'Spread the frosting all over the cake!','Hooray!','Now eat the cake!','Happy birthday!','Blow out the candles.','Yummy! Tap the cake to eat it!','All gone!',...N20.slice(0,10),...praise],
- splash:[...SPL_C.map(c=>`Can you find the color ${c}?`),...N20.slice(0,10).map(n=>`Can you find number ${n.slice(0,-1)}?`),...SPL_C.flatMap(c=>N20.slice(0,10).map(n=>`Can you find the ${c} number ${n.slice(0,-1)}?`)),...N20.slice(0,10),...praise],
+ splash:[...SPL_C.map(c=>`Can you find the color ${c}?`),...N20.slice(0,10).map(n=>`Can you find number ${n.slice(0,-1)}?`),...N20.slice(0,10),...praise],
  shape:['Tap a shape to hear its name.',...shapes.map(x=>`Can you find the ${x}?`),...shapes.map(x=>`A ${x}.`),...praise],
  memory:['Find two pictures that match.',...ANIMALS.map(a=>a.say),...ALLFOOD.map(f=>f.say),...praise]
 };
@@ -416,7 +416,7 @@ function count(){const n=([1,3,5][level])+rand([4,5,6][level]),host=el('gameChoi
  const kinds=shuffle([...Array(n+1+rand(2)).fill(treat),...Array(2+rand(3)).fill(other)]),total=kinds.length;
  const field=div('field '+BEAR_PLACE[treat]),bear=div('bear',`<img src="img/teddy.webp" alt="" draggable="false"><i class="bearMouth"></i>`),card=div('bearAsk',`<div class="want"><b>${n}</b>${em(treat)}</div><div class="slots">${'<i></i>'.repeat(n)}</div>`);
  host.append(field,bear,card);const mouth=bear.querySelector('.bearMouth'),slots=[...card.querySelectorAll('.slots i')];let eaten=0;
- el('gamePrompt').className='gamePrompt';el('gamePrompt').textContent='';ask('',[`Teddy wants ${n} ${n===1?name.replace(/(ie)?s$/,m=>m==='ies'?'y':''):name}.`]);
+ el('gamePrompt').className='gamePrompt';el('gamePrompt').textContent='';ask('',[`Teddy wants ${name}.`,`${n}.`]);
  const W=field.clientWidth||340,H=field.clientHeight||380,cols=total<=4?2:total<=9?3:total<=16?4:5,rows=Math.ceil(total/cols),cw=W/cols,ch=H/rows,size=Math.min(104,Math.min(cw,ch)*.8);
  shuffle(Array.from({length:cols*rows},(_,k)=>k)).slice(0,total).forEach((cell,i)=>{const kind=kinds[i],cx=(cell%cols+.5)*cw+(Math.random()-.5)*(cw-size)*.7,cy=(Math.floor(cell/cols)+.5)*ch+(Math.random()-.5)*(ch-size)*.7;
   let b=document.createElement('button');b.className='treat';b.innerHTML=em(kind);b.setAttribute('aria-label',kind);b.style.cssText=`left:${cx-size/2}px;top:${cy-size/2}px;width:${size}px;height:${size}px;font-size:${size}px;animation-delay:-${(Math.random()*3).toFixed(2)}s`;
@@ -526,7 +526,7 @@ function splash(){const host=el('gameChoices'),n=[3,4,6][level],max=[5,5,10][lev
  const t=items[0];items=shuffle(items);el('gamePrompt').className='gamePrompt';el('gamePrompt').textContent='';
  if(kind==='color'){card.innerHTML=splatSvg(SPL[t.c]);ask('',[`Can you find the color ${t.c}?`])}
  else if(kind==='num'){card.innerHTML=`<b>${t.k}</b>`;ask('',[`Can you find number ${t.k}?`])}
- else{card.innerHTML=splatSvg(SPL[t.c])+`<b class="on">${t.k}</b>`;ask('',[`Can you find the ${t.c} number ${t.k}?`])}
+ else{card.innerHTML=splatSvg(SPL[t.c])+`<b class="on">${t.k}</b>`;ask('',[`Can you find the color ${t.c}?`,`Can you find number ${t.k}?`])}
  const ok=it=>kind==='color'?it.c===t.c:kind==='num'?it.k===t.k:it===t;
  items.forEach((it,i)=>{const b=document.createElement('button');b.className='splBalloon';b.setAttribute('aria-label',`${it.c} ${it.k}`);b.innerHTML=tint('wballoon',SPL[it.c])+`<b>${it.k}</b>`;b.style.animationDelay=`-${(i*.7).toFixed(1)}s`;
   if(!calm())b.animate([{scale:'0'},{scale:'1.15',offset:.7},{scale:'1'}],{duration:380,delay:i*70,fill:'backwards',easing:'ease-out'});
