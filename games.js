@@ -174,8 +174,10 @@ const tHas=t=>repo.has(t)||(packFor()?gpacks[packFor()].has(t):cache.has(t));
 async function tSave(g,v,t,a){if(g){await store('g:'+g+'|'+t,a);gpacks[g].set(t,a)}else{await store(v+'|'+t,a);cache.set(t,a)}}
 function progress(){const w=tWords(),n=w.filter(tHas).length,g=packFor();el('gameAudioProgress').max=w.length;el('gameAudioProgress').value=n;el('gameAudioStatus').textContent=g?`${GAMES[g].name}: ${n} / ${w.length} clips in its own voice.${n<w.length?' Missing lines use the default voice.':''}`:`${n} / ${w.length} clips saved on this device.`;if(window.WebPack)WebPack.draw()}
 function syncVoices(){let s=el('gameVoice'),old=s.value||voice;s.replaceChildren(...Array.from(el('voice').options).map(o=>new Option(o.textContent,o.value)));if([...s.options].some(o=>o.value===old))s.value=old}
-function refresh(){syncVoices();progress()}
-el('gameLoadVoices').onclick=async()=>{if(active()||building)return;try{if(!unlocked){tab('messages');if(!unlocked)el('password').focus();return}syncVoices()}catch(e){el('gameAudioStatus').textContent=e.message}};
+function refresh(){syncVoices();el('gameUnlock').hidden=!!unlocked;progress()}
+el('gameLoadVoices').onclick=async()=>{if(active()||building)return;try{if(!unlocked){el('gamePassword').focus();return}syncVoices()}catch(e){el('gameAudioStatus').textContent=e.message}};
+el('gameUnlock').onsubmit=async e=>{e.preventDefault();if(active()||building)return;const p=el('gamePassword').value;if(!p)return;el('password').value=p;el('gameAudioStatus').textContent='Unlocking…';await loadVoices();el('gamePassword').value='';refresh();if(!unlocked)el('gameAudioStatus').textContent=el('voiceStatus').textContent||'Could not unlock.'};
+el('gameCredits').onclick=async()=>{if(!unlocked){el('gameCreditText').textContent='Unlock first.';return}try{el('gameCreditText').textContent='Checking…';const j=await (await request('usage')).json(),d=j.reset?new Date(j.reset*1000).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}):'unknown';el('gameCreditText').textContent=`${j.left.toLocaleString()} credits left of ${j.limit.toLocaleString()} (${j.tier}). Credits come back on ${d}.`}catch(e){el('gameCreditText').textContent=e.message}};
 el('gameVoicePreview').onclick=()=>{if(mode==='announcing'||building)return;let src=voiceSamples[el('gameVoice').value];if(src){silence();gameAudio.src=src;gameAudio.play().catch(()=>{el('gameAudioStatus').textContent='Voice preview unavailable.'})}};
 el('gameVoice').onchange=async()=>{await ready;if(!packDB||building)return;await loadPack(el('gameVoice').value);localStorage.setItem('rya-game-voice',voice)};
 
@@ -1027,7 +1029,7 @@ el('gameBack').onclick=leave;el('gameRepeat').onclick=()=>speak(lastPrompt,true)
  el('gameOptsDone').onclick=()=>{el('gameOpts').hidden=true};el('gameOpts').addEventListener('click',e=>{if(e.target===el('gameOpts'))el('gameOpts').hidden=true})}
 new MutationObserver(()=>{if(el('effect').hidden)standalone=false}).observe(el('effect'),{attributes:true,attributeFilter:['hidden']});
 
-el('bedTile').onclick=()=>{sound('tap');tab('timers')};el('gearTile').onclick=()=>{const d=document.querySelector('.gameAudioPanel');d.hidden=!d.hidden;d.open=true;if(!d.hidden)d.scrollIntoView({behavior:'smooth'})};
+el('bedTile').onclick=()=>{sound('tap');tab('timers')};el('gearTile').onclick=()=>{const d=document.querySelector('.gameAudioPanel');d.hidden=!d.hidden;d.open=true;if(!d.hidden){refresh();if(!unlocked){try{const pw=localStorage.getItem('rya-unlock');if(pw){el('password').value=pw;loadVoices().then(refresh)}}catch{}}d.scrollIntoView({behavior:'smooth'})}};
 /* ---------- voice pack generation ---------- */
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function clip(text,v){for(let attempt=0;;attempt++){try{let r=await request('generate',{text:spokenText(text),voice:v}),blob=await r.blob();if(!blob.type.startsWith('audio/'))throw Error('No audio received');return await blobData(blob)}
