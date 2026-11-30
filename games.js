@@ -167,7 +167,10 @@ let ready=openDB().then(async()=>{try{await loadGamePacks()}catch{}try{voice=loc
 async function loadPack(v){let m=new Map();for(let text of pack){let a=await read(v+'|'+text);if(a)m.set(text,a)}cache=m;voice=v;progress()}
 const packFor=()=>el('packGame').value;
 const tWords=()=>packFor()?GAME_WORDS[packFor()]:pack;
-const tHas=t=>packFor()?gpacks[packFor()].has(t):cache.has(t);
+/* the voice pack that lives in the repo (voice/*.json) is the default; clips saved on this device win, and anything missing from both falls back to the device voice */
+const repo=new Map();
+const repoReady=(async()=>{try{const m=await (await fetch('voice/manifest.json',{cache:'no-cache'})).json();await Promise.all(m.files.map(async f=>{try{const j=await (await fetch('voice/'+f)).json();for(const t in j.clips)repo.set(t,j.clips[t])}catch{}}));try{progress()}catch{}}catch{}})();
+const tHas=t=>repo.has(t)||(packFor()?gpacks[packFor()].has(t):cache.has(t));
 async function tSave(g,v,t,a){if(g){await store('g:'+g+'|'+t,a);gpacks[g].set(t,a)}else{await store(v+'|'+t,a);cache.set(t,a)}}
 function progress(){const w=tWords(),n=w.filter(tHas).length,g=packFor();el('gameAudioProgress').max=w.length;el('gameAudioProgress').value=n;el('gameAudioStatus').textContent=g?`${GAMES[g].name}: ${n} / ${w.length} clips in its own voice.${n<w.length?' Missing lines use the default voice.':''}`:`${n} / ${w.length} clips saved on this device.`;if(window.WebPack)WebPack.draw()}
 function syncVoices(){let s=el('gameVoice'),old=s.value||voice;s.replaceChildren(...Array.from(el('voice').options).map(o=>new Option(o.textContent,o.value)));if([...s.options].some(o=>o.value===old))s.value=old}
@@ -184,7 +187,7 @@ function speak(parts,now,done){parts=Array.isArray(parts)?parts:[parts];if(!part
 function run(parts,done){const t=speechToken;let i=0;speaking=true;
  function next(){if(t!==speechToken)return;clearTimeout(watch);
   if(mode==='announcing'||i>=parts.length){speaking=false;done&&done();if(pending){let p=pending;pending=null;run(p.parts,p.done)}return}
-  const text=parts[i++],src=(gpacks[game]&&gpacks[game].get(text))||cache.get(text);let used=false;const go=()=>{if(!used){used=true;next()}};
+  const text=parts[i++],src=(gpacks[game]&&gpacks[game].get(text))||cache.get(text)||repo.get(text);let used=false;const go=()=>{if(!used){used=true;next()}};
   watch=setTimeout(go,Math.min(6000,1300+text.length*95));
   const robot=()=>{if(t!==speechToken||used)return;try{let u=new SpeechSynthesisUtterance(spokenText(text));liveU=u;u.lang='en-US';u.rate=.9;u.onend=go;u.onerror=go;speechSynthesis.speak(u)}catch{go()}};
   if(src){gameAudio.src=src;gameAudio.onended=go;gameAudio.onerror=robot;gameAudio.play().catch(robot)}else robot()}
