@@ -810,3 +810,48 @@ body.inGame{overflow:hidden}
 .t-fun.t-bubbles{background:linear-gradient(160deg,#5FD4EE,#2E9FD4);box-shadow:0 6px 0 #1E7AA8}
 .t-fun.t-boom{background:linear-gradient(160deg,#6E5BE0,#9A3FC8);box-shadow:0 6px 0 #5A2E9E}
 .t-fun.t-bugs{background:linear-gradient(160deg,#8FD44A,#5BA82E);box-shadow:0 6px 0 #3E7A1E}
+
+/* v9.0 Grocery Store */
+.t-store{background:#FFFFFF;color:#1C7A3E;border-top:12px solid #1F9E4D;box-shadow:0 6px 0 #D9D2C4}
+.tileEm.storeEm{gap:2px;font-size:30px}
+.storeHost{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+.storeTabs{display:flex;gap:8px;overflow-x:auto;flex:none;padding:2px 2px 4px;scrollbar-width:none}
+.storeTabs::-webkit-scrollbar{display:none}
+.storeTab{flex:none;display:flex;align-items:center;gap:6px;padding:6px 15px 6px 7px;border:0;border-radius:99px;background:#ffffffee;color:#23324A;font:800 15px Nunito,system-ui,sans-serif;box-shadow:0 3px 0 #0003}
+.storeTab img.pix{width:30px;height:30px;object-fit:contain}
+.storeTab.on{background:#1F9E4D;color:#fff;box-shadow:0 3px 0 #115c2e}
+.storeList{flex:1;min-height:0;overflow-y:auto;background:#fff;border-radius:18px;padding:2px 12px;box-shadow:0 6px 0 #0003}
+.storeItem{display:flex;align-items:center;gap:10px;padding:13px 2px;border-bottom:1.5px solid #eef1f4}
+.storeItem:last-child{border-bottom:0}
+.siPhoto{width:78px;height:78px;flex:none;display:grid;place-items:center}
+.siPhoto img.pix{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 3px #0001)}
+.siInfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;color:#1b2230;line-height:1.2}
+.siInfo b{font-size:20px}
+.siInfo span{font-size:16px;font-weight:700}
+.siInfo small{color:#6b7480;font-size:12px}
+.siAdd{flex:none;align-self:center;background:#1F9E4D;color:#fff;border:0;border-radius:13px;padding:13px 16px;font:800 14px Nunito,system-ui,sans-serif;box-shadow:0 3px 0 #15803a}
+.siAdd.added{background:#136b32;transform:translateY(2px);box-shadow:0 1px 0 #15803a}
+.storeBar{flex:none;display:flex;align-items:center;gap:12px;padding:9px 12px;background:#ffffff16;border-radius:16px}
+.storeCart{position:relative;flex:none;background:none;border:0;padding:3px;min-height:0}
+.storeCart img.pix{width:42px;height:42px;object-fit:contain;filter:drop-shadow(0 2px 2px #0005)}
+.storeCount{position:absolute;top:-3px;right:-5px;min-width:22px;height:22px;background:#E23B30;color:#fff;border-radius:99px;font:800 12px/22px Nunito,system-ui,sans-serif;text-align:center;padding:0 5px}
+.storeTotal{flex:1;color:#fff;font:800 18px Nunito,system-ui,sans-serif}
+.storePay{flex:none;background:#E23B30;color:#fff;border:0;border-radius:14px;padding:14px 22px;font:800 17px Nunito,system-ui,sans-serif;box-shadow:0 4px 0 #a82a22}
+.storePay:disabled{opacity:.4;box-shadow:0 4px 0 #0003}
+.storeCheckout{position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:rgba(18,20,48,.9);border-radius:18px;padding:20px}
+.coPay,.coDone{text-align:center;color:#fff;max-width:340px}
+.coPay h3,.coDone h3{font:900 26px Nunito,system-ui,sans-serif;margin:0 0 6px}
+.coReader{position:relative;height:210px;display:grid;place-items:center;margin:16px 0 8px}
+.coCardWrap{position:relative;z-index:2;cursor:pointer}
+.coCardImg{width:156px;height:100px;display:block;filter:drop-shadow(0 8px 12px #0007)}
+.coMachine{position:absolute;bottom:0;width:168px;height:76px;background:linear-gradient(#3a3f72,#2b2f5c);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 0 #171a3c}
+.coSlot{width:130px;height:9px;background:#11132e;border-radius:5px}
+.coOk{color:#3BE38A;font-size:34px;line-height:1;opacity:0;transition:opacity .2s}
+.coOk.on{opacity:1}
+.coHint{opacity:.85;font-size:15px;margin:6px 0 0}
+.coBags{display:flex;justify-content:center;align-items:flex-end;gap:14px;margin:0 0 26px;min-height:150px}
+.coBag{position:relative;width:108px;height:132px}
+.bagSack{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 6px 6px #0006)}
+.bagTops{position:absolute;left:0;right:0;top:-18px;height:56px;z-index:2}
+.bagFood{position:absolute;bottom:0;width:52px;height:52px;left:calc(50% + (var(--i) - (var(--n) - 1) / 2) * 30px);transform:translateX(-50%)}
+.bagFood img.pix{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 2px #0005)}
