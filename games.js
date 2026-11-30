@@ -1051,7 +1051,7 @@ function xGifts(){const st=X.st,box=st.querySelector('.xGifts'),n=[6,9,12][level
 let zooOrder=[];
 const ZOO_HOME={};Object.entries({savanna:'lion elephant giraffe zebra hippo kangaroo crocodile flamingo',ice:'penguin',farm:'pig cow horse sheep dog cat',pond:'duck frog turtle',forest:'bear bunny fox squirrel mouse raccoon'}).forEach(([h,l])=>l.split(' ').forEach(a=>ZOO_HOME[a]=h));
 function zoo(){const host=el('gameChoices');host.className='zooHost';if(!zooOrder.length)zooOrder=shuffle(ZOO);const z=zooOrder.shift();el('gameScreen').dataset.pen=ZOO_HOME[z[0]]||'jungle';const [lo,hi]=[[3,5],[5,8],[8,12]][level],n=lo+rand(hi-lo+1);let fed=0,swapping=false;
- const menu=[];for(let i=0;i<n;i++){let f;do{f=pick(z[1])}while(f===menu[i-1]);menu.push(f)}
+ const menu=[],bag=[];let mlast=null;for(let i=0;i<n;i++){if(!bag.length){let b=shuffle(z[1].slice());if(b[0]===mlast&&b.length>1)b.push(b.shift());bag.push(...b)}const f=bag.shift();menu.push(f);mlast=f}
  host.innerHTML=`<div class="pen" style="--pen:${z[2]}"><div class="zooWant"></div><button class="zooAnimal" aria-label="${z[0]}">${em(z[0])}</button></div><div class="zooPlates${n>10?' dense':''}">${'<i></i>'.repeat(n)}</div><div class="zooTray"></div>`;
  const pen=host.querySelector('.pen'),animal=host.querySelector('.zooAnimal'),want=host.querySelector('.zooWant'),plates=host.querySelector('.zooPlates').children,tray=host.querySelector('.zooTray');
  if(!calm())pen.animate([{transform:'translateX(60px)',opacity:0},{transform:'none',opacity:1}],{duration:380,easing:'ease-out'});
