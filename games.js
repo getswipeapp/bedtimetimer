@@ -69,6 +69,7 @@ const GAME_WORDS={
  zoo:[...ZOO.map(zooSay),...new Set(ZOO.flatMap(z=>z[1].map(k=>FOODBY[k].say))),...N20,...praise],
  count:['Count with me.','Count down.','All gone!',...N20,...praise],
  abc:['Find the letter I say.','Tap a letter to hear it.',...letters.map(x=>`The letter ${x}.`),...letters.map(x=>`Lowercase ${x}.`),...letters.map(isFor),...praise],
+ barn:['Who is in the barn?','Nobody there.',...['cow','horse','sheep','pig','dog','cat','hen','duck','bunny','mouse'].flatMap(a=>[`Find the ${a}.`,`The ${a}.`]),...praise],
  splash:['Find the color I say.','Find the number I say.','Find the color and the number.',...Object.keys({red:1,blue:1,yellow:1,green:1,purple:1,orange:1,pink:1}).map(x=>`${x}.`),...N20.slice(0,10),...praise],
  shape:['Find the shape I say.','Drag the matching shape.','Tap a shape to hear its name.',...shapes.map(x=>`A ${x}.`),...praise],
  memory:['Find two pictures that match.',...ANIMALS.map(a=>a.say),...ALLFOOD.map(f=>f.say),...praise]
@@ -87,6 +88,7 @@ const GAMES={
  shop:{name:'Shopping',levels:LV,modes:[['Find the food','list'],['Free shop','free']],mode:'list'},
  xmas:{name:'Christmas Tree',levels:['6 presents','9 presents','12 presents'],level:1},
  zoo:{name:'Feed the Zoo',levels:['3 to 5 foods','5 to 8 foods','8 to 12 foods']},
+ barn:{name:'Peekaboo Barn',levels:['3 animals','4 animals','6 animals'],modes:[['Find the animal','find'],['Peek at everyone','peek']],mode:'find',level:1},
  count:{name:'Count With Me',levels:['1 to 5','6 to 10','11 to 20'],modes:[['Count up','up'],['Count down','down']],mode:'up'},
  abc:{name:'ABC Pop',levels:LV,modes:[MIX,FIND,['A is for…','pic'],LEARN],mode:'mix'},
  splash:{name:'Splash',levels:['3 balloons','4 balloons','6 balloons'],modes:[MIX,['Colors','color'],['Numbers','num'],['Color and number','both']],mode:'mix',level:1},
@@ -95,7 +97,7 @@ const GAMES={
  draw:{name:'Drawing Pad'},
  pop:{name:'Balloon Pop',fun:1},bubbles:{name:'Bubbles',fun:1},boom:{name:'Fireworks',fun:1},bugs:{name:'Bug Garden',fun:1}
 };
-const ICON={splash:'ic_color',pop:'balloons',bubbles:'bubblewand',boom:'fireworks',bugs:'butterfly'};
+const ICON={barn:'barn',splash:'ic_color',pop:'balloons',bubbles:'bubblewand',boom:'fireworks',bugs:'butterfly'};
 const fxNames=FX.kinds.slice(1,7);
 let opts={};try{opts=JSON.parse(localStorage.getItem('rya-game-opts')||'{}')||{}}catch{}
 const saveOpts=()=>{try{localStorage.setItem('rya-game-opts',JSON.stringify(opts))}catch{}};
@@ -299,6 +301,7 @@ function newRound(){
  if(game==='classic'){classicCount();return}
  if(game==='draw'){drawing();return}
  if(game==='splash'){splash();return}
+ if(game==='barn'){barn();return}
  if(GAMES[game].fun){toy();return}
  findRound(list)}
 
@@ -470,6 +473,42 @@ function splash(){const host=el('gameChoices'),n=[3,4,6][level],max=[5,5,10][lev
    wall.insertAdjacentHTML('beforeend',`<i style="left:${w.x}%;top:${w.y}%;width:${w.s}px;rotate:${w.r}deg">${tint('splat',hex)}</i>`);
    success(card,null,2300)};
   grid.append(b)})}
+
+/* ---------- Peekaboo Barn: two paintings of the same barn (shut / open). Tapping a door swaps in its open piece. ---------- */
+const BARN_DOORS=[ /* r: pieces of the open painting to show, h: the dark hole the animal sits in, big: fits a cow */
+ {r:[[185,140,755,432],[258,432,682,485]],h:[300,190,640,425],big:1},
+ {r:[[40,433,262,595]],h:[108,462,200,565]},
+ {r:[[680,433,900,595]],h:[742,462,832,565]},
+ {r:[[38,630,356,862]],h:[125,665,270,785],big:1},
+ {r:[[368,790,616,975]],h:[440,825,545,935]},
+ {r:[[32,884,269,1045]],h:[100,920,200,1010]},
+ {r:[[630,634,925,1032]],h:[665,672,808,825],big:1},
+ {r:[[85,1055,752,1570]],h:[250,1115,590,1440],big:1},
+ {r:[[754,1358,920,1502]],h:[775,1385,848,1470]}];
+const BARN_SND={cow:()=>tone(150,{to:105,d:.8,g:.14,type:'sawtooth'}),horse:()=>{tone(950,{to:420,d:.55,g:.1,type:'sawtooth'});tone(700,{to:380,d:.3,g:.07,type:'sawtooth',t:.5})},sheep:()=>{for(let i=0;i<5;i++)tone(430-i*8,{d:.1,g:.1,type:'sawtooth',t:i*.1})},
+ pig:()=>{tone(230,{to:150,d:.13,g:.13,type:'square'});tone(230,{to:150,d:.13,g:.13,type:'square',t:.2})},dog:()=>{tone(320,{to:190,d:.12,g:.14,type:'square'});tone(320,{to:190,d:.12,g:.14,type:'square',t:.22})},
+ cat:()=>tone(520,{to:820,d:.25,g:.1,type:'triangle'})||tone(820,{to:480,d:.3,g:.1,type:'triangle',t:.25}),hen:()=>{for(let i=0;i<4;i++)tone(760,{to:560,d:.07,g:.1,type:'square',t:i*.12})},
+ duck:()=>{tone(520,{to:360,d:.12,g:.13,type:'square'});tone(520,{to:360,d:.12,g:.13,type:'square',t:.2})},bunny:()=>squeak(),mouse:()=>squeak()};
+const creak=()=>{tone(180,{to:320,d:.22,g:.06,type:'sawtooth'});thunk()};
+function barn(){const host=el('gameChoices'),S=session,n=[3,4,6][level],peek=gmode==='peek';host.className='barnHost';el('gamePrompt').textContent='';
+ const st=div('barnStage',`<img class="barnBg" src="img/bg_barn.webp" alt="" draggable="false"><div class="barnWho"></div>`);host.append(st);
+ const fit=()=>{const k=Math.min((host.clientWidth||390)/941,(host.clientHeight||690)/1672);st.style.transform=`translate(${((host.clientWidth||390)-941*k)/2}px,${((host.clientHeight||690)-1672*k)}px) scale(${k})`};fit();setTimeout(fit,60);
+ /* hide the animals: cows and horses only behind the big doors */
+ const slots=shuffle(BARN_DOORS.map((d,i)=>i)),who={},bigA=['cow','horse'],anyA=shuffle(['sheep','pig','dog','cat','hen','duck','bunny','mouse']);let left=n;
+ const bigs=shuffle(slots.filter(i=>BARN_DOORS[i].big)),nb=Math.min(2,1+rand(2));shuffle(bigA).slice(0,nb).forEach((a,i)=>{who[bigs[i]]=a});
+ for(const i of slots){if(Object.keys(who).length>=n)break;if(who[i]===undefined)who[i]=anyA.pop()}
+ const goal=pick(Object.values(who));if(!peek){st.querySelector('.barnWho').innerHTML=pic(goal);ask('Who is in the barn?',[`Find the ${goal}.`])}else{st.querySelector('.barnWho').hidden=true;ask('Who is in the barn?')}
+ BARN_DOORS.forEach((d,i)=>{const g=div('barnDoor'),[hx,hy,hx2,hy2]=d.h;let x0=1e4,y0=1e4,x1=0,y1=0;
+  d.r.forEach(([a,b,c,e])=>{const p=div('barnOpen');p.style.cssText=`left:${a}px;top:${b}px;width:${c-a}px;height:${e-b}px;background-position:-${a}px -${b}px`;g.append(p);x0=Math.min(x0,a);y0=Math.min(y0,b);x1=Math.max(x1,c);y1=Math.max(y1,e)});
+  const hole=div('barnHole',who[i]?pic(who[i]):'');hole.style.cssText=`left:${hx}px;top:${hy}px;width:${hx2-hx}px;height:${hy2-hy}px`;g.append(hole);
+  const b=document.createElement('button');b.className='barnTap';b.setAttribute('aria-label','Door');b.style.cssText=`left:${x0}px;top:${y0}px;width:${x1-x0}px;height:${y1-y0}px`;g.append(b);st.append(g);
+  const shut=()=>{if(S===session){g.classList.remove('open');thunk()}};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();if(locked||g.classList.contains('open'))return;g.classList.add('open');creak();const a=who[i],im=hole.firstChild;
+   if(!a){tone(300,{to:220,d:.2,g:.06});speak(['Nobody there.']);after(shut,1300);return}
+   if(!calm())im.animate([{translate:'0 100%'},{translate:'0 -8%',offset:.7},{translate:'0 0'}],{duration:420,easing:'ease-out'});after(()=>{if(S===session)BARN_SND[a]()},200);
+   if(peek){speak([`The ${a}.`]);rfBurst(hole,'star',10,['#FFD23F','#fff']);if(--left===0){locked=true;after(()=>{if(S===session)success(hole,null,2600)},1300)}return}
+   if(a===goal){rfBurst(hole,'star',18,['#FFD23F','#fff','#FF8FB8']);if(!calm())im.animate([{scale:'1'},{scale:'1.25'},{scale:'1'}],{duration:500,delay:420});success(hole,[`The ${a}.`],2800)}
+   else{misses++;speak([`The ${a}.`,`Find the ${goal}.`]);after(shut,1700)}})})}
 
 /* ---------- Just for fun: four tap toys with no right or wrong ---------- */
 function toy(){const host=el('gameChoices'),S=session,kind=game;host.className='toyHost toy-'+kind;el('gamePrompt').textContent='';lastPrompt=[];let n=0;hud(0);

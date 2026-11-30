@@ -550,3 +550,17 @@ body.inGame{overflow:hidden}
 #gameScreen[data-game=bubbles]{background:#6CCBF5 url(img/bg_bubbles.webp) center bottom/cover}
 #gameScreen[data-game=boom]{background:#061A6E url(img/bg_boom.webp) center bottom/cover}
 #gameScreen[data-game=bugs]{background:#7CC015 url(img/bg_bugs.webp) center/cover}
+
+/* ---------- Peekaboo Barn ---------- */
+#gameScreen[data-game=barn]{background:linear-gradient(#1AA3FF 0 30%,#EE1C12 30% 88%,#F2A14B 88%)}
+#gameScreen[data-game=barn] #gameTitle{background:#ffffff99;color:#3B2A14;opacity:1;padding:2px 12px;border-radius:99px}
+.t-barn{background:linear-gradient(160deg,#FFD98A,#F2A14B);color:#5A2A0A;box-shadow:0 6px 0 #C97B2A}
+.barnHost{position:relative;flex:1;min-height:0;padding:0;overflow:visible;margin:0 -16px}
+.barnStage{position:absolute;left:0;top:0;width:941px;height:1672px;transform-origin:0 0}
+.barnBg{position:absolute;inset:0;width:941px;height:1672px;pointer-events:none;-webkit-user-drag:none}
+.barnOpen{position:absolute;background:url(img/bg_barn_open.webp) 0 0/941px 1672px no-repeat;opacity:0;pointer-events:none}
+.barnHole{position:absolute;overflow:hidden;opacity:0;pointer-events:none;display:grid;place-items:end center}
+.barnHole .pix{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.barnDoor.open .barnOpen,.barnDoor.open .barnHole{opacity:1}
+.barnTap{position:absolute;border:0;background:none;padding:0;min-height:0;touch-action:none}
+.barnWho{position:absolute;left:404px;top:538px;width:142px;height:142px;border-radius:50%;background:#fff;overflow:hidden;padding:8px;box-shadow:inset 0 0 0 6px #F7E6BE;animation:bob 1.6s ease-in-out infinite alternate}
