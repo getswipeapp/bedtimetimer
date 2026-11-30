@@ -18,7 +18,9 @@ const letters=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
 const nums=Array.from({length:20},(_,i)=>String(i+1));
 const shapes=['circle','square','triangle','star','heart','rectangle','oval','diamond','pentagon','hexagon','octagon','crescent'];
 const colors={red:'#ff515f',blue:'#4299ff',yellow:'#ffda4b',green:'#52dc88',purple:'#b68aff',orange:'#ff9a45',pink:'#ff89cb',brown:'#ae795a',white:'#fff',black:'#181827',gray:'#9299aa',cyan:'#43e4e9',lime:'#b4ef46',navy:'#253b91',peach:'#ffbd99',lavender:'#d9bdfb'};
-const praise=['Great job!','You did it!','Amazing work!','Well done!','Way to go!','Super job!'];
+const praise=['Great job!','You did it!','Amazing work!','Well done!','Way to go!','Super job!','Awesome!','Nice one!','Good job!','Wow, you did it!'];
+let praiseBag=[],praiseLast='';
+const praiseLine=()=>{if(!praiseBag.length){praiseBag=shuffle([...praise]);if(praiseBag[praiseBag.length-1]===praiseLast)praiseBag.unshift(praiseBag.pop())}return praiseLast=praiseBag.pop()};
 const APPLE_PATH='M50 28C9 5 3 50 24 79Q37 95 50 84Q63 95 76 79C97 50 91 5 50 28';
 /* A is for apple… */
 const ABC={A:['apple','apple'],B:['bear','bear'],C:['cat','cat'],D:['dog','dog'],E:['egg','egg'],F:['fish','fish'],G:['grapes','grapes'],H:['hat','hat'],I:['icecream','ice cream'],J:['juice','juice'],K:['kite','kite'],L:['lion','lion'],M:['moon','moon'],N:['nut','nut'],O:['orange','orange'],P:['pig','pig'],Q:['queen','queen'],R:['rainbow','rainbow'],S:['sun','sun'],T:['tomato','tomato'],U:['umbrella','umbrella'],V:['van','van'],W:['watermelon','watermelon'],X:['xylophone','xylophone'],Y:['yoyo','yo-yo'],Z:['zebra','zebra']};
@@ -291,7 +293,7 @@ function showPrizes(){sound('tap');const lay=div('prizeBook',`<button class="nav
 function stars(){rounds++;award();const p=el('gameProgress');
  if((game==='shape'||game==='color')&&target){if(!p.classList.contains('trophies')){p.textContent='';p.classList.add('trophies')}p.append(div('trophy',game==='shape'?shape(target,PAPER[rounds%PAPER.length],true):`<i style="background:${colors[target]}"></i>`));while(p.children.length>8)p.firstChild.remove()}
  else{p.classList.remove('trophies');p.textContent='★ '+rounds}p.setAttribute('aria-label',rounds+' rounds done')}
-function success(b,pre,hold=1900){misses=0;reward(b);juice(b);locked=true;stars();b?.classList.add('good');sound('correct');el('gameFeedback').textContent='Great job!';speak([...(pre||[]),pick(praise)]);later(newRound,hold)}
+function success(b,pre,hold=1900){misses=0;reward(b);juice(b);locked=true;stars();b?.classList.add('good');sound('correct');el('gameFeedback').textContent='Great job!';speak([...(pre||[]),praiseLine()]);later(newRound,hold)}
 /* A wrong tap is just a soft sound. After the second miss the target is said again. */
 function miss(b,again){streak=0;uhoh();if(b&&!calm())b.animate([{translate:'0 0'},{translate:'-9px 0'},{translate:'9px 0'},{translate:'-6px 0'},{translate:'0 0'}],{duration:300});b.classList.add('retry');setTimeout(()=>b.classList.remove('retry'),350);el('gameFeedback').textContent='Try again!';if(++misses>=2&&again&&again.length){misses=0;speak(again)}}
 /* The instruction is spoken only when it changes; Listen repeats instruction + target. */
@@ -857,11 +859,11 @@ function treePick(b){if(!T||T.phase!=='pick'||b.classList.contains('off'))return
 function treeFull(){const st=T.st,n=T.total;fanfare();tBurst(86,495,16);
  if(!calm()){let b=st.querySelector('.tBig');b.textContent=n;b.animate([{opacity:0,transform:'scale(.2) rotate(-12deg)'},{opacity:1,transform:'scale(1.15) rotate(4deg)',offset:.25},{opacity:1,transform:'scale(1) rotate(0)',offset:.4},{opacity:1,transform:'scale(1)',offset:.85},{opacity:0,transform:'scale(1.4)'}],{duration:1500,easing:'ease-out'})}
  if(gmode==='updown'){after(()=>{T.phase='feed';T.left=n;lastPrompt=[`Feed the ${T.friend[1]}.`];speak(lastPrompt);treeHint()},1500);return}
- const step=n>10?110:170;after(()=>{T.pile.forEach((b,i)=>after(()=>treeFly(b),i*step));after(()=>{speak(pick(praise));treeEnd()},n*step+560)},1500)}
+ const step=n>10?110:170;after(()=>{T.pile.forEach((b,i)=>after(()=>treeFly(b),i*step));after(()=>{speak(praiseLine());treeEnd()},n*step+560)},1500)}
 function treeFly(b,done){const x=parseFloat(b.style.left)+20,y=parseFloat(b.style.top)+20,dx=290-x,dy=545-y,S=session;b.style.zIndex=9;b.style.transform='';
  b.animate([{transform:'translate(0,0)'},{transform:`translate(${dx/2}px,${Math.min(dy,0)-90}px) rotate(180deg)`,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(.3) rotate(360deg)`}],{duration:460,fill:'forwards'}).onfinish=()=>{b.remove();if(S!==session||!T)return;munch();wobble(T.st.querySelector('.tHog'),.1);done&&done()}}
 function treeFeed(){if(!T||T.phase!=='feed'||!T.left)return;if(waiting()){notYet(T.st.querySelector('.tHog').firstChild);return}const r=--T.left,b=T.pile[r];hud(r);tChip(r);note(r,T.total>10?196:392);tNum(314,460,r);
- if(r)sayNum([`${r}.`]);else{T.phase='done';clearTimeout(hintT);speak(['All gone!',pick(praise)])}
+ if(r)sayNum([`${r}.`]);else{T.phase='done';clearTimeout(hintT);speak(['All gone!',praiseLine()])}
  treeFly(b,r?null:treeEnd);if(r)treeHint()}
 function treeEnd(){squeak();tBurst(314,510,14);stars();T.phase='done';T.st.querySelector('.tHog').animate([{transform:'translateY(0)'},{transform:'translateY(-34px) rotate(-8deg)'},{transform:'translateY(0)'},{transform:'translateY(-18px) rotate(6deg)'},{transform:'translateY(0)'}],{duration:800,easing:'ease-out'});later(newRound,gmode==='updown'?2800:1900)}
 
@@ -913,7 +915,7 @@ function shopTap(b,f){if(locked||Date.now()-(SH.swiped||0)<350)return;const free
 function shopCheckout(){locked=true;clearTimeout(timer);const host=SH.host,pay=host.querySelector('.payBtn'),items=[...host.querySelector('.cartPile').children],n=items.length,step=n>10?170:260;
  pay.classList.remove('go');host.classList.add('co');speak(['Time to check out!']);hud(0);
  items.forEach((it,i)=>after(()=>{flyTo(it,pay,it.innerHTML);it.style.visibility='hidden';beep();hud(i+1);wobble(pay,.12);host.querySelector('.cartBadge').textContent=n-i-1},1300+i*step));
- later(()=>{sound('correct');speak([`${n}.`,pick(praise)]);reward(pay);stars();el('gameFeedback').textContent='Great job!';
+ later(()=>{sound('correct');speak([`${n}.`,praiseLine()]);reward(pay);stars();el('gameFeedback').textContent='Great job!';
   later(()=>{host.querySelector('.cart').classList.add('away');later(()=>{host.classList.remove('co');if(gmode==='list')SH.aisle=(SH.aisle+1)%AISLES.length;newRound()},700)},2400)},1300+n*step+300)}
 
 /* ---------- Christmas Tree: hang ornaments anywhere, then light the star ---------- */
@@ -972,7 +974,7 @@ function xGifts(){const st=X.st,box=st.querySelector('.xGifts'),n=[6,9,12][level
    const openIt=()=>{if(X.phase!=='play'||d.classList.contains('open')||d.classList.contains('busy'))return;d.classList.add('busy');tone(500,{to:900,d:.25,g:.07});
     const pop=()=>{d.classList.remove('busy');d.classList.add('open');d.innerHTML=`<i style="filter:hue-rotate(${hue}deg)">${pic('box')}</i><b>${pic(toy[0])}</b>`;popSnd();reward(d);speak([toy[1]]);setTimeout(()=>{if(X&&X.phase==='play')(TOY_SND[toy[0]]||ding)()},350);
      if(!calm()){const bx=parseFloat(d.style.left)+29,by=parseFloat(d.style.top),tx=195-bx,ty=300-by;d.style.zIndex=30;rfBurst(d,'star',14,['#FFD23F','#fff','#FF8FB8']);d.querySelector('b').animate([{translate:'0 30px',scale:'.2',rotate:'0deg'},{translate:`${tx}px ${ty}px`,scale:'4.2',rotate:'-8deg',offset:.22,easing:'ease-out'},{translate:`${tx}px ${ty-14}px`,scale:'4.5',rotate:'8deg',offset:.5},{translate:`${tx}px ${ty}px`,scale:'4.2',rotate:'-6deg',offset:.78,easing:'ease-in'},{translate:'0 0',scale:'1',rotate:'0deg'}],{duration:1900}).onfinish=()=>{d.style.zIndex=''}}
-     if(--X.left===0)after(()=>{if(X.phase!=='play')return;fanfare();stars();speak([pick(praise)]);after(()=>{if(X&&X.phase==='play')xGifts()},3200)},1500)};
+     if(--X.left===0)after(()=>{if(X.phase!=='play')return;fanfare();stars();speak([praiseLine()]);after(()=>{if(X&&X.phase==='play')xGifts()},3200)},1500)};
     if(calm())pop();else d.animate([{rotate:'0deg'},{rotate:'-10deg'},{rotate:'10deg'},{rotate:'-8deg'},{rotate:'8deg'},{rotate:'0deg',scale:'1.15'}],{duration:480}).onfinish=pop};
    d.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();openIt()});d.addEventListener('click',e=>{if(e.detail===0)openIt()});box.append(d)}})}
 
