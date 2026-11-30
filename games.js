@@ -18,6 +18,8 @@ const letters=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
 const nums=Array.from({length:20},(_,i)=>String(i+1));
 const shapes=['circle','square','triangle','star','heart','rectangle','oval','diamond','pentagon','hexagon','octagon','crescent'];
 const colors={red:'#ff515f',blue:'#4299ff',yellow:'#ffda4b',green:'#52dc88',purple:'#b68aff',orange:'#ff9a45',pink:'#ff89cb',brown:'#ae795a',white:'#fff',black:'#181827',gray:'#9299aa',cyan:'#43e4e9',lime:'#b4ef46',navy:'#253b91',peach:'#ffbd99',lavender:'#d9bdfb'};
+const NUMW=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+const spokenText=t=>t.replace(/\b\d+\b/g,m=>NUMW[+m]??m);   /* digits are always sent as words, so "4." can never be read as "for" */
 const praise=['Great job!','You did it!','Amazing work!','Well done!','Way to go!','Super job!','Awesome!','Nice one!','Good job!','Wow, you did it!'];
 let praiseBag=[],praiseLast='';
 const praiseLine=()=>{if(!praiseBag.length){praiseBag=shuffle([...praise]);if(praiseBag[praiseBag.length-1]===praiseLast)praiseBag.unshift(praiseBag.pop())}return praiseLast=praiseBag.pop()};
@@ -48,7 +50,7 @@ const STAMPS=['star','heart','rainbow','flower','butterfly','apple','sun','moon'
 const STAMP_IMG={};for(const k of STAMPS){const im=new Image();im.src=PICS.has(k)?`img/${k}.webp`:'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200">${ART[k]||''}</svg>`);STAMP_IMG[k]=im}
 
 /* Christmas Tree: the ornament box */
-const ORNS=[...['Red','Blue','Gold','Purple','Pink','Orange'].map(n=>({say:`${n} ball.`,pic:'ball_'+n.toLowerCase()})),{say:'Silver ball.',pic:'ball'},
+const ORNS=[...['Red','Blue','Gold','Purple','Pink','Orange'].map(n=>({say:`${n} ornament.`,pic:'ball_'+n.toLowerCase()})),{say:'Silver ornament.',pic:'ball'},
  {say:'Star.',pic:'star'},{say:'Heart.',pic:'heart'},{say:'Bell.',pic:'bell'},{say:'Candy cane.',pic:'cane'},{say:'Snowflake.',pic:'snowflake'},{say:'Bow.',pic:'bow'},{say:'Gingerbread man.',pic:'gingerbread'},{say:'Stocking.',pic:'stocking'},{say:'Light.',pic:'bulb'}];
 /* Feed the Zoo: [animal, the foods it likes, pen color]. Each meal is a mix, so she never feeds the same thing twice in a row. */
 const ZOO=[['monkey',['banana','grapes','peanuts','orange','apple'],'#BFE3A8'],['elephant',['peanuts','watermelon','apple','carrot','lettuce'],'#EAD9B0'],['giraffe',['lettuce','carrot','apple','broccoli','corn'],'#F3E7A1'],['lion',['steak','chicken','ham','fish','burger'],'#F6D08A'],
@@ -63,19 +65,23 @@ const zooSay=z=>`The ${z[0]} is hungry!`,zooWants=(z,k)=>`The ${z[0]} wants ${FO
 
 /* What each game says. The instruction plays once when a game opens (and on Listen); after that only the target is spoken. */
 const N20=nums.map(x=>`${x}.`);
+const WASH_LINES=['Spray off the mud.','Spray on the soap.','Scrub, scrub, scrub!','Rinse off the bubbles.'];
+const BARN_A=['cow','horse','sheep','pig','dog','cat','hen','duck','bunny','mouse'],TEDDY_F=['apples','honey pots','fish','strawberries','cookies','carrots','blueberries','bananas'],
+ MUD_A=['pig','dog','elephant','hippo','bear','cow','horse','sheep','monkey','lion','bunny','cat','duck','panda','tiger','zebra'],MUD_V=['excavator','dump truck','garbage truck','bulldozer','cement mixer','fire truck','tractor','school bus','tow truck','crane','monster truck','race car','police car','ambulance','pickup truck','train'],
+ SPL_C=['red','blue','yellow','green','purple','orange','pink'],teddySing=n=>n.replace(/(ie)?s$/,m=>m==='ies'?'y':'');
 const GAME_WORDS={
  tree:[...new Set(FRUITS.map(f=>`Pick the ${f.name}.`)),...FRIENDS.map(f=>`Feed the ${f[1]}.`),'All gone!',...N20,...praise],
  classic:['Tap each apple.',...N20,...praise],
- shop:['Find the food I say.','Fill up the cart.','Time to check out!',...AISLES.map(a=>a[0]+'.'),...ALLFOOD.map(f=>f.say),...N20,...praise],
+ shop:['Fill up the cart.','Time to check out!',...AISLES.map(a=>a[0]+'.'),...ALLFOOD.map(f=>`Can you find the ${f.name.toLowerCase()}?`),...N20,...praise],
  xmas:['Decorate the tree.','Merry Christmas!',...ORNS.map(o=>o.say),...['Teddy bear!','Balloon!','Yo-yo!','Kite!','Van!','Xylophone!','Bunny!','Puppy!','Kitty!','Cookie!','Lollipop!','Cupcake!','Hat!','Candy!','Duck!','Penguin!','Chocolate!','Gingerbread man!','Donut!','Trophy!'],...N20,...praise],
- zoo:[...ZOO.map(zooSay),...new Set(ZOO.flatMap(z=>z[1].map(k=>FOODBY[k].say))),...N20,...praise],
- count:['Count with me.','Count down.','All gone!',...N20,...praise],
- abc:['Find the letter I say.','Tap a letter to hear it.',...letters.map(x=>`The letter ${x}.`),...letters.map(x=>`Lowercase ${x}.`),...letters.map(isFor),...praise],
- barn:['Who is in the barn?','Nobody there.',...['cow','horse','sheep','pig','dog','cat','hen','duck','bunny','mouse'].flatMap(a=>[`Find the ${a}.`,`The ${a}.`]),...praise],
- wash:['Spray off the mud.','Now the bubbles.','Scrub, scrub, scrub.','Rinse it off.','All clean!',...praise],
- cake:['Put 1 candle on the cake.',...[2,3,4,5,6,7,8,9,10].map(n=>`Put ${n} candles on the cake.`),'Happy birthday!','Blow out the candles.',...N20.slice(0,10),...praise],
- splash:['Find the color I say.','Find the number I say.','Find the color and the number.',...Object.keys({red:1,blue:1,yellow:1,green:1,purple:1,orange:1,pink:1}).map(x=>`${x}.`),...N20.slice(0,10),...praise],
- shape:['Find the shape I say.','Drag the matching shape.','Tap a shape to hear its name.',...shapes.map(x=>`A ${x}.`),...praise],
+ zoo:[...ZOO.map(zooSay),...new Set(ZOO.flatMap(z=>z[1].map(k=>zooWants(z,k)))),'Yum yum! All full!',...N20,...praise],
+ count:[...TEDDY_F.map(f=>`Teddy wants ${f}.`),...TEDDY_F.flatMap(f=>nums.slice(0,10).map(n=>`Teddy wants ${n} ${+n===1?teddySing(f):f}.`)),'Yummy!',...N20.slice(0,10),...praise],
+ abc:['Tap a letter to hear it.',...letters.map(x=>`Can you find the letter ${x}?`),...letters.map(x=>`Can you find lowercase ${x}?`),...letters.map(x=>`The letter ${x}.`),...letters.map(x=>`Lowercase ${x}.`),...letters.map(isFor),...praise],
+ barn:['Who is in the barn?','Nobody there.',...BARN_A.flatMap(a=>[`Can you find the ${a}?`,`You found the ${a}!`,`The ${a}.`,`No, that's the ${a}!`]),...praise],
+ wash:[...WASH_LINES,...[...MUD_A,...MUD_V].map(n=>`Uh oh! The ${n} is all muddy!`),'All clean!',...praise],
+ cake:["Let's bake a cake! Put everything in the bowl.",'Flour!','Sugar!','Egg!','Milk!','Butter!','Now mix it all up!','Pour it in the pan.','Put it in the oven.','Ding! Take it out.',"Let's decorate the cake!",'Spread the frosting all over the cake!','Hooray!','Now eat the cake!','Happy birthday!','Blow out the candles.','Yummy! Tap the cake to eat it!','All gone!',...N20.slice(0,10),...praise],
+ splash:[...SPL_C.map(c=>`Can you find the color ${c}?`),...N20.slice(0,10).map(n=>`Can you find number ${n.slice(0,-1)}?`),...SPL_C.flatMap(c=>N20.slice(0,10).map(n=>`Can you find the ${c} number ${n.slice(0,-1)}?`)),...N20.slice(0,10),...praise],
+ shape:['Tap a shape to hear its name.',...shapes.map(x=>`Can you find the ${x}?`),...shapes.map(x=>`A ${x}.`),...praise],
  memory:['Find two pictures that match.',...ANIMALS.map(a=>a.say),...ALLFOOD.map(f=>f.say),...praise]
 };
 /* The default pack is everything any game says. 'The letter A.' stays first: it is the test clip. */
@@ -180,7 +186,7 @@ function run(parts,done){const t=speechToken;let i=0;speaking=true;
   if(mode==='announcing'||i>=parts.length){speaking=false;done&&done();if(pending){let p=pending;pending=null;run(p.parts,p.done)}return}
   const text=parts[i++],src=(gpacks[game]&&gpacks[game].get(text))||cache.get(text);let used=false;const go=()=>{if(!used){used=true;next()}};
   watch=setTimeout(go,Math.min(6000,1300+text.length*95));
-  const robot=()=>{if(t!==speechToken||used)return;try{let u=new SpeechSynthesisUtterance(text);liveU=u;u.lang='en-US';u.rate=.9;u.onend=go;u.onerror=go;speechSynthesis.speak(u)}catch{go()}};
+  const robot=()=>{if(t!==speechToken||used)return;try{let u=new SpeechSynthesisUtterance(spokenText(text));liveU=u;u.lang='en-US';u.rate=.9;u.onend=go;u.onerror=go;speechSynthesis.speak(u)}catch{go()}};
   if(src){gameAudio.src=src;gameAudio.onended=go;gameAudio.onerror=robot;gameAudio.play().catch(robot)}else robot()}
  next()}
 /* Counting: every number is said in full and in order. The next tap waits until the number has been spoken. */
@@ -419,7 +425,7 @@ function count(){const n=([1,3,5][level])+rand([4,5,6][level]),host=el('gameChoi
    if(kind!==treat){miss(b,[`Teddy wants ${name}.`]);return}
    b.dataset.gone=1;const k=++eaten,slot=slots[k-1];flyTo(b,mouth,em(treat),()=>{munch();bear.classList.add('chomp');setTimeout(()=>bear.classList.remove('chomp'),200)});
    bear.style.setProperty('--fat',1+k/n*.16);slot.innerHTML=em(treat);slot.classList.add('full');wobble(slot,.25);note(k-1,n>8?196:392);b.remove();sayNum([`${k}.`]);
-   if(k===n){locked=true;later(()=>success(bear,[`${n} ${n===1?'':name}!`.replace(' !','!'),'Yummy!'],2800),1200)}};
+   if(k===n){locked=true;later(()=>success(bear,['Yummy!'],2800),1200)}};
   field.append(b)})}
 
 /* Apple Pop Classic — the original V3.3 game, left exactly as it was */
@@ -518,9 +524,9 @@ function splash(){const host=el('gameChoices'),n=[3,4,6][level],max=[5,5,10][lev
  const cs=shuffle(names),ns=shuffle(Array.from({length:max},(_,i)=>i+1));let items=Array.from({length:n},(_,i)=>({c:cs[i%cs.length],k:ns[i%ns.length]}));
  if(kind==='both'&&n>=3){items[1]={c:items[0].c,k:items[1].k};items[2]={c:items[2].c,k:items[0].k}}
  const t=items[0];items=shuffle(items);el('gamePrompt').className='gamePrompt';el('gamePrompt').textContent='';
- if(kind==='color'){card.innerHTML=splatSvg(SPL[t.c]);ask('',[`Can you find ${t.c}?`])}
+ if(kind==='color'){card.innerHTML=splatSvg(SPL[t.c]);ask('',[`Can you find the color ${t.c}?`])}
  else if(kind==='num'){card.innerHTML=`<b>${t.k}</b>`;ask('',[`Can you find number ${t.k}?`])}
- else{card.innerHTML=splatSvg(SPL[t.c])+`<b class="on">${t.k}</b>`;ask('',[`Can you find ${t.c} number ${t.k}?`])}
+ else{card.innerHTML=splatSvg(SPL[t.c])+`<b class="on">${t.k}</b>`;ask('',[`Can you find the ${t.c} number ${t.k}?`])}
  const ok=it=>kind==='color'?it.c===t.c:kind==='num'?it.k===t.k:it===t;
  items.forEach((it,i)=>{const b=document.createElement('button');b.className='splBalloon';b.setAttribute('aria-label',`${it.c} ${it.k}`);b.innerHTML=tint('wballoon',SPL[it.c])+`<b>${it.k}</b>`;b.style.animationDelay=`-${(i*.7).toFixed(1)}s`;
   if(!calm())b.animate([{scale:'0'},{scale:'1.15',offset:.7},{scale:'1'}],{duration:380,delay:i*70,fill:'backwards',easing:'ease-out'});
@@ -575,7 +581,7 @@ function barn(){const host=el('gameChoices'),S=session,n=[3,4,6][level],peek=gmo
    Water washes the mud off where it lands, soap goes on, the sponge scrubs the last dirt away, then a rinse. ---------- */
 const WASH_A=['pig','dog','elephant','hippo','bear','cow','horse','sheep','monkey','lion','bunny','cat','duck','panda','tiger','zebra'],
  WASH_V={v_excavator:'excavator',v_dump:'dump truck',v_garbage:'garbage truck',v_bulldozer:'bulldozer',v_mixer:'cement mixer',v_fire:'fire truck',v_tractor:'tractor',v_bus:'school bus',v_tow:'tow truck',v_crane:'crane',v_monster:'monster truck',v_race:'race car',v_police:'police car',v_ambulance:'ambulance',v_pickup:'pickup truck',v_train:'train'};
-const WASH_SAY=['Spray off the mud.','Spray on the soap.','Scrub, scrub, scrub!','Rinse off the bubbles.'];
+const WASH_SAY=WASH_LINES;
 const loadImg=src=>new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src});
 function vroom(who,g=.6){if(who==='v_train')return sfx('train',{g})||tone(90,{to:140,d:.7,g:.1,type:'sawtooth'});const siren=who==='v_fire'||who==='v_police'||who==='v_ambulance',small=who==='v_race'||who==='v_police'||who==='v_pickup';
  const e=sfx('engine',{g,rate:small?1.35:who==='v_monster'?.7:.9})||tone(90,{to:140,d:.7,g:.1,type:'sawtooth'});if(siren)sfx('siren',{g:g*.6});else setTimeout(()=>sfx('horn',{g:g*.7,rate:small?1.2:.85}),700);return e}
@@ -1021,7 +1027,7 @@ new MutationObserver(()=>{if(el('effect').hidden)standalone=false}).observe(el('
 el('bedTile').onclick=()=>{sound('tap');tab('timers')};el('gearTile').onclick=()=>{const d=document.querySelector('.gameAudioPanel');d.hidden=!d.hidden;d.open=true;if(!d.hidden)d.scrollIntoView({behavior:'smooth'})};
 /* ---------- voice pack generation ---------- */
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-async function clip(text,v){for(let attempt=0;;attempt++){try{let r=await request('generate',{text,voice:v}),blob=await r.blob();if(!blob.type.startsWith('audio/'))throw Error('No audio received');return await blobData(blob)}
+async function clip(text,v){for(let attempt=0;;attempt++){try{let r=await request('generate',{text:spokenText(text),voice:v}),blob=await r.blob();if(!blob.type.startsWith('audio/'))throw Error('No audio received');return await blobData(blob)}
   catch(e){/* retry only for busy / network hiccups, never for account or voice errors */if(attempt>=3||cancelBuild||!/429|unavailable|Load failed|Failed to fetch|NetworkError|timed? ?out/i.test(e.message))throw e;el('gameAudioStatus').textContent=`Busy, retrying "${text}"…`;await wait(2000*(attempt+1))}}}
 function explain(msg){return /payment_required|Free users/i.test(msg)?'This voice needs a paid ElevenLabs plan. Pick a default voice (listed first) or upgrade ElevenLabs, then try again.':msg}
 function lockUI(on){el('gameTestVoice').disabled=el('gameGenerate').disabled=el('gameVoice').disabled=el('packGame').disabled=on}
@@ -1074,5 +1080,5 @@ el('gameStop').onclick=()=>{cancelBuild=true;el('gameStop').disabled=true};
  el('packImportFile').onchange=async()=>{const f=el('packImportFile').files[0];el('packImportFile').value='';if(!f||building)return;try{await ready;const j=JSON.parse(await f.text()),ok=k=>{let i=k.indexOf('|'),t=k.slice(i+1);if(i<1)return false;if(k.startsWith('g:')){let g=k.slice(2,i);return !!GAME_WORDS[g]&&GAME_WORDS[g].includes(t)}return /^[a-zA-Z0-9_-]{1,80}$/.test(k.slice(0,i))&&pack.includes(t)};
    if(!j||typeof j.clips!=='object')throw Error('Not a voice pack file.');let n=0;for(const [k,v] of Object.entries(j.clips)){if(ok(k)&&typeof v==='string'&&/^data:audio\//.test(v)){await store(k,v);n++}}await loadGamePacks();let dv=typeof j.voice==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(j.voice)?j.voice:voice;if(dv){await loadPack(dv);try{localStorage.setItem('rya-game-voice',dv)}catch{}}progress();el('gameAudioStatus').textContent=`Imported ${n} clips. `+el('gameAudioStatus').textContent}catch(e){el('gameAudioStatus').textContent='Import failed: '+e.message}};
  window.WebPack={draw};draw()}
-return {leave,interrupt,refresh,get building(){return building}};
+return {leave,interrupt,refresh,get words(){return pack},get building(){return building}};
 })();
