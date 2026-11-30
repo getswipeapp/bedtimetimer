@@ -794,3 +794,19 @@ body.inGame{overflow:hidden}
 .prizeBuy img.pix{width:48px;height:48px}
 .prizeBuy.off{filter:grayscale(.8);opacity:.55}
 .prizeBuy:active{translate:0 3px;box-shadow:0 2px 0 #B87A10}
+
+/* v8.9 — every tile a solid background, cohesive flow, no two whites touching */
+.t-tree{background:linear-gradient(160deg,#A7E66B,#5DB043);color:#1D4A12;box-shadow:0 6px 0 #3E8A26}
+.t-shop{background:#FFFFFF;color:#23324A;border-top:12px solid #D0272D;box-shadow:0 6px 0 #D9D2C4}
+.t-xmas{background:linear-gradient(160deg,#D83A3A,#B3242C);color:#fff;box-shadow:0 6px 0 #861A20}
+.t-zoo{background:linear-gradient(160deg,#FFE08A,#F4C04A);color:#4A3500;box-shadow:0 6px 0 #C9912A}
+.t-count{background:linear-gradient(160deg,#DAC6FF,#B497E8);color:#39246B;box-shadow:0 6px 0 #8A6AC6}
+.t-abc{background:#FFF2C2;color:#1B1B1F;border:4px solid #1B1B1F;box-shadow:0 6px 0 #1B1B1F}
+.t-splash{background:linear-gradient(160deg,#FFB38A,#FF8A66);color:#6A2A12;box-shadow:0 6px 0 #D96A3F}
+.t-shape{background:linear-gradient(160deg,#BFE6F2,#8FCBE6);color:#16384A;box-shadow:0 6px 0 #5E9DBE}
+.t-memory{background:linear-gradient(160deg,#3BA869,#2E7D4F);color:#fff;box-shadow:0 6px 0 #1E5435}
+.t-draw{background:linear-gradient(160deg,#EDD3AC,#D9B37E);color:#3B2415;box-shadow:0 6px 0 #B08A54}
+.t-fun.t-pop{background:linear-gradient(160deg,#FF9FB8,#F0578E);box-shadow:0 6px 0 #C23A6E}
+.t-fun.t-bubbles{background:linear-gradient(160deg,#5FD4EE,#2E9FD4);box-shadow:0 6px 0 #1E7AA8}
+.t-fun.t-boom{background:linear-gradient(160deg,#6E5BE0,#9A3FC8);box-shadow:0 6px 0 #5A2E9E}
+.t-fun.t-bugs{background:linear-gradient(160deg,#8FD44A,#5BA82E);box-shadow:0 6px 0 #3E7A1E}
