@@ -979,13 +979,23 @@ function storeBags(ov,items){const S=session;ov.querySelector('.coPay').remove()
  keys.forEach((k,i)=>groups[bagN===2?i%2:0].push(k));
  let bags='';for(let b=0;b<bagN;b++){const mine=groups[b];
   const pk=mine.map((k,i)=>`<span class="bagFood" style="--i:${i};--n:${mine.length}">${pic(k)}</span>`).join('');
-  bags+=`<div class="coBag"><div class="bagTops">${pk}</div><svg class="bagSack" viewBox="0 0 120 152" aria-hidden="true"><path d="M12 44H108V140Q108 149 99 149H21Q12 149 12 140Z" fill="#E0AE6A"/><path d="M12 44H108V60H12Z" fill="#C8924E"/><rect x="10" y="38" width="100" height="12" rx="3" fill="#CF9A54"/><path d="M40 76H80V104H40Z" fill="#CC9450" opacity=".45"/><path d="M12 60H108" stroke="#B57F3E" stroke-width="2"/></svg></div>`}
- const done=div('coDone',`<div class="coBags">${bags}</div><h3>All done!</h3>`);ov.append(done);
+  bags+=`<div class="coBag"><div class="bagTops">${pk}</div><svg class="bagSack" viewBox="0 0 120 152" aria-hidden="true"><path d="M12 44H108V140Q108 149 99 149H21Q12 149 12 140Z" fill="#E0AE6A"/><path d="M12 44H108V60H12Z" fill="#C8924E"/><rect x="10" y="38" width="100" height="12" rx="3" fill="#CF9A54"/><path d="M40 76H80V104H40Z" fill="#CC9450" opacity=".45"/><path d="M12 60H108" stroke="#B57F3E" stroke-width="2"/><circle cx="42" cy="118" r="5" fill="#8A5E2E"/><circle cx="78" cy="118" r="5" fill="#8A5E2E"/><path d="M50 130Q60 138 70 130" stroke="#8A5E2E" stroke-width="4" fill="none" stroke-linecap="round"/></svg></div>`}
+ const got=Math.min(items.length,10);
+ const done=div('coDone',`<div class="coBags">${bags}</div><h3>All done!</h3><div class="coStarPrize">${pic('star')}<b>+${got}</b></div>`);ov.append(done);
  speak(['All done!',praiseLine()],true);lastPrompt=['All done!'];
- if(!calm()){fxConfetti(160);pops(8)}sfx('clap',{g:.5})||cheer();
- bank.stars+=Math.min(items.length,10);saveBank();chipSync(true);
- ov.querySelectorAll('.coBag').forEach((bg,i)=>{if(!calm())bg.animate([{transform:'translateY(60px)',opacity:0},{transform:'translateY(0)',opacity:1}],{duration:500,delay:i*160,easing:'cubic-bezier(.2,1.3,.4,1)',fill:'backwards'})});
- later(()=>{if(S!==session)return;ov.animate([{opacity:1},{opacity:0}],{duration:400}).onfinish=()=>{ov.remove();locked=false;if(STORE){STORE.items=[];STORE.total=0;const h=el('gameChoices');if(h.querySelector('.storeCount')){h.querySelector('.storeCount').textContent='0';h.querySelector('.storeTotal').textContent='$0.00';h.querySelector('.storePay').disabled=true;h.querySelector('.storeCart').classList.remove('has')}}}},3400)}
+ bank.stars+=got;saveBank();chipSync(true);
+ const bagEls=[...ov.querySelectorAll('.coBag')];
+ if(calm()){speak(['All done!'],true)}
+ else{fxConfetti(180);pops(10);
+  bagEls.forEach((bg,i)=>{bg.animate([{transform:'translateY(70px) scale(.5)',opacity:0},{transform:'translateY(-10px) scale(1.12,.9)',opacity:1,offset:.6},{transform:'translateY(4px) scale(.96,1.06)',offset:.8},{transform:'translateY(0) scale(1)'}],{duration:620,delay:i*150,easing:'ease-out',fill:'backwards'});
+   after(()=>{if(S!==session)return;thunk();bg.classList.add('bagRock');bg.style.setProperty('--d',(i*.3)+'s');
+    bg.querySelectorAll('.bagFood').forEach((f,j)=>{f.animate([{transform:'translateX(-50%) translateY(34px) scale(.2)',opacity:0},{transform:'translateX(-50%) translateY(-10px) scale(1.15)',opacity:1,offset:.6},{transform:'translateX(-50%) translateY(0) scale(1)'}],{duration:440,delay:j*140,easing:'cubic-bezier(.2,1.5,.4,1)',fill:'backwards'});
+     after(()=>{if(S!==session)return;note([0,4,7,12][(i*2+j)%4]||0,523);rfBurst(f,'star',9,['#FFD23F','#FF7BAC','#5BD0F0','#8FE04A','#fff'],320)},j*140+320)})},i*150+500)});
+  // register ka-ching + happy chime
+  cheer();after(()=>{bell();note(7,392);note(12,392)},200);after(()=>{tone(880,{d:.1,g:.07});tone(1320,{d:.18,g:.06,t:.1})},650);
+  const badge=done.querySelector('.coStarPrize');badge.animate([{transform:'scale(0) rotate(-20deg)',opacity:0},{transform:'scale(1.25) rotate(6deg)',offset:.6},{transform:'scale(1) rotate(0)'}],{duration:500,delay:700,easing:'cubic-bezier(.2,1.5,.4,1)',fill:'backwards'});
+  after(()=>{if(S===session)twinkle(6)},1000)}
+ later(()=>{if(S!==session)return;ov.animate([{opacity:1},{opacity:0}],{duration:400}).onfinish=()=>{ov.remove();locked=false;if(STORE){STORE.items=[];STORE.total=0;const h=el('gameChoices');if(h.querySelector('.storeCount')){h.querySelector('.storeCount').textContent='0';h.querySelector('.storeTotal').textContent='$0.00';h.querySelector('.storePay').disabled=true;h.querySelector('.storeCart').classList.remove('has')}}}},4200)}
 
 /* ---------- Christmas Tree: hang ornaments anywhere, then light the star ---------- */
 const X_TIERS=[[70,210,8,95],[160,330,35,135],[280,470,55,170]],X_SLOTS=[40,102,164,226,288,350],X_GREENS=[['#1F7A4D','#258A57','#2C9A62'],['#1C6E72','#22808A','#2A949C'],['#2E7D4F','#3F9A62','#58B77C']];
