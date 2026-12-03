@@ -82,7 +82,6 @@ const GAME_WORDS={
  cake:["Let's bake a cake! Put everything in the bowl.",'Flour!','Sugar!','Egg!','Milk!','Butter!','Now mix it all up!','Pour it in the pan.','Put it in the oven.','Ding! Take it out.',"Let's decorate the cake!",'Spread the frosting all over the cake!','Hooray!','Now eat the cake!','Happy birthday!','Blow out the candles.','Yummy! Tap the cake to eat it!','All gone!',...N20.slice(0,10),...praise],
  splash:[...SPL_C.map(c=>`Can you find the color ${c}?`),...N20.slice(0,10).map(n=>`Can you find number ${n.slice(0,-1)}?`),...N20.slice(0,10),...praise],
  shape:['Tap a shape to hear its name.',...shapes.map(x=>`Can you find the ${x}?`),...shapes.map(x=>`A ${x}.`),...praise],
- store:['Fill up your cart!','Ready to check out?','All done!',...ALLFOOD.map(f=>f.say),...praise],
  memory:['Find two pictures that match.',...ANIMALS.map(a=>a.say),...ALLFOOD.map(f=>f.say),...praise]
 };
 /* The default pack is everything any game says. 'The letter A.' stays first: it is the test clip. */
@@ -108,7 +107,6 @@ const GAMES={
  shape:{name:'Shape Adventure',levels:LV,modes:[['Tap or drag','find'],LEARN],mode:'find'},
  memory:{name:'Memory Match',levels:['Pick the cards in the game']},
  draw:{name:'Drawing Pad'},
- store:{name:'Grocery Store'},
  pop:{name:'Balloon Pop',fun:1,fx:'Balloon pop'},bubbles:{name:'Bubble Pop',fun:1,fx:'Bubble pop'},boom:{name:'Fireworks',fun:1},bugs:{name:'Bug Garden',fun:1}
 };
 const ICON={shape:'sorter',wash:'sponge',cake:'bdaycake',barn:'barn',splash:'ic_color',pop:'balloons',bubbles:'bubblewand',boom:'fireworks',bugs:'butterfly'};
@@ -146,7 +144,6 @@ function art(g){
  if(g==='xmas')return svg('<rect x="44" y="80" width="12" height="14" fill="#7A4B2C"/><path d="M50 12 84 82H16Z" fill="#1F7A4D"/><path d="M50 12 72 50H28Z" fill="#2C9A62"/><circle cx="40" cy="62" r="6" fill="#E8453C"/><circle cx="60" cy="70" r="6" fill="#FFC93C"/><circle cx="52" cy="42" r="5" fill="#3F7FE8"/><path d="M50 2 53 10 61 10 55 15 57 23 50 18 43 23 45 15 39 10 47 10Z" fill="#FFD93B"/>');
  if(g==='classic')return apple();
  if(g==='tree')return svg('<rect x="43" y="56" width="14" height="38" rx="4" fill="#7A4B2C"/><circle cx="50" cy="40" r="34" fill="#2F8F6B"/><circle cx="34" cy="30" r="16" fill="#3AA57C"/><circle cx="64" cy="46" r="18" fill="#3AA57C"/><circle cx="36" cy="34" r="8" fill="#E8505B"/><circle cx="62" cy="28" r="8" fill="#FF9F2E"/><circle cx="54" cy="54" r="8" fill="#FFD93B"/><circle cx="88" cy="12" r="8" fill="#FFD86B"/>');
- if(g==='store')return `<div class="tileEm storeEm">${em('grocerybag')}${em('apple')}${em('bread')}</div>`;
  if(g==='shop')return `<div class="tileEm cartEm">${em('banana')}${em('cheese')}${em('cupcake')}<svg viewBox="0 0 340 150" aria-hidden="true">${CART_SVG}</svg></div>`;
  if(g==='draw')return svg('<rect x="12" y="12" width="76" height="76" rx="13" fill="white"/><path d="M23 65Q40 14 55 54T78 32" fill="none" stroke="#c66aff" stroke-width="8" stroke-linecap="round"/><path d="M69 13 74 25 87 26 77 34 80 47 69 40 58 47 61 34 51 26 64 25Z" fill="#ffcc49"/>');
  if(g==='Balloon pop'||g==='Bubble pop')return svg(`<defs><radialGradient id="${g==='Balloon pop'?'ball':'bub'}" cx="30%" cy="25%"><stop stop-color="#fff"/><stop offset=".3" stop-color="${g==='Balloon pop'?'#ff98bf':'#c1f1ff'}"/><stop offset="1" stop-color="${g==='Balloon pop'?'#c13f8d':'#8476db'}" stop-opacity=".85"/></radialGradient></defs><ellipse cx="50" cy="43" rx="29" ry="${g==='Balloon pop'?35:29}" fill="url(#${g==='Balloon pop'?'ball':'bub'})" stroke="#fff8"/>${g==='Balloon pop'?'<path d="M50 78Q40 87 52 98" fill="none" stroke="#fff"/>':''}`);
@@ -299,12 +296,8 @@ function award(){streak++;bank.stars++;if(streak>bank.best)bank.best=streak;
  if(streak%5===0){const fresh=PRIZES.filter(p=>!bank.prizes.includes(p)),prize=fresh.length?fresh[0]:pick(PRIZES);if(fresh.length)bank.prizes.push(prize);saveBank();chipSync(true);const S=session;setTimeout(()=>{if(S===session)party((streak/5)%4,prize,streak)},650);return}
  saveBank();if(streak===3||streak%5===3){starFly(3);if(!calm())fxStarRain(26);twinkle(10);ding()}else{starFly(1);ding()}}
 /* her prize shelf: tap the star counter on the games menu */
-function showPrizes(){sound('tap');const lay=div('prizeBook',`<button class="navBtn prizeClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M6 10v10h12V10"/></svg></button><div class="prizeTop">${pic('star')}<b>${bank.stars}</b></div><button class="prizeBuy" aria-label="Surprise prize for 10 stars">${pic('box')}<span>10</span>${pic('star')}</button><div class="prizeGrid">${PRIZES.map(p=>`<i class="${bank.prizes.includes(p)?'won':''}">${pic(p)}</i>`).join('')}</div>`);
- document.body.append(lay);lay.querySelector('.prizeClose').onclick=()=>lay.remove();
- {const buy=lay.querySelector('.prizeBuy'),fresh=()=>PRIZES.filter(p=>!bank.prizes.includes(p));buy.classList.toggle('off',bank.stars<10||!fresh().length);
-  buy.onclick=()=>{if(!fresh().length)return;if(bank.stars<10){uhoh();if(!calm())buy.animate([{translate:'0 0'},{translate:'-8px 0'},{translate:'8px 0'},{translate:'0 0'}],{duration:300});return}
-   bank.stars-=10;const prize=pick(fresh());bank.prizes.push(prize);saveBank();chipSync(true);lay.remove();party(1,prize,0);setTimeout(()=>{if(!document.querySelector('.prizeBook'))showPrizes()},3800)}}
- lay.querySelectorAll('i.won').forEach(i=>i.onclick=()=>{ding();if(!calm())i.animate([{rotate:'0deg',scale:'1'},{rotate:'-12deg',scale:'1.2'},{rotate:'12deg',scale:'1.2'},{rotate:'0deg',scale:'1'}],{duration:450})})}
+function showPrizes(){sound('tap');const lay=div('prizeBook',`<button class="navBtn prizeClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M6 10v10h12V10"/></svg></button><div class="prizeTop">${pic('star')}<b>${bank.stars}</b></div><div class="prizeGrid">${PRIZES.map(p=>`<i class="${bank.prizes.includes(p)?'won':''}">${pic(p)}</i>`).join('')}</div>`);
+ document.body.append(lay);lay.querySelector('.prizeClose').onclick=()=>lay.remove();lay.querySelectorAll('i.won').forEach(i=>i.onclick=()=>{ding();if(!calm())i.animate([{rotate:'0deg',scale:'1'},{rotate:'-12deg',scale:'1.2'},{rotate:'12deg',scale:'1.2'},{rotate:'0deg',scale:'1'}],{duration:450})})}
 {const big=mkChip(true);big.onclick=showPrizes;el('gameMenu').prepend(big);document.querySelector('.gameTop').append(mkChip(false));chipSync()}
 
 /* Round rewards: stars in most games; Shape Adventure and Color Splash collect what she found. */
@@ -340,7 +333,6 @@ function newRound(){
  locked=false;first=null;matched=new Set();counted=new Set();misses=0;el('gameFeedback').textContent='';
  if(game==='tree'){treeRound();return}
  if(game==='shop'){shopRound();return}
- if(game==='store'){store();return}
  if(game==='xmas'){xmasRound();return}
  let list=el('gameChoices');list.replaceChildren();list.className='gameChoices';el('gamePrompt').className='gamePrompt';
  if(game==='memory'){memory();return}
@@ -937,66 +929,6 @@ function shopCheckout(){locked=true;clearTimeout(timer);const host=SH.host,pay=h
  later(()=>{sound('correct');speak([`${n}.`,praiseLine()]);reward(pay);stars();el('gameFeedback').textContent='Great job!';
   later(()=>{host.querySelector('.cart').classList.add('away');later(()=>{host.classList.remove('co');if(gmode==='list')SH.aisle=(SH.aisle+1)%AISLES.length;newRound()},700)},2400)},1300+n*step+300)}
 
-/* ---------- Grocery Store: free-roam shopping like a real grocery app. Tap Add, the food flies to the cart and is named; check out with a card swipe and bagged groceries. ---------- */
-const CARD_SVG='<svg class="coCardImg" viewBox="0 0 150 96" aria-hidden="true"><rect x="2" y="2" width="146" height="92" rx="12" fill="#3E67C8"/><rect x="2" y="2" width="146" height="92" rx="12" fill="url(#cardg)"/><defs><linearGradient id="cardg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5B8DEF"/><stop offset="1" stop-color="#2E4FA8"/></linearGradient></defs><rect x="16" y="30" width="26" height="20" rx="4" fill="#F4CE6A"/><path d="M16 40h26M29 30v20" stroke="#B9923A" stroke-width="2"/><rect x="16" y="62" width="80" height="7" rx="3.5" fill="#ffffffcc"/><rect x="16" y="73" width="52" height="6" rx="3" fill="#ffffff88"/></svg>';
-const foodPrice=k=>{let h=0;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;return (0.49+(h%650)/100).toFixed(2)};
-let STORE=null;
-function store(){const host=el('gameChoices'),S=session;host.className='storeHost';
- el('gamePrompt').textContent='';el('gameFeedback').textContent='';el('gameProgress').textContent='';
- host.innerHTML=`<div class="storeTabs" role="tablist"></div><div class="storeList"></div>`+
-  `<div class="storeBar"><button class="storeCart" aria-label="Cart"><img class="pix" src="img/cart.webp" alt="" draggable="false"><b class="storeCount">0</b></button><span class="storeTotal">$0.00</span><button class="storePay" disabled>Check out</button></div>`;
- const tabs=host.querySelector('.storeTabs'),listEl=host.querySelector('.storeList'),cart=host.querySelector('.storeCart'),countEl=host.querySelector('.storeCount'),totalEl=host.querySelector('.storeTotal'),pay=host.querySelector('.storePay');
- STORE={aisle:0,items:[],total:0};
- const sync=()=>{countEl.textContent=STORE.items.length;totalEl.textContent='$'+STORE.total.toFixed(2);pay.disabled=!STORE.items.length;cart.classList.toggle('has',!!STORE.items.length)};
- const showAisle=i=>{STORE.aisle=i;[...tabs.children].forEach((t,j)=>t.classList.toggle('on',j===i));listEl.scrollTop=0;listEl.replaceChildren();
-  AISLES[i][3].forEach(([key,name])=>{const row=div('storeItem');
-   row.innerHTML=`<div class="siPhoto">${pic(key)}</div><div class="siInfo"><b>$${foodPrice(key)}</b><span>${name}</span><small>1 ea</small></div><button class="siAdd" aria-label="Add ${name}">Add to cart</button>`;
-   const ph=row.querySelector('.siPhoto');
-   const add=()=>{if(locked)return;const price=parseFloat(foodPrice(key));STORE.items.push({key,name,price});STORE.total+=price;sync();speak([name+'.'],true);sound('tap');
-    flyTo(ph,cart,pic(key),()=>{if(S===session){ding();}});
-    if(!calm()){cart.animate([{scale:'1'},{scale:'1.28'},{scale:'1'}],{duration:320,easing:'ease-out'});const a=row.querySelector('.siAdd');a.classList.add('added');setTimeout(()=>a.classList.remove('added'),360)}};
-   row.querySelector('.siAdd').onclick=add;ph.onclick=add;listEl.append(row)});
-  if(!calm())listEl.animate([{opacity:.35,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'})};
- AISLES.forEach((a,i)=>{const t=document.createElement('button');t.className='storeTab';t.setAttribute('role','tab');t.innerHTML=`${pic(a[1])}<span>${a[0]}</span>`;t.onclick=()=>{if(locked)return;sound('tap');showAisle(i)};tabs.append(t)});
- cart.onclick=()=>{if(STORE.items.length)speak([STORE.items.length+'.'],true)};
- pay.onclick=()=>{if(STORE.items.length&&!locked)storeCheckout()};
- showAisle(0);sync();
- lastPrompt=['Fill up your cart!'];speak(lastPrompt)}
-function storeCheckout(){const S=session,host=el('gameChoices'),items=STORE.items.slice();locked=true;
- const ov=div('storeCheckout');host.append(ov);
- ov.innerHTML=`<div class="coPay"><h3>Ready to check out?</h3><div class="coReader"><div class="coCardWrap">${CARD_SVG}</div><div class="coMachine"><div class="coSlot"></div><b class="coOk">✓</b></div></div><p class="coHint">Swipe your card to pay</p></div>`;
- speak(['Ready to check out?'],true);lastPrompt=['Ready to check out?'];
- const wrap=ov.querySelector('.coCardWrap'),ok=ov.querySelector('.coOk'),machine=ov.querySelector('.coMachine');
- const doSwipe=()=>{if(ov.dataset.done)return;ov.dataset.done=1;
-  const run=()=>{beep();if(!calm())machine.animate([{filter:'brightness(1)'},{filter:'brightness(1.5)'},{filter:'brightness(1)'}],{duration:400});
-   ok.classList.add('on');tone(880,{d:.1,g:.08});tone(1320,{d:.16,g:.07,t:.1});
-   after(()=>{if(S===session)storeBags(ov,items)},700)};
-  if(calm()){run();return}
-  wrap.animate([{transform:'translateX(-120px) rotate(-6deg)'},{transform:'translateX(0) rotate(0)'},{transform:'translateX(120px) rotate(6deg)',opacity:.2}],{duration:1100,easing:'ease-in-out'}).onfinish=run};
- wrap.onclick=doSwipe;after(doSwipe,1100)}
-function storeBags(ov,items){const S=session;ov.querySelector('.coPay').remove();
- let keys=[...new Set(items.map(i=>i.key))].slice(0,6),bagN=keys.length>3?2:1,groups=[[],[]];
- keys.forEach((k,i)=>groups[bagN===2?i%2:0].push(k));
- let bags='';for(let b=0;b<bagN;b++){const mine=groups[b];
-  const pk=mine.map((k,i)=>`<span class="bagFood" style="--i:${i};--n:${mine.length}">${pic(k)}</span>`).join('');
-  bags+=`<div class="coBag"><div class="bagTops">${pk}</div><svg class="bagSack" viewBox="0 0 120 152" aria-hidden="true"><path d="M12 44H108V140Q108 149 99 149H21Q12 149 12 140Z" fill="#E0AE6A"/><path d="M12 44H108V60H12Z" fill="#C8924E"/><rect x="10" y="38" width="100" height="12" rx="3" fill="#CF9A54"/><path d="M40 76H80V104H40Z" fill="#CC9450" opacity=".45"/><path d="M12 60H108" stroke="#B57F3E" stroke-width="2"/><circle cx="42" cy="118" r="5" fill="#8A5E2E"/><circle cx="78" cy="118" r="5" fill="#8A5E2E"/><path d="M50 130Q60 138 70 130" stroke="#8A5E2E" stroke-width="4" fill="none" stroke-linecap="round"/></svg></div>`}
- const got=Math.min(items.length,10);
- const done=div('coDone',`<div class="coBags">${bags}</div><h3>All done!</h3><div class="coStarPrize">${pic('star')}<b>+${got}</b></div>`);ov.append(done);
- speak(['All done!',praiseLine()],true);lastPrompt=['All done!'];
- bank.stars+=got;saveBank();chipSync(true);
- const bagEls=[...ov.querySelectorAll('.coBag')];
- if(calm()){speak(['All done!'],true)}
- else{fxConfetti(180);pops(10);
-  bagEls.forEach((bg,i)=>{bg.animate([{transform:'translateY(70px) scale(.5)',opacity:0},{transform:'translateY(-10px) scale(1.12,.9)',opacity:1,offset:.6},{transform:'translateY(4px) scale(.96,1.06)',offset:.8},{transform:'translateY(0) scale(1)'}],{duration:620,delay:i*150,easing:'ease-out',fill:'backwards'});
-   after(()=>{if(S!==session)return;thunk();bg.classList.add('bagRock');bg.style.setProperty('--d',(i*.3)+'s');
-    bg.querySelectorAll('.bagFood').forEach((f,j)=>{f.animate([{transform:'translateX(-50%) translateY(34px) scale(.2)',opacity:0},{transform:'translateX(-50%) translateY(-10px) scale(1.15)',opacity:1,offset:.6},{transform:'translateX(-50%) translateY(0) scale(1)'}],{duration:440,delay:j*140,easing:'cubic-bezier(.2,1.5,.4,1)',fill:'backwards'});
-     after(()=>{if(S!==session)return;note([0,4,7,12][(i*2+j)%4]||0,523);rfBurst(f,'star',9,['#FFD23F','#FF7BAC','#5BD0F0','#8FE04A','#fff'],320)},j*140+320)})},i*150+500)});
-  // register ka-ching + happy chime
-  cheer();after(()=>{bell();note(7,392);note(12,392)},200);after(()=>{tone(880,{d:.1,g:.07});tone(1320,{d:.18,g:.06,t:.1})},650);
-  const badge=done.querySelector('.coStarPrize');badge.animate([{transform:'scale(0) rotate(-20deg)',opacity:0},{transform:'scale(1.25) rotate(6deg)',offset:.6},{transform:'scale(1) rotate(0)'}],{duration:500,delay:700,easing:'cubic-bezier(.2,1.5,.4,1)',fill:'backwards'});
-  after(()=>{if(S===session)twinkle(6)},1000)}
- later(()=>{if(S!==session)return;ov.animate([{opacity:1},{opacity:0}],{duration:400}).onfinish=()=>{ov.remove();locked=false;if(STORE){STORE.items=[];STORE.total=0;const h=el('gameChoices');if(h.querySelector('.storeCount')){h.querySelector('.storeCount').textContent='0';h.querySelector('.storeTotal').textContent='$0.00';h.querySelector('.storePay').disabled=true;h.querySelector('.storeCart').classList.remove('has')}}}},4200)}
-
 /* ---------- Christmas Tree: hang ornaments anywhere, then light the star ---------- */
 const X_TIERS=[[70,210,8,95],[160,330,35,135],[280,470,55,170]],X_SLOTS=[40,102,164,226,288,350],X_GREENS=[['#1F7A4D','#258A57','#2C9A62'],['#1C6E72','#22808A','#2A949C'],['#2E7D4F','#3F9A62','#58B77C']];
 let X=null;
@@ -1061,7 +993,7 @@ function xGifts(){const st=X.st,box=st.querySelector('.xGifts'),n=[6,9,12][level
 let zooOrder=[];
 const ZOO_HOME={};Object.entries({savanna:'lion elephant giraffe zebra hippo kangaroo crocodile flamingo',ice:'penguin',farm:'pig cow horse sheep dog cat',pond:'duck frog turtle',forest:'bear bunny fox squirrel mouse raccoon'}).forEach(([h,l])=>l.split(' ').forEach(a=>ZOO_HOME[a]=h));
 function zoo(){const host=el('gameChoices');host.className='zooHost';if(!zooOrder.length)zooOrder=shuffle(ZOO);const z=zooOrder.shift();el('gameScreen').dataset.pen=ZOO_HOME[z[0]]||'jungle';const [lo,hi]=[[3,5],[5,8],[8,12]][level],n=lo+rand(hi-lo+1);let fed=0,swapping=false;
- const menu=[],bag=[];let mlast=null;for(let i=0;i<n;i++){if(!bag.length){let b=shuffle(z[1].slice());if(b[0]===mlast&&b.length>1)b.push(b.shift());bag.push(...b)}const f=bag.shift();menu.push(f);mlast=f}
+ const menu=[];for(let i=0;i<n;i++){let f;do{f=pick(z[1])}while(f===menu[i-1]);menu.push(f)}
  host.innerHTML=`<div class="pen" style="--pen:${z[2]}"><div class="zooWant"></div><button class="zooAnimal" aria-label="${z[0]}">${em(z[0])}</button></div><div class="zooPlates${n>10?' dense':''}">${'<i></i>'.repeat(n)}</div><div class="zooTray"></div>`;
  const pen=host.querySelector('.pen'),animal=host.querySelector('.zooAnimal'),want=host.querySelector('.zooWant'),plates=host.querySelector('.zooPlates').children,tray=host.querySelector('.zooTray');
  if(!calm())pen.animate([{transform:'translateX(60px)',opacity:0},{transform:'none',opacity:1}],{duration:380,easing:'ease-out'});
