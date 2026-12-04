@@ -888,3 +888,4 @@ body.inGame{overflow:hidden}
 .pzOven{position:absolute;inset:0;background:radial-gradient(circle at 50% 58%,#5a1f08cc,#180a04f2);z-index:4;pointer-events:none}
 .pzEatBtn img,.pzFeedBtn .em,.pzFeedBtn img{width:100%;height:100%;object-fit:contain}
 .t-pizza{background:linear-gradient(160deg,#FF9048,#E8522A);color:#fff;box-shadow:0 6px 0 #B23A18}
+.pzHost .washBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
