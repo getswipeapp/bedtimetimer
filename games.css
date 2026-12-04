@@ -873,9 +873,11 @@ body.inGame{overflow:hidden}
 .pzBase{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 7px 9px #0004)}
 .pzSauce,.pzCheese,.pzEat{position:absolute;inset:0;width:100%;height:100%}
 .pzTops{position:absolute;inset:0;pointer-events:none}
-.pzTop{position:absolute;width:21%;height:21%;transform:translate(-50%,-50%)}
+.pzTop{position:absolute;width:16%;height:16%;transform:translate(-50%,-50%)}
 .pzTop img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #0005)}
-.pzTray{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:12px;z-index:5;padding:0 10px}
+.pzTray{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:flex-start;gap:10px;z-index:5;padding:0 10px;overflow-x:auto;scrollbar-width:none}
+.pzTray::-webkit-scrollbar{display:none}
+.pzTray.pzCtr{justify-content:center}
 .pzTool{width:76px;height:76px;flex:none;border:4px solid #fff;border-radius:18px;background:#fff;box-shadow:0 4px 0 #0003;padding:6px;display:grid;place-items:center;min-height:0}
 .pzTool img{width:100%;height:100%;object-fit:contain}
 .pzTool.on{border-color:#FFB21F;transform:translateY(-4px);box-shadow:0 6px 0 #0003}
