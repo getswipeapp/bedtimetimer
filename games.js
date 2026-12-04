@@ -10,7 +10,7 @@ const pick=a=>a[rand(a.length)];
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ART=window.GameArt||{};
 /* em(key) draws one picture from art.js, sized by the font-size around it */
-const PICS=new Set('apple b_circle b_diamond b_heart b_oval b_rectangle b_square b_star b_triangle bacon bag bagel baguette ball ball_blue ball_gold ball_orange ball_pink ball_purple ball_red balloon balloons banana barn basket bdaycake beans bear bee bell bg_abc bg_barn bg_barn_open bg_boom bg_bubbles bg_bugs bg_carwash bg_checkout bg_count bg_draw bg_kitchen bg_memory bg_party bg_pop bg_shopfloor bg_splash bg_stage bg_table bg_tree_day bg_tree_night bg_xmas bg_xmas_night bg_zoo bg_zoo_farm bg_zoo_forest bg_zoo_ice bg_zoo_pond bg_zoo_savanna bird bk_batter bk_bowl bk_butter bk_egg bk_flour bk_milk bk_sugar blueberries bow bowl box bread broccoli brush bubblewand bucket bulb bunny burger bush butter butterfly cake candle candle_lit candy cane cardback carrot cart cat caterpillar cereal cheese cherry chest chicken chocolate cloud clownfish cocoa cookie coolsun corn cow crab cream creamcan crocodile croissant crown cucumber cupcake deer dog donut drops duck egg eggs elephant fireworks fish flamingo flower foam fox frog gem gift gingerbread giraffe grapes grocerybag h_hose h_shower h_sponge h_spray h_towel ham hammer happystar hat heart hedgehog hen hippo honey horse hose hotdog ic_abc ic_classic ic_color ic_count ic_draw ic_memory ic_number ic_shape ic_shop ic_tree ic_xmas ic_zoo icecream jar juice kangaroo kite koala ladybug lemon lettuce lilypad lion lobster lollipop match medal milk mitt monkey moon mouse mud mushroom net nut orange owl pan pan_baked pan_batter pancakes panda partyhat pasta peach peanuts pear penguin pepper picnicbasket pie pig pineapple piping pizza plaincake plate plum pond popcorn popper potato pretzel queen raccoon rainbow register rice robot rocket roller rosette rubberduck salt sandwich santahat shaker sheep shelf shootingstar shower shrimp sign smoothie snail snowflake soap sorter soup splat sponge spraybottle sprinkles squirrel star steak stocking strawberry sun sundae t_basecake t_blueberries t_cakemask t_candle t_cherry t_cookie t_cream t_flower t_heart t_lollipop t_orange t_plaincake t_star t_strawberry taco teddy tiger tomato topstar towel trophy turtle umbrella unicorn v_ambulance v_bulldozer v_bus v_crane v_dump v_excavator v_fire v_garbage v_mixer v_monster v_pickup v_police v_race v_tow v_tractor v_train van waffle wand watermelon wballoon whisk xylophone yoyo zebra'.split(' '));
+const PICS=new Set('apple b_circle b_diamond b_heart b_oval b_rectangle b_square b_star b_triangle bacon bag bagel baguette ball ball_blue ball_gold ball_orange ball_pink ball_purple ball_red balloon balloons banana barn basket bdaycake beans bear bee bell bg_abc bg_barn bg_barn_open bg_boom bg_bubbles bg_bugs bg_carwash bg_checkout bg_count bg_draw bg_kitchen bg_memory bg_party bg_pop bg_shopfloor bg_splash bg_stage bg_table bg_tree_day bg_tree_night bg_xmas bg_xmas_night bg_zoo bg_zoo_farm bg_zoo_forest bg_zoo_ice bg_zoo_pond bg_zoo_savanna bird bk_batter bk_bowl bk_butter bk_egg bk_flour bk_milk bk_sugar blueberries bow bowl box bread broccoli brush bubblewand bucket bulb bunny burger bush butter butterfly cake candle candle_lit candy cane cardback carrot cart cat caterpillar cereal cheese cherry chest chicken chocolate cloud clownfish cocoa cookie coolsun corn cow crab cream creamcan crocodile croissant crown cucumber cupcake deer dog donut drops duck egg eggs elephant fireworks fish flamingo flower foam fox frog gem gift gingerbread giraffe grapes grocerybag h_hose h_shower h_sponge h_spray h_towel ham hammer happystar hat heart hedgehog hen hippo honey horse hose hotdog ic_abc ic_classic ic_color ic_count ic_draw ic_memory ic_number ic_shape ic_shop ic_tree ic_xmas ic_zoo icecream jar juice kangaroo kite koala ladybug lemon lettuce lilypad lion lobster lollipop mac_bowl mac_cheese mac_dry mac_milk mac_pot mac_shred mac_spoon match medal milk mitt monkey moon mouse mud mushroom net nut orange owl pan pan_baked pan_batter pancakes panda partyhat pasta peach peanuts pear penguin pepper picnicbasket pie pig pineapple piping pizza plaincake plate plum pond popcorn popper potato pretzel pz_cooked pz_dough pz_mozz pz_mushroom pz_pan pz_pepperoni pz_peppers pz_sauce queen raccoon rainbow register rice robot rocket roller rosette rubberduck salt sandwich santahat shaker sheep shelf shootingstar shower shrimp sign smoothie snail snowflake soap sorter soup splat sponge spraybottle sprinkles squirrel star steak stocking strawberry sun sundae t_basecake t_blueberries t_cakemask t_candle t_cherry t_cookie t_cream t_flower t_heart t_lollipop t_orange t_plaincake t_star t_strawberry taco teddy tiger tomato topstar towel trophy turtle umbrella unicorn v_ambulance v_bulldozer v_bus v_crane v_dump v_excavator v_fire v_garbage v_mixer v_monster v_pickup v_police v_race v_tow v_tractor v_train van waffle wand watermelon wballoon whisk xylophone yoyo zebra'.split(' '));
 const em=k=>PICS.has(k)?`<img class="em pix" src="img/${k}.webp" alt="" draggable="false">`:`<svg class="em" viewBox="0 0 100 100" aria-hidden="true">${ART[k]||''}</svg>`;
 
 /* ---------- content ---------- */
@@ -82,6 +82,7 @@ const GAME_WORDS={
  cake:["Let's bake a cake! Put everything in the bowl.",'Flour!','Sugar!','Egg!','Milk!','Butter!','Now mix it all up!','Pour it in the pan.','Put it in the oven.','Ding! Take it out.',"Let's decorate the cake!",'Spread the frosting all over the cake!','Hooray!','Now eat the cake!','Happy birthday!','Blow out the candles.','Yummy! Tap the cake to eat it!','All gone!','Yum yum!','Thank you!',...['dog','cat','bunny','bear','monkey','pig','elephant','hippo'].flatMap(a=>[`Feed the ${a}! Tap the cake.`,`Feed the ${a}!`]),...N20.slice(0,10),...praise],
  splash:[...SPL_C.map(c=>`Can you find the color ${c}?`),...N20.slice(0,10).map(n=>`Can you find number ${n.slice(0,-1)}?`),...N20.slice(0,10),...praise],
  shape:['Tap a shape to hear its name.',...shapes.map(x=>`Can you find the ${x}?`),...shapes.map(x=>`A ${x}.`),...praise],
+ pizza:['Spoon on the sauce!','Sprinkle the cheese!','Add your toppings!','Into the oven!',"Yum! Eat it, or feed your friend.",'Tap the pizza to eat it!','All gone!','Yummy!','Yum yum!','Thank you!','pepperoni.','pepper.','mushroom.',...['dog','cat','bunny','bear','monkey','pig','elephant','hippo'].map(a=>`Feed the ${a}! Tap the pizza.`),...['dog','cat','bunny','bear','monkey','pig','elephant','hippo'].map(a=>`Feed the ${a}!`),...praise],
  store:['Fill up your cart!','Ready to check out?','All done!',...ALLFOOD.map(f=>f.say),...praise],
  memory:['Find two pictures that match.',...ANIMALS.map(a=>a.say),...ALLFOOD.map(f=>f.say),...praise]
 };
@@ -109,6 +110,7 @@ const GAMES={
  memory:{name:'Memory Match',levels:['Pick the cards in the game']},
  draw:{name:'Drawing Pad'},
  store:{name:'Grocery Store'},
+ pizza:{name:'Make Pizza'},
  pop:{name:'Balloon Pop',fun:1,fx:'Balloon pop'},bubbles:{name:'Bubble Pop',fun:1,fx:'Bubble pop'},boom:{name:'Fireworks',fun:1},bugs:{name:'Bug Garden',fun:1}
 };
 const ICON={shape:'sorter',wash:'sponge',cake:'bdaycake',barn:'barn',splash:'ic_color',pop:'balloons',bubbles:'bubblewand',boom:'fireworks',bugs:'butterfly'};
@@ -146,6 +148,7 @@ function art(g){
  if(g==='xmas')return svg('<rect x="44" y="80" width="12" height="14" fill="#7A4B2C"/><path d="M50 12 84 82H16Z" fill="#1F7A4D"/><path d="M50 12 72 50H28Z" fill="#2C9A62"/><circle cx="40" cy="62" r="6" fill="#E8453C"/><circle cx="60" cy="70" r="6" fill="#FFC93C"/><circle cx="52" cy="42" r="5" fill="#3F7FE8"/><path d="M50 2 53 10 61 10 55 15 57 23 50 18 43 23 45 15 39 10 47 10Z" fill="#FFD93B"/>');
  if(g==='classic')return apple();
  if(g==='tree')return svg('<rect x="43" y="56" width="14" height="38" rx="4" fill="#7A4B2C"/><circle cx="50" cy="40" r="34" fill="#2F8F6B"/><circle cx="34" cy="30" r="16" fill="#3AA57C"/><circle cx="64" cy="46" r="18" fill="#3AA57C"/><circle cx="36" cy="34" r="8" fill="#E8505B"/><circle cx="62" cy="28" r="8" fill="#FF9F2E"/><circle cx="54" cy="54" r="8" fill="#FFD93B"/><circle cx="88" cy="12" r="8" fill="#FFD86B"/>');
+ if(g==='pizza')return `<div class="tileEm" style="font-size:58px">${em('pizza')}</div>`;
  if(g==='store')return `<div class="tileEm storeEm">${em('grocerybag')}${em('apple')}${em('bread')}</div>`;
  if(g==='shop')return `<div class="tileEm cartEm">${em('banana')}${em('cheese')}${em('cupcake')}<svg viewBox="0 0 340 150" aria-hidden="true">${CART_SVG}</svg></div>`;
  if(g==='draw')return svg('<rect x="12" y="12" width="76" height="76" rx="13" fill="white"/><path d="M23 65Q40 14 55 54T78 32" fill="none" stroke="#c66aff" stroke-width="8" stroke-linecap="round"/><path d="M69 13 74 25 87 26 77 34 80 47 69 40 58 47 61 34 51 26 64 25Z" fill="#ffcc49"/>');
@@ -341,6 +344,7 @@ function newRound(){
  if(game==='tree'){treeRound();return}
  if(game==='shop'){shopRound();return}
  if(game==='store'){store();return}
+ if(game==='pizza'){pizza();return}
  if(game==='xmas'){xmasRound();return}
  let list=el('gameChoices');list.replaceChildren();list.className='gameChoices';el('gamePrompt').className='gamePrompt';
  if(game==='memory'){memory();return}
@@ -998,6 +1002,72 @@ function storeBags(ov,items){const S=session;ov.querySelector('.coPay').remove()
   const badge=done.querySelector('.coStarPrize');badge.animate([{transform:'scale(0) rotate(-20deg)',opacity:0},{transform:'scale(1.25) rotate(6deg)',offset:.6},{transform:'scale(1) rotate(0)'}],{duration:500,delay:700,easing:'cubic-bezier(.2,1.5,.4,1)',fill:'backwards'});
   after(()=>{if(S===session)twinkle(6)},1000)}
  later(()=>{if(S!==session)return;ov.animate([{opacity:1},{opacity:0}],{duration:400}).onfinish=()=>{ov.remove();locked=false;if(STORE){STORE.items=[];STORE.total=0;const h=el('gameChoices');if(h.querySelector('.storeCount')){h.querySelector('.storeCount').textContent='0';h.querySelector('.storeTotal').textContent='$0.00';h.querySelector('.storePay').disabled=true;h.querySelector('.storeCart').classList.remove('has')}}}},4200)}
+
+/* ---------- Pizza: spoon the sauce, sprinkle cheese, pile on toppings, bake it, then eat it or feed a friend. Each step has back/next arrows. ---------- */
+const PZ_TOP=[['pepperoni','pz_pepperoni'],['pepper','pz_peppers'],['mushroom','pz_mushroom']];
+const PZ_CHEESE=[['Mozzarella','#F6ECC6','#E7D59B'],['Cheddar','#F4A63A','#DB8A1E']];
+function pizza(){
+ const host=el('gameChoices'),S=session;host.className='pzHost';el('gamePrompt').textContent='';el('gameFeedback').textContent='';el('gameProgress').textContent='';
+ host.innerHTML=`<img class="washBg" src="img/bg_kitchen.webp" alt="" draggable="false">`+
+  `<div class="pzArea"><div class="pzPizza"><img class="pzBase" src="img/pz_dough.webp" alt="" draggable="false"><canvas class="pzSauce" width="520" height="520"></canvas><canvas class="pzCheese" width="520" height="520"></canvas><canvas class="pzEat" width="520" height="520" hidden></canvas><div class="pzTops"></div></div></div>`+
+  `<div class="pzTray"></div>`+
+  `<button class="pzNav pzBack" aria-label="Go back">‹</button><button class="pzNav pzNext" aria-label="Next step">›</button>`+
+  `<button class="cakeLight pzEatBtn" aria-label="Eat it" hidden></button><button class="cakeLight cakeFeed pzFeedBtn" aria-label="Feed a friend" hidden></button>`;
+ const pizza=host.querySelector('.pzPizza'),base=host.querySelector('.pzBase'),sauceCv=host.querySelector('.pzSauce'),sc=sauceCv.getContext('2d'),cheeseCv=host.querySelector('.pzCheese'),cc=cheeseCv.getContext('2d'),eatCv=host.querySelector('.pzEat'),topsEl=pizza.querySelector('.pzTops'),tray=host.querySelector('.pzTray'),back=host.querySelector('.pzBack'),next=host.querySelector('.pzNext'),eatBtn=host.querySelector('.pzEatBtn'),feedBtn=host.querySelector('.pzFeedBtn');
+ const friend=pick(['dog','cat','bunny','bear','monkey','pig','elephant','hippo']);feedBtn.innerHTML=em(friend);eatBtn.innerHTML=pic('pz_cooked');
+ let phase='sauce',cheeseType=0,topSel=0,down=false,lastX=-9,lastY=-9,sauceN=0,cheeseN=0,feedAnimal=null,friendEl=null,ecells=null,etotal=0,lastBite=0;
+ const CX=260,CY=260,RAD=238,inside=(x,y)=>Math.hypot(x-CX,y-CY)<=RAD;
+ sc.save();sc.beginPath();sc.arc(CX,CY,RAD,0,7);sc.clip();     /* paint only lands on the dough */
+ cc.save();cc.beginPath();cc.arc(CX,CY,RAD,0,7);cc.clip();
+ const pt=e=>{const r=pizza.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*520,y:(e.clientY-r.top)/r.height*520,gx:e.clientX,gy:e.clientY}};
+ const say=t=>{speak([t],true);lastPrompt=[t]};
+ function paintSauce(x,y){if(!inside(x,y))return;const g=sc.createRadialGradient(x-10,y-10,4,x,y,44);g.addColorStop(0,'#E8412A');g.addColorStop(.7,'#CE2C1C');g.addColorStop(1,'#B5230F');sc.fillStyle=g;sc.beginPath();sc.arc(x,y,42,0,7);sc.fill();sc.fillStyle='#ffffff22';sc.beginPath();sc.arc(x-14,y-14,12,0,7);sc.fill();sauceN++}
+ function sprinkle(x,y){const[,a,b]=PZ_CHEESE[cheeseType];for(let i=0;i<5;i++){const ox=x+(Math.random()-.5)*46,oy=y+(Math.random()-.5)*46;if(!inside(ox,oy))continue;cc.save();cc.translate(ox,oy);cc.rotate(Math.random()*6.28);cc.fillStyle=i%2?a:b;cc.beginPath();const w=5+Math.random()*4,h=15+Math.random()*10;if(cc.roundRect)cc.roundRect(-w/2,-h/2,w,h,w/2);else cc.rect(-w/2,-h/2,w,h);cc.fill();cc.restore();cheeseN++}}
+ function placeTop(x,y){if(!inside(x,y))return;const[name,key]=PZ_TOP[topSel],s=document.createElement('span');s.className='pzTop';s.dataset.name=name;s.style.left=(x/520*100)+'%';s.style.top=(y/520*100)+'%';s.innerHTML=pic(key);topsEl.append(s);if(!calm())s.animate([{transform:'translate(-50%,-50%) scale(0) rotate(-20deg)'},{transform:'translate(-50%,-50%) scale(1.15) rotate(5deg)',offset:.7},{transform:'translate(-50%,-50%) scale(1)'}],{duration:300,easing:'cubic-bezier(.2,1.5,.4,1)'});thunk();speak([name+'.'],true)}
+ const trayFor=()=>{tray.replaceChildren();
+  if(phase==='sauce'){const b=document.createElement('button');b.className='pzTool pzSpoon on';b.setAttribute('aria-label','Sauce spoon');b.innerHTML=pic('pz_sauce');tray.append(b)}
+  else if(phase==='cheese'){PZ_CHEESE.forEach(([nm,a],i)=>{const b=document.createElement('button');b.className='pzTool pzCheeseBtn'+(i===cheeseType?' on':'');b.style.setProperty('--c',a);b.setAttribute('aria-label',nm);b.innerHTML=pic(i?'mac_shred':'pz_mozz');b.onclick=()=>{cheeseType=i;[...tray.children].forEach((x,j)=>x.classList.toggle('on',j===i));sound('tap')};tray.append(b)})}
+  else if(phase==='top'){PZ_TOP.forEach(([nm,key],i)=>{const b=document.createElement('button');b.className='pzTool pzTopBtn'+(i===topSel?' on':'');b.setAttribute('aria-label',nm);b.innerHTML=pic(key);b.onclick=()=>{topSel=i;[...tray.children].forEach((x,j)=>x.classList.toggle('on',j===i));sound('tap');speak([nm+'.'],true)};tray.append(b)})}};
+ const PR={sauce:"Spoon on the sauce!",cheese:"Sprinkle the cheese!",top:"Add your toppings!"};
+ function setPhase(ph){phase=ph;back.hidden=ph==='sauce';next.hidden=false;tray.hidden=false;trayFor();say(PR[ph]||'');}
+ function bake(){phase='bake';tray.hidden=true;back.hidden=true;next.hidden=true;
+  whoosh();if(!calm())pizza.animate([{transform:'scale(1)'},{transform:'translateY(40px) scale(.82)'}],{duration:500,fill:'forwards',easing:'ease-in'});
+  const dim=div('pzOven');host.append(dim);if(!calm())dim.animate([{opacity:0},{opacity:1}],{duration:400,fill:'forwards'});
+  say('Into the oven!');noise(1.4,{type:'lowpass',f:200,fto:120,g:.05});
+  after(()=>{if(S!==session)return;base.src='img/pz_cooked.webp';sauceCv.style.transition=cheeseCv.style.transition='opacity .6s';sauceCv.style.opacity=cheeseCv.style.opacity=0;ding();twinkle(8);
+   [...topsEl.children].forEach(t=>{if(!calm())t.animate([{filter:'brightness(1.2)'},{filter:'brightness(1)'}],{duration:500})});
+   dim.animate([{opacity:1},{opacity:0}],{duration:600,fill:'forwards'}).onfinish=()=>dim.remove();
+   if(!calm())pizza.animate([{transform:'translateY(40px) scale(.82)'},{transform:'scale(1.05)',offset:.7},{transform:'scale(1)'}],{duration:600,fill:'forwards'});
+   after(()=>{if(S===session)finish()},800)},2000)}
+ function finish(){phase='done';eatBtn.hidden=false;feedBtn.hidden=false;if(!calm()){fxConfetti(120);pops(8)}sfx('clap',{g:.5})||cheer();stars();say("Yum! Eat it, or feed your friend.")}
+ function startEat(feed){if(phase!=='done')return;phase='eat';feedAnimal=feed||null;eatBtn.hidden=true;feedBtn.hidden=true;
+  const E=eatCv.getContext('2d');E.clearRect(0,0,520,520);E.save();E.beginPath();E.arc(CX,CY,RAD+6,0,7);E.clip();try{E.drawImage(base,0,0,520,520)}catch{}
+  [...topsEl.children].forEach(t=>{const im=t.querySelector('img'),pr=pizza.getBoundingClientRect(),r=im.getBoundingClientRect();try{E.drawImage(im,(r.left-pr.left)/pr.width*520,(r.top-pr.top)/pr.height*520,r.width/pr.width*520,r.height/pr.height*520)}catch{}});E.restore();
+  topsEl.replaceChildren();base.style.visibility='hidden';eatCv.hidden=false;
+  const d=E.getImageData(0,0,520,520).data;ecells=new Set();for(let y=0;y<20;y++)for(let x=0;x<20;x++){const cx=x*26+13,cy=y*26+13;if(inside(cx,cy)&&d[(cy*520+cx)*4+3]>120)ecells.add(y*20+x)}etotal=ecells.size||1;
+  if(feedAnimal){friendEl=div('cakeFriend',em(feedAnimal));host.append(friendEl);if(!calm())friendEl.animate([{transform:'translateX(120px) scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'ease-out'});animalSnd(feedAnimal,.5);say(`Feed the ${feedAnimal}! Tap the pizza.`)}
+  else say('Tap the pizza to eat it!')}
+ function bite(gx,gy){if(phase!=='eat')return;const now=Date.now();if(now-lastBite<180)return;const r=pizza.getBoundingClientRect(),E=eatCv.getContext('2d');let x=(gx-r.left)/r.width*520,y=(gy-r.top)/r.height*520,best=null,bd=1e9;
+  for(const id of ecells){const d=Math.hypot((id%20)*26+13-x,((id/20)|0)*26+13-y);if(d<bd){bd=d;best=id}}if(best===null||bd>150)return;if(bd>50){x=(best%20)*26+13;y=((best/20)|0)*26+13}lastBite=now;
+  E.globalCompositeOperation='destination-out';E.beginPath();E.arc(x,y,62,0,7);E.fill();E.globalCompositeOperation='source-over';
+  for(const id of [...ecells])if(Math.hypot((id%20)*26+13-x,((id/20)|0)*26+13-y)<70)ecells.delete(id);
+  chew();wobble(pizza,.03);if(feedAnimal&&friendEl)wobble(friendEl,.1);
+  if(!calm()){const sx=r.left+x/520*r.width,sy=r.top+y/520*r.height;let tx=0,ty=0,aim=false;if(feedAnimal&&friendEl){const fr=friendEl.getBoundingClientRect();tx=fr.left+fr.width/2;ty=fr.top+fr.height/2;aim=true}for(let i=0;i<8;i++){const vx=aim?(tx-sx)*1.7+(Math.random()-.5)*120:(Math.random()-.5)*320,vy=aim?(ty-sy)*1.7-Math.random()*80:-120-Math.random()*200;rfAdd({kind:'conf',x:sx,y:sy,vx,vy,g:aim?260:1250,drag:.4,life:.8,size:5+Math.random()*4,color:['#E8412A','#F6ECC6','#F4A63A','#C9971F'][i%4]})}}
+  if(ecells.size<=etotal*.12){phase='over';eatCv.style.transition='opacity .35s';eatCv.style.opacity=0;
+   after(()=>{if(S!==session)return;if(feedAnimal&&friendEl){animalSnd(feedAnimal);if(!calm()){friendEl.animate([{transform:'translateY(0)'},{transform:'translateY(-26px)'},{transform:'translateY(0)'},{transform:'translateY(-12px)'},{transform:'translateY(0)'}],{duration:800});fxConfetti(90)}success(friendEl,['Yum yum!','Thank you!'],3400)}else{sfx('giggle',{g:.6});if(!calm())fxConfetti(90);success(pizza,['All gone!','Yummy!'],3400)}},400)}}
+ back.onclick=()=>{if(locked)return;sound('tap');if(phase==='cheese')setPhase('sauce');else if(phase==='top')setPhase('cheese')};
+ next.onclick=()=>{if(locked)return;sound('tap');if(phase==='sauce')setPhase('cheese');else if(phase==='cheese')setPhase('top');else if(phase==='top')bake()};
+ eatBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();startEat()});
+ feedBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();startEat(friend)});
+ pizza.addEventListener('pointerdown',e=>{if(phase==='bake'||phase==='done'||phase==='over')return;e.preventDefault();try{pizza.setPointerCapture(e.pointerId)}catch{}down=true;const p=pt(e);lastX=p.x;lastY=p.y;
+  if(phase==='sauce')paintSauce(p.x,p.y);else if(phase==='cheese')sprinkle(p.x,p.y);else if(phase==='top')placeTop(p.x,p.y);else if(phase==='eat')bite(p.gx,p.gy)});
+ pizza.addEventListener('pointermove',e=>{if(!down)return;const p=pt(e);
+  if(phase==='sauce'){let d=Math.hypot(p.x-lastX,p.y-lastY);const st=Math.max(1,Math.floor(d/20));for(let i=1;i<=st;i++)paintSauce(lastX+(p.x-lastX)*i/st,lastY+(p.y-lastY)*i/st);noise(.05,{f:300,fto:200,g:.03})}
+  else if(phase==='cheese'){if(Math.hypot(p.x-lastX,p.y-lastY)>14){sprinkle(p.x,p.y)}}
+  else if(phase==='eat')bite(p.gx,p.gy);lastX=p.x;lastY=p.y});
+ pizza.addEventListener('pointerup',e=>{down=false;try{pizza.releasePointerCapture(e.pointerId)}catch{}});
+ pizza.addEventListener('pointercancel',()=>{down=false});
+ setPhase('sauce');lastPrompt=[PR.sauce];speak(lastPrompt)}
 
 /* ---------- Christmas Tree: hang ornaments anywhere, then light the star ---------- */
 const X_TIERS=[[70,210,8,95],[160,330,35,135],[280,470,55,170]],X_SLOTS=[40,102,164,226,288,350],X_GREENS=[['#1F7A4D','#258A57','#2C9A62'],['#1C6E72','#22808A','#2A949C'],['#2E7D4F','#3F9A62','#58B77C']];
