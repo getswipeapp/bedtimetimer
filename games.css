@@ -774,9 +774,6 @@ body.inGame{overflow:hidden}
 .bearAsk .slots i.full{border-color:#0000}.bearAsk .slots i .em{width:30px;height:30px}
 #gameScreen[data-game=draw]{background:#E9DCC0}
 .drawHand{left:0;top:0;will-change:translate}
-.drawWrap{margin-top:12px}
-.drawWrap::before{content:'';position:absolute;left:10px;right:10px;top:-13px;height:30px;z-index:2;pointer-events:none;background:linear-gradient(90deg,#0000 12px,#7E8794 12px 15px,#D5DAE1 15px 19px,#7E8794 19px 22px,#0000 22px) 0 0/34px 30px repeat-x}
-.drawWrap::after{content:'';position:absolute;left:10px;right:10px;top:10px;height:12px;z-index:1;pointer-events:none;background:radial-gradient(circle at 17px 6px,#CFC6B0 0 5px,#0000 6px) 0 0/34px 12px repeat-x}
 .bearAsk{top:74px}
 
 /* v8.1 coloring pages */
