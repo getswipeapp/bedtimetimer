@@ -947,10 +947,9 @@ body.inGame{overflow:hidden}
 .mcStream::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(180deg,#fff0 0 14px,#ffffff80 14px 20px);animation:mcFlow .25s linear infinite}
 @keyframes mcFlow{to{background-position:0 20px}}
 .mcDrain{pointer-events:none!important;border-radius:50%;opacity:0;transition:opacity .3s}
-.mcDrain.on{opacity:1;background:conic-gradient(from 0deg,#6fc2f300,#9ddbffcc,#6fc2f300 30%,#9ddbffcc 50%,#6fc2f300 65%,#9ddbffcc 85%,#6fc2f300);animation:mcSpin .6s linear infinite;-webkit-mask:radial-gradient(circle,#0000 22%,#000 26%);mask:radial-gradient(circle,#0000 22%,#000 26%)}
+.mcDrain.on{opacity:1;background:radial-gradient(circle,#0000 18%,#9fdcffcc 22%,#c9efffb0 45%,#9fdcff66 62%,#0000 70%);animation:mcPuddle .5s ease-in-out infinite alternate}
 @keyframes mcSpin{to{rotate:360deg}}
-.mcOutflow{pointer-events:none!important;opacity:0;transition:opacity .25s;z-index:4;translate:0 -50%;rotate:37deg;transform-origin:0 50%;border-radius:30% 50% 50% 30%/50%;background:linear-gradient(180deg,#3E9FE0,#C9EDFF 45%,#3E9FE0);overflow:hidden;box-shadow:0 0 0 2px #1F5E8Acc,0 0 8px #fff9}
-.mcOutflow::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,#fff0 0 10px,#ffffff90 10px 15px);animation:mcFlowX .2s linear infinite}
+.mcOutflow{pointer-events:none!important;opacity:0;transition:opacity .25s;z-index:4;translate:0 -50%;rotate:37deg;transform-origin:0 50%;border-radius:30% 50% 50% 30%/50%;background:linear-gradient(180deg,#2F8FD6,#BFE8FF 40%,#E9F8FF 55%,#2F8FD6);overflow:hidden;box-shadow:0 0 0 2.5px #1F5E8A,0 0 10px #fff}
 .mcOutflow.on{opacity:1}
 @keyframes mcFlowX{to{background-position:15px 0}}
 /* stove knobs and gas flames */
@@ -971,16 +970,25 @@ body.inGame{overflow:hidden}
 .mcSteamPuff{position:absolute;border-radius:50%;background:radial-gradient(circle,#fffffff2,#ffffff80 45%,#fff0 70%);pointer-events:none!important;z-index:6;filter:blur(2px)}
 /* tools resting on the stove */
 .mcTool{z-index:5;touch-action:none;filter:drop-shadow(0 6px 6px #0006);transition:scale .15s}
+.mcTool:not(.lift){translate:-50% -100%}
+.mcTool.hint:not(.lift){animation:mcToolHint 1.4s ease-in-out infinite}
+@keyframes mcToolHint{0%,100%{scale:1}50%{scale:1.1}}
 .mcTool img{width:100%;height:auto;display:block;pointer-events:none}
-.mcTool.lift{scale:1.12;translate:-50% -85%}
+.mcTool.lift{scale:1.1;translate:-50% -85%;z-index:8}
+.mcTool.lift[data-k=stir],.mcTool.lift[data-k=mix]{translate:-70% -22.6%;transform-origin:70% 22.6%;scale:1.2}
+.mcTool.lift[data-k=cheese]{scale:.55;translate:-50% -95%}
+.mcTool.lift[data-k=salt]{translate:-50% -125%}
+.mcTool.lift[data-k=milk]{translate:calc(-50% - 44px) calc(-50% - 52px)}
+.mcTool.lift[data-k=pasta]{translate:-70% -100%}
 .mcTool[data-k=pasta]{aspect-ratio:1}
 .mcTool[data-k=pasta] img{position:absolute;left:0;bottom:0}
 .mcTool[data-k=pasta] .mcDry{left:12%;width:76%;bottom:44%;transform-origin:50% 100%;transition:transform .2s}
-.mcTool[data-k=stir],.mcTool[data-k=mix]{rotate:20deg}
 /* table: front pot, bowl, friends on the chairs */
 .mcTPot{touch-action:none;transition:opacity .5s;z-index:3}
-.mcTPot img{width:100%;display:block;filter:drop-shadow(0 8px 6px #0005)}
-.mcTPot b{position:absolute;left:15.5%;top:4%;width:64%;height:28%;border-radius:50%;background:radial-gradient(ellipse at 45% 40%,#FFC34A,#F0A024 55%,#D9860F);box-shadow:inset 0 3px 0 #ffe08a,inset 0 -4px 6px #b0690b;transition:transform .3s;transform-origin:50% 70%}
+.mcTPot>img{width:100%;display:block;filter:drop-shadow(0 8px 6px #0005)}
+.mcTPot>img:last-child{position:absolute;left:0;top:0;filter:none}
+.mcPotClip{position:absolute;inset:0;clip-path:ellipse(32.6% 14.7% at 47.5% 16.7%)}
+.mcPotFill{position:absolute;left:13.1%;top:-12.8%;width:68.8%;height:79.3%;transition:transform .35s ease}
 .mcTPot.hint,.mcBowl.hint{animation:mcBounce 1.2s ease-in-out infinite}
 @keyframes mcBounce{0%,100%{scale:1}50%{scale:1.05}}
 .mcBowl{aspect-ratio:1;touch-action:none;z-index:3;transition:left .5s ease,top .5s ease,width .5s ease;filter:drop-shadow(0 8px 6px #0005)}
@@ -1009,3 +1017,20 @@ body.inGame{overflow:hidden}
 .pzBg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
 .pzHost,.macHost{touch-action:none}
 .pzIng,.pzPizza{touch-action:none}
+
+/* v10.7 mac & cheese: falling bits, milk stream, sink splashes, feeding */
+.mcMilkStream{position:fixed;left:0;top:0;width:13px;height:46px;margin-left:-6px;rotate:-18deg;transform-origin:50% 0;border-radius:7px;background:linear-gradient(90deg,#e4ddcc,#fff 40%,#f2ede0);box-shadow:0 0 0 2px #0002;display:none;z-index:41;pointer-events:none;overflow:hidden}
+.mcMilkStream.on{display:block}
+.mcMilkStream::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(180deg,#fff0 0 9px,#e9e2d2 9px 12px);animation:mcFlow .25s linear infinite}
+.mcGrain{position:fixed;left:0;top:0;width:5px;height:5px;border-radius:1px;background:#fff;box-shadow:0 0 0 1.5px #556a;z-index:42;pointer-events:none}
+.mcShredFall{position:fixed;left:0;top:0;width:4px;height:13px;border-radius:2px;background:#FFB52E;box-shadow:0 0 0 1px #B86E0E;z-index:42;pointer-events:none}
+.mcNoodleFall{position:fixed;left:0;top:0;width:13px;height:13px;margin:-6px;border-radius:50%;border:4px solid #F3D36A;border-left-color:transparent;border-bottom-color:transparent;filter:drop-shadow(0 0 1px #8E6418);z-index:42;pointer-events:none}
+.mcDrop{border-radius:50%;background:#cdeeff;box-shadow:0 0 0 1px #3E9FE0;pointer-events:none!important;z-index:5}
+.mcOutflow i{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#fff0 0 10px,#ffffffa0 10px 16px);animation:mcFlowX .18s linear infinite}
+.mcPot.hint svg{animation:mcPotHint 1.1s ease-in-out infinite}
+@keyframes mcPotHint{0%,100%{filter:drop-shadow(0 6px 6px #0006)}50%{filter:drop-shadow(0 6px 6px #0006) drop-shadow(0 0 14px #fff)}}
+.mcHeart{color:#ff4f7b;font:900 34px/1 system-ui,sans-serif;text-shadow:0 2px 0 #0003;pointer-events:none!important;z-index:6}
+.mcSeat.hint img{animation:mcAsk 2.6s ease-in-out infinite}
+.mcSeat.hint+.mcSeat.hint img{animation-delay:1.3s}
+@keyframes mcAsk{0%,70%,100%{transform:none}80%{transform:translateY(-6%) rotate(-5deg)}90%{transform:translateY(-3%) rotate(5deg)}}
+@keyframes mcPuddle{from{scale:1}to{scale:1.08}}
