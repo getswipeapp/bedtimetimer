@@ -1041,11 +1041,11 @@ function pizza(){
  /* ----- bake: slide into the oven ----- */
  bakeBtn.onclick=()=>{if(phase!=='build')return;phase='oven';held=null;railL.hidden=railR.hidden=true;bakeBtn.hidden=true;sound('tap');
   bg.src='img/pz_oven.webp';say('Into the oven!');whoosh();
-  const go=pizza.animate([{transform:'translate(0,0) scale(1) rotate(0)'},{transform:'translate(-2%,-44%) scale(.46) rotate(0)'}],{duration:850,fill:'forwards',easing:'ease-in'});
+  const go=pizza.animate([{transform:'translate(0,0) scale(1) rotate(0)'},{transform:'translate(0,10%) scale(.56) rotate(0)'}],{duration:850,fill:'forwards',easing:'ease-in'});
   const fin=()=>{const dim=div('pzOven');wrap.append(dim);if(!calm())dim.animate([{opacity:0},{opacity:1}],{duration:400,fill:'forwards'});noise(1.6,{type:'lowpass',f:200,fto:120,g:.05});
    after(()=>{if(S!==session)return;base.src='img/pz_cooked.webp';sauceCv.style.transition=cheeseCv.style.transition='opacity .6s';sauceCv.style.opacity=cheeseCv.style.opacity=0;ding();twinkle(8);
     dim.animate([{opacity:1},{opacity:0}],{duration:500,fill:'forwards'}).onfinish=()=>dim.remove();
-    pizza.animate([{transform:'translate(-2%,-44%) scale(.46) rotate(0)'},{transform:'translate(0,0) scale(1) rotate(0)'}],{duration:800,fill:'forwards',easing:'ease-out'}).onfinish=()=>{if(S===session)toCounter()}},1700)};
+    pizza.animate([{transform:'translate(0,10%) scale(.56) rotate(0)'},{transform:'translate(0,0) scale(1) rotate(0)'}],{duration:800,fill:'forwards',easing:'ease-out'}).onfinish=()=>{if(S===session)toCounter()}},1700)};
   if(calm())fin();else go.onfinish=fin};
  /* ----- counter: cut into slices, eat or feed ----- */
  function toCounter(){phase='cut';bg.src='img/pz_counter.webp';pizza.style.transition='transform .5s';pizza.style.transform='translateY(-12%) scale(.86)';
