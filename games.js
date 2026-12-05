@@ -82,8 +82,8 @@ const GAME_WORDS={
  cake:["Let's bake a cake! Put everything in the bowl.",'Flour!','Sugar!','Egg!','Milk!','Butter!','Now mix it all up!','Pour it in the pan.','Put it in the oven.','Ding! Take it out.',"Let's decorate the cake!",'Spread the frosting all over the cake!','Hooray!','Now eat the cake!','Happy birthday!','Blow out the candles.','Yummy! Tap the cake to eat it!','All gone!','Yum yum!','Thank you!',...['dog','cat','bunny','bear','monkey','pig','elephant','hippo'].flatMap(a=>[`Feed the ${a}! Tap the cake.`,`Feed the ${a}!`]),...N20.slice(0,10),...praise],
  splash:[...SPL_C.map(c=>`Can you find the color ${c}?`),...N20.slice(0,10).map(n=>`Can you find number ${n.slice(0,-1)}?`),...N20.slice(0,10),...praise],
  shape:['Tap a shape to hear its name.',...shapes.map(x=>`Can you find the ${x}?`),...shapes.map(x=>`A ${x}.`),...praise],
- mac:['Fill the pot with water!','Turn on the stove to boil!','Add a little salt!','Pour in the pasta!','Stir it up!','Pour out the water!','Add the cheese!','Mix it all up!','Scoop it into the bowl!','Eat it, or feed your friend!','Eat it, or drag it to your friend!',...['dog','cat','bunny','bear','monkey','pig','elephant','hippo'].map(a=>`Feed the ${a}!`),...praise],
- pizza:['Make a pizza! Drag on the sauce.','Spoon on the sauce!','Sprinkle the cheese!','Into the oven!','Tap the pizza to cut it!','Eat a slice, or drag one to a friend!','pepperoni.','olive.','sausage.','bacon.','pineapple.','basil.','onion.','ham.','pepper.','mushroom.','jalapeno.','tomato.',...praise],
+ mac:["Let's make mac and cheese! Tap the pot.",'Turn on the water!','The pot is full!','Turn on the stove!','Now wait for the bubbles!',"It's boiling!",'Shake in some salt!','Just a little salt!','Pour in the noodles!','Stir the noodles!','The noodles are soft!','Pour out the water!','All the water is gone!','Pour in the milk!','Sprinkle in the cheese!','Lots of cheese!','Mix it all up!','So cheesy!','Scoop it into the bowl!','Yum! Ready to eat!','Eat it, or feed your friends!',...praise],
+ pizza:['Tap the sauce, then spread it with the spoon!','Tap the sauce bowl to get the spoon!','Spoon on the sauce!','Sprinkle the cheese!','Add as many toppings as you want!','Into the oven!','Yum, it smells so good!','Tap the pizza to cut it!','Eat a slice, or drag one to a friend!','pepperoni.','olive.','sausage.','bacon.','pineapple.','basil.','onion.','ham.','pepper.','mushroom.','jalapeno.','tomato.',...praise],
  store:['Fill up your cart!','Ready to check out?','All done!',...ALLFOOD.map(f=>f.say),...praise],
  memory:['Find two pictures that match.',...ANIMALS.map(a=>a.say),...ALLFOOD.map(f=>f.say),...praise]
 };
@@ -1007,66 +1007,141 @@ function storeBags(ov,items){const S=session;ov.querySelector('.coPay').remove()
   after(()=>{if(S===session)twinkle(6)},1000)}
  later(()=>{if(S!==session)return;ov.animate([{opacity:1},{opacity:0}],{duration:400}).onfinish=()=>{ov.remove();locked=false;if(STORE){STORE.items=[];STORE.total=0;const h=el('gameChoices');if(h.querySelector('.storeCount')){h.querySelector('.storeCount').textContent='0';h.querySelector('.storeTotal').textContent='$0.00';h.querySelector('.storePay').disabled=true;h.querySelector('.storeCart').classList.remove('has')}}}},4200)}
 
-/* ---------- Pizza: build it on the table, slide it into the oven, then cut and eat it (or feed your friends) at the counter. ---------- */
+/* ---------- Pizza: build it on the table (sauce + cheese come from the bowls on the table, toppings on page 2), slide it into the brick oven on a peel, then cut and eat it (or feed your friends) at the counter. ---------- */
 const PZ_TOP=[['pepperoni','tp_pepperoni'],['sausage','tp_sausage'],['pepper','pz_peppers'],['mushroom','pz_mushroom'],['onion','tp_onion'],['ham','tp_ham'],['olive','tp_olive'],['bacon','tp_bacon'],['pineapple','tp_pineapple'],['basil','tp_basil'],['jalapeno','tp_jalapeno'],['tomato','tp_tomato']];
-const PZ_CHEESE=[['mozzarella','pz_mozz','#F6ECC6','#E7D59B'],['cheddar','mac_shred','#F4A63A','#DB8A1E']];
-const PZ_P1L=[['sauce','pz_sauce']];
-const PZ_P1R=[['cheese0','pz_mozz'],['cheese1','mac_shred']];
 const PZ_P2L=PZ_TOP.slice(0,6);
 const PZ_P2R=PZ_TOP.slice(6);
+/* where a point of a 941x1672 object-fit:cover background lands on screen */
+function coverPt(img,ix,iy,px=.5,py=.5,ih=1672){const r=img.getBoundingClientRect(),s=Math.max(r.width/941,r.height/ih);return{x:r.left+(r.width-941*s)*px+ix*s,y:r.top+(r.height-ih*s)*py+iy*s,s}}
 function pizza(){
  const host=el('gameChoices'),S=session;host.className='pzHost';el('gamePrompt').textContent='';el('gameFeedback').textContent='';el('gameProgress').textContent='';
- host.innerHTML=`<img class="pzBg" src="img/pz_table.webp" alt="" draggable="false">`+
+ host.innerHTML=`<img class="pzBg" src="img/pz_table2.webp" alt="" draggable="false">`+
+  `<button class="pzSpot pzSauceSpot" aria-label="Sauce"></button><button class="pzSpot pzCheeseSpot" aria-label="Cheese"></button>`+
   `<div class="pzRail left"></div><div class="pzRail right"></div>`+
-  `<div class="pzWrap"><div class="pzPizza"><img class="pzBase" src="img/pz_dough.webp" alt="" draggable="false"><canvas class="pzSauce" width="520" height="520"></canvas><canvas class="pzCheese" width="520" height="520"></canvas><div class="pzTops"></div></div></div>`+
+  `<div class="pzWrap"><div class="pzPizza"><div class="pzPeel"><i></i></div><img class="pzBase" src="img/pz_dough.webp" alt="" draggable="false"><canvas class="pzSauce" width="520" height="520"></canvas><canvas class="pzCheese" width="520" height="520"></canvas><div class="pzTops"></div></div></div>`+
   `<button class="pzNav pzBack" aria-label="Go back" hidden>‹</button><button class="pzNav pzNext" aria-label="Next" hidden>›</button>`+
   `<div class="pzFriends"></div>`;
- const bg=host.querySelector('.pzBg'),railL=host.querySelector('.pzRail.left'),railR=host.querySelector('.pzRail.right'),wrap=host.querySelector('.pzWrap'),pizza=host.querySelector('.pzPizza'),base=host.querySelector('.pzBase'),sauceCv=host.querySelector('.pzSauce'),sc=sauceCv.getContext('2d'),cheeseCv=host.querySelector('.pzCheese'),cc=cheeseCv.getContext('2d'),topsEl=pizza.querySelector('.pzTops'),back=host.querySelector('.pzBack'),next=host.querySelector('.pzNext'),friendsEl=host.querySelector('.pzFriends');
- let phase='build',pg=1,held=null,sauceN=0,cheeseN=0,cut=false,slices=[],lastDep=0;
- const CX=260,CY=260,SR=206,TR=196,inside=(x,y,r=SR)=>Math.hypot(x-CX,y-CY)<=r;
+ const q=s=>host.querySelector(s);
+ const bg=q('.pzBg'),railL=q('.pzRail.left'),railR=q('.pzRail.right'),wrap=q('.pzWrap'),pizza=q('.pzPizza'),peel=q('.pzPeel'),base=q('.pzBase'),sauceCv=q('.pzSauce'),sc=sauceCv.getContext('2d'),cheeseCv=q('.pzCheese'),cc=cheeseCv.getContext('2d'),topsEl=q('.pzTops'),back=q('.pzBack'),next=q('.pzNext'),friendsEl=q('.pzFriends'),sauceSpot=q('.pzSauceSpot'),cheeseSpot=q('.pzCheeseSpot');
+ let phase='build',pg=1,held=null,tool=null,toolEl=null,sauceN=0,cheeseN=0,slices=[],lastPt=null,sprT=0,ptr=null;
+ /* canvas units: the dough fills the whole 520 box; sauce/cheese stay inside the crust, toppings stay fully on the sauce */
+ const CX=260,CY=260,DR=256,SR=214,TR=180,inside=(x,y,r=SR)=>Math.hypot(x-CX,y-CY)<=r;
  sc.save();sc.beginPath();sc.arc(CX,CY,SR,0,7);sc.clip();
- cc.save();cc.beginPath();cc.arc(CX,CY,SR,0,7);cc.clip();
+ cc.save();cc.beginPath();cc.arc(CX,CY,SR+4,0,7);cc.clip();
  const say=t=>{speak([t],true);lastPrompt=[t]};
  const toCanvas=e=>{const r=pizza.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*520,y:(e.clientY-r.top)/r.height*520}};
- function paintSauce(x,y){if(!inside(x,y))return;const g=sc.createRadialGradient(x-8,y-8,4,x,y,40);g.addColorStop(0,'#E8412A');g.addColorStop(.7,'#CE2C1C');g.addColorStop(1,'#B5230F');sc.fillStyle=g;sc.beginPath();sc.arc(x,y,38,0,7);sc.fill();sc.fillStyle='#ffffff20';sc.beginPath();sc.arc(x-12,y-12,10,0,7);sc.fill();sauceN++}
- function sprinkle(x,y,ci){const a=PZ_CHEESE[ci][2],b=PZ_CHEESE[ci][3];for(let i=0;i<5;i++){const ox=x+(Math.random()-.5)*42,oy=y+(Math.random()-.5)*42;if(!inside(ox,oy))continue;cc.save();cc.translate(ox,oy);cc.rotate(Math.random()*6.28);cc.fillStyle=i%2?a:b;const w=5+Math.random()*4,h=14+Math.random()*9;cc.beginPath();if(cc.roundRect)cc.roundRect(-w/2,-h/2,w,h,w/2);else cc.rect(-w/2,-h/2,w,h);cc.fill();cc.restore()}cheeseN++}
- function placeTop(x,y,name,key){if(!inside(x,y,TR))return;const s=document.createElement('span');s.className='pzTop';s.style.left=(x/520*100)+'%';s.style.top=(y/520*100)+'%';s.innerHTML=pic(key);topsEl.append(s);if(!calm())s.animate([{transform:'translate(-50%,-50%) scale(0) rotate(-20deg)'},{transform:'translate(-50%,-50%) scale(1.15) rotate(5deg)',offset:.7},{transform:'translate(-50%,-50%) scale(1)'}],{duration:300,easing:'cubic-bezier(.2,1.5,.4,1)'});thunk();speak([name+'.'],true)}
- /* ----- drag an ingredient from a side rail onto the dough ----- */
- function makeRail(rail,list){list.forEach(([id,key])=>{const b=document.createElement('button');b.className='pzIng';b.setAttribute('aria-label',id.replace(/\d/,''));b.innerHTML=pic(key);
+ const onPizza=e=>{const c=toCanvas(e);return inside(c.x,c.y,DR)};
+ /* ----- the sauce and cheese bowls painted on the table are the buttons ----- */
+ bg.style.objectPosition='50% 100%';
+ function placeSpots(){if(!bg.isConnected)return;const hr=host.getBoundingClientRect();
+  [[sauceSpot,832,2039,135],[cheeseSpot,58,2032,135]].forEach(([b,x,y,r])=>{const p=coverPt(bg,x,y,.5,1,2159);const R=r*p.s;b.style.left=(p.x-hr.left-R)+'px';b.style.top=(p.y-hr.top-R)+'px';b.style.width=b.style.height=(2*R)+'px'})}
+ requestAnimationFrame(placeSpots);addEventListener('resize',placeSpots);bg.addEventListener('load',placeSpots);
+ /* ----- sauce: smear with the spoon along the finger's path ----- */
+ function smear(a,b){const n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/6));
+  for(let i=1;i<=n;i++){const x=a.x+(b.x-a.x)*i/n,y=a.y+(b.y-a.y)*i/n;
+   const g=sc.createRadialGradient(x,y,6,x,y,34);g.addColorStop(0,'#D9351F');g.addColorStop(.75,'#C82B18');g.addColorStop(1,'#C82B1800');sc.fillStyle=g;sc.beginPath();sc.arc(x,y,34,0,7);sc.fill();
+   if(Math.random()<.18){sc.fillStyle='#A81E0E66';sc.beginPath();sc.arc(x+(Math.random()-.5)*40,y+(Math.random()-.5)*40,2+Math.random()*3,0,7);sc.fill()}
+   if(Math.random()<.12){sc.fillStyle='#ff9a8240';sc.beginPath();sc.arc(x+(Math.random()-.5)*30,y+(Math.random()-.5)*30,4,0,7);sc.fill()}}
+  sauceN+=n}
+ /* ----- cheese: shreds keep falling for as long as the finger is down ----- */
+ function sprinkle(x,y){for(let i=0;i<4;i++){const ox=x+(Math.random()-.5)*54,oy=y+(Math.random()-.5)*54;if(!inside(ox,oy,SR+4))continue;
+   cc.save();cc.translate(ox,oy);cc.rotate(Math.random()*6.28);const w=5+Math.random()*3,h=13+Math.random()*10;
+   cc.fillStyle='#E2CE95';cc.beginPath();if(cc.roundRect)cc.roundRect(-w/2-1,-h/2-1,w+2,h+2,w);else cc.rect(-w/2-1,-h/2-1,w+2,h+2);cc.fill();
+   cc.fillStyle=Math.random()<.5?'#FFFDF2':'#FBF0CF';cc.beginPath();if(cc.roundRect)cc.roundRect(-w/2,-h/2,w,h,w/2);else cc.rect(-w/2,-h/2,w,h);cc.fill();cc.restore();cheeseN++}
+  if(!calm()&&Math.random()<.5){const f=div('pzFall');const r=pizza.getBoundingClientRect(),hr=host.getBoundingClientRect();f.style.left=(r.left-hr.left+x/520*r.width+(Math.random()-.5)*20)+'px';f.style.top=(r.top-hr.top+y/520*r.height-40)+'px';f.style.rotate=(Math.random()*180)+'deg';host.append(f);f.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(40px)',opacity:.2}],{duration:220,easing:'ease-in'}).onfinish=()=>f.remove()}}
+ /* ----- tool in hand (spoon or cheese pinch) follows the finger ----- */
+ function pickTool(t,e){if(phase!=='build'||pg!==1)return;tool=t;toolEl&&toolEl.remove();
+  toolEl=div(t==='sauce'?'pzToolSpoon':'pzToolCheese',t==='sauce'?`${pic('mac_spoon')}<i></i>`:pic('pz_mozz'));host.append(toolEl);
+  sauceSpot.classList.toggle('on',t==='sauce');cheeseSpot.classList.toggle('on',t==='cheese');
+  sound('tap');if(t==='sauce'){noise(.25,{type:'lowpass',f:500,g:.05});say('Spoon on the sauce!')}else{noise(.2,{type:'highpass',f:3000,g:.03});say('Sprinkle the cheese!')}
+  moveTool(e.clientX,e.clientY);ptr={id:e.pointerId,x:e.clientX,y:e.clientY};lastPt=null}
+ function moveTool(x,y){if(!toolEl)return;toolEl.style.left=x+'px';toolEl.style.top=y+'px'}
+ function toolStart(e){if(phase!=='build'||pg!==1||!onPizza(e))return;if(!tool){say('Tap the sauce bowl to get the spoon!');sauceSpot.classList.add('hint');return}e.preventDefault();ptr={id:e.pointerId,x:e.clientX,y:e.clientY};lastPt=null;moveTool(e.clientX,e.clientY);work()}
+ function work(){if(!ptr||!tool)return;const c=toCanvas({clientX:ptr.x,clientY:ptr.y});
+  if(tool==='sauce'){if(inside(c.x,c.y,DR)){if(lastPt)smear(lastPt,c);else smear(c,c);lastPt=c}else lastPt=null;toolEl&&toolEl.classList.toggle('dip',!!lastPt)}
+  else{if(inside(c.x,c.y,DR+20))sprinkle(c.x,c.y)}
+  pg1Ready()}
+ sauceSpot.addEventListener('pointerdown',e=>{e.preventDefault();pickTool('sauce',e)});
+ cheeseSpot.addEventListener('pointerdown',e=>{e.preventDefault();pickTool('cheese',e)});
+ pizza.addEventListener('pointerdown',toolStart);
+ /* the cheese keeps falling while she holds still */
+ sprT=setInterval(()=>{if(S!==session){clearInterval(sprT);return}if(ptr&&tool==='cheese'&&phase==='build'&&pg===1)work()},45);
+ /* ----- drag a topping from the tray onto the pizza ----- */
+ function makeRail(rail,list){list.forEach(([id,key])=>{const b=document.createElement('button');b.className='pzIng';b.setAttribute('aria-label',id);b.innerHTML=pic(key);
    b.addEventListener('pointerdown',e=>{if(phase!=='build'||held)return;e.preventDefault();grab(id,key,e)});rail.append(b)})}
- function grab(id,key,e){const ghost=div('pzHeld');ghost.innerHTML=pic(key);host.append(ghost);
-  const kind=id==='sauce'?{t:'sauce'}:id.startsWith('cheese')?{t:'cheese',ci:+id.slice(6)}:{t:'top',name:id,key};held={ghost,kind,id:e.pointerId};move(e);sound('tap');
-  if(kind.t==='sauce')say('Spoon on the sauce!');else if(kind.t==='cheese')say('Sprinkle the cheese!');else say(kind.name+'.')}
- function move(e){if(!held)return;held.ghost.style.left=e.clientX+'px';held.ghost.style.top=e.clientY+'px';
-  const c=toCanvas(e),over=inside(c.x,c.y,held.kind.t==='top'?TR:SR);held.ghost.classList.toggle('over',over);
-  if(over&&held.kind.t!=='top'){const now=performance.now();if(now-lastDep>16){lastDep=now;if(held.kind.t==='sauce')paintSauce(c.x,c.y);else sprinkle(c.x,c.y,held.kind.ci);pg1Ready()}}}
- function drop(e){if(!held)return;const c=toCanvas(e);if(held.kind.t==='top')placeTop(c.x,c.y,held.kind.name,held.kind.key);held.ghost.remove();held=null}
- addEventListener('pointermove',move);addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
- /* ----- two pages: 1) sauce + cheese  2) all the toppings ----- */
- function pg1Ready(){if(pg===1&&sauceN>3&&cheeseN>3)next.classList.add('pulse')}
- function showPage(n){pg=n;held=null;railL.replaceChildren();railR.replaceChildren();next.classList.remove('pulse');
-  if(n===1){makeRail(railL,PZ_P1L);makeRail(railR,PZ_P1R);back.hidden=true;next.hidden=false;say('Spoon on the sauce, then sprinkle cheese!')}
+ function grab(name,key,e){const ghost=div('pzHeld');ghost.innerHTML=pic(key);host.append(ghost);held={ghost,name,key};moveHeld(e);sound('tap');say(name+'.')}
+ function moveHeld(e){if(!held)return;held.ghost.style.left=e.clientX+'px';held.ghost.style.top=e.clientY+'px';held.ghost.classList.toggle('over',onPizza(e))}
+ function placeTop(c,name,key){let {x,y}=c;const d=Math.hypot(x-CX,y-CY);if(d>TR){x=CX+(x-CX)*TR/d;y=CY+(y-CY)*TR/d}
+  const s=document.createElement('span');s.className='pzTop';s.style.left=(x/520*100)+'%';s.style.top=(y/520*100)+'%';s.style.rotate=(Math.random()*40-20)+'deg';s.innerHTML=pic(key);topsEl.append(s);
+  if(!calm())s.animate([{transform:'translate(-50%,-50%) scale(0)'},{transform:'translate(-50%,-50%) scale(1.15)',offset:.7},{transform:'translate(-50%,-50%) scale(1)'}],{duration:300,easing:'cubic-bezier(.2,1.5,.4,1)'});thunk()}
+ function dropHeld(e){if(!held)return;if(onPizza(e))placeTop(toCanvas(e),held.name,held.key);held.ghost.remove();held=null}
+ addEventListener('pointermove',e=>{if(S!==session)return;if(held){moveHeld(e);return}
+  if(toolEl&&phase==='build'){moveTool(e.clientX,e.clientY);if(ptr&&(ptr.id===e.pointerId)){ptr.x=e.clientX;ptr.y=e.clientY;work()}}});
+ const up=e=>{if(S!==session)return;if(held){dropHeld(e);return}ptr=null;lastPt=null;toolEl&&toolEl.classList.remove('dip')};
+ addEventListener('pointerup',up);addEventListener('pointercancel',up);
+ /* ----- two pages: 1) sauce + cheese from the bowls  2) toppings ----- */
+ function dropTool(){tool=null;ptr=null;toolEl&&toolEl.remove();toolEl=null;sauceSpot.classList.remove('on');cheeseSpot.classList.remove('on')}
+ function pg1Ready(){if(pg===1&&sauceN>60&&cheeseN>40)next.classList.add('pulse')}
+ function showPage(n){pg=n;held=null;dropTool();railL.replaceChildren();railR.replaceChildren();next.classList.remove('pulse');host.classList.toggle('pg2',n===2);
+  sauceSpot.hidden=cheeseSpot.hidden=n!==1;
+  if(n===1){back.hidden=true;next.hidden=false;sauceSpot.classList.add('hint');say('Tap the sauce, then spread it with the spoon!');pg1Ready()}
   else{makeRail(railL,PZ_P2L);makeRail(railR,PZ_P2R);back.hidden=false;next.hidden=false;next.classList.add('pulse');say('Add as many toppings as you want!')}}
+ sauceSpot.addEventListener('pointerdown',()=>{sauceSpot.classList.remove('hint');if(sauceN<1)cheeseSpot.classList.remove('hint')});
+ cheeseSpot.addEventListener('pointerdown',()=>cheeseSpot.classList.remove('hint'));
+ /* after some sauce, point at the cheese */
+ const cheeseHint=setInterval(()=>{if(S!==session||phase!=='build'){clearInterval(cheeseHint);return}if(pg===1&&sauceN>60&&cheeseN<1&&tool==='sauce'&&!ptr){cheeseSpot.classList.add('hint');clearInterval(cheeseHint)}},400);
  back.onclick=()=>{if(phase!=='build'||pg!==2)return;sound('tap');showPage(1)};
  next.onclick=()=>{if(phase!=='build')return;next.classList.remove('pulse');sound('tap');if(pg===1)showPage(2);else bake()};
  showPage(1);
- /* ----- bake: slide into the oven ----- */
- function bake(){if(phase!=='build')return;phase='oven';held=null;railL.hidden=railR.hidden=true;back.hidden=next.hidden=true;sound('tap');
-  bg.src='img/pz_oven.webp';say('Into the oven!');whoosh();
-  const go=pizza.animate([{transform:'translate(0,0) scale(1) rotate(0)'},{transform:'translate(0,10%) scale(.56) rotate(0)'}],{duration:850,fill:'forwards',easing:'ease-in'});
-  const fin=()=>{const dim=div('pzOven');wrap.append(dim);if(!calm())dim.animate([{opacity:0},{opacity:1}],{duration:400,fill:'forwards'});noise(1.6,{type:'lowpass',f:200,fto:120,g:.05});
-   after(()=>{if(S!==session)return;base.src='img/pz_cooked.webp';sauceCv.style.transition=cheeseCv.style.transition='opacity .6s';sauceCv.style.opacity=cheeseCv.style.opacity=0;ding();twinkle(8);
-    dim.animate([{opacity:1},{opacity:0}],{duration:500,fill:'forwards'}).onfinish=()=>dim.remove();
-    pizza.animate([{transform:'translate(0,10%) scale(.56) rotate(0)'},{transform:'translate(0,0) scale(1) rotate(0)'}],{duration:800,fill:'forwards',easing:'ease-out'}).onfinish=()=>{if(S===session)toCounter()}},1700)};
-  if(calm())fin();else go.onfinish=fin};
+ /* ----- bake: onto the peel, slide into the brick oven, bake, peel it back out ----- */
+ const OV={x:470,y:902,w:330};
+ function ovenXform(ix,iy,iw,tilt){const p=coverPt(bg,ix,iy),r=pizza.getBoundingClientRect(),w=r.width,cx=r.left+w/2,cy=r.top+r.height/2;
+  return `translate(${(p.x-cx).toFixed(1)}px,${(p.y-cy).toFixed(1)}px) scale(${(iw*p.s/w).toFixed(3)}) rotateX(${tilt}deg)`}
+ function bake(){if(phase!=='build')return;phase='oven';held=null;dropTool();railL.hidden=railR.hidden=true;back.hidden=next.hidden=true;sauceSpot.hidden=cheeseSpot.hidden=true;wrap.style.transition='none';host.classList.remove('pg2');void wrap.offsetHeight;wrap.style.transition='';sound('tap');
+  pizza.style.transform='none';bg.style.objectPosition='50% 50%';bg.src='img/pz_oven.webp';say('Into the oven!');
+  const go=()=>{if(S!==session)return;
+   const T0='translate(0,0) scale(1) rotateX(0deg)',T1=ovenXform(470,1220,430,62),T2=ovenXform(OV.x,OV.y,OV.w,70);
+   const quick=calm();
+   peel.classList.add('on');
+   const a1=pizza.animate([{transform:T0},{transform:T1}],{duration:quick?1:700,fill:'forwards',easing:'ease-in-out'});
+   a1.onfinish=()=>{if(S!==session)return;noise(.9,{type:'bandpass',f:300,fto:900,g:.05});
+    const a2=pizza.animate([{transform:T1},{transform:T2}],{duration:quick?1:1000,fill:'forwards',easing:'cubic-bezier(.45,0,.35,1)'});
+    a2.onfinish=()=>{if(S!==session)return;
+     /* peel slides back out, the pizza stays on the oven floor */
+     const pa=peel.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(70%)',opacity:0}],{duration:quick?1:550,fill:'forwards',easing:'ease-in'});
+     pa.onfinish=()=>{peel.classList.remove('on');peel.getAnimations().forEach(x=>x.cancel())};
+     cook(T2)}}};
+  requestAnimationFrame(()=>requestAnimationFrame(go))}
+ function cook(T2){pizza.classList.add('baking');let crack=0;const cr=setInterval(()=>{if(S!==session||phase!=='oven'){clearInterval(cr);return}noise(.06,{type:'highpass',f:2500+rand(2000),g:.025});if(++crack>40)clearInterval(cr)},90);
+  noise(3.2,{type:'lowpass',f:220,fto:150,g:.05});
+  after(()=>{melt();pizza.classList.add('baked')},500);
+  after(()=>{clearInterval(cr);ding();twinkle(6);say('Yum, it smells so good!');
+   peel.classList.add('on');peel.animate([{transform:'translateY(70%)',opacity:0},{transform:'translateY(0)',opacity:1}],{duration:calm()?1:450,fill:'forwards',easing:'ease-out'}).onfinish=()=>{if(S!==session)return;
+    pizza.classList.remove('baking');
+    const out=pizza.animate([{transform:T2},{transform:'translate(0,0) scale(1) rotateX(0deg)'}],{duration:calm()?1:1000,fill:'forwards',easing:'cubic-bezier(.45,0,.35,1)'});
+    out.onfinish=()=>{if(S!==session)return;peel.classList.remove('on');peel.getAnimations().forEach(x=>x.cancel());out.commitStyles?.();out.cancel();pizza.style.transform='none';toCounter()}}},3600)}
+ /* her own sauce, cheese and toppings bake: crust goes golden, cheese melts together and browns in spots */
+ const BAKE={base:'sepia(.6) saturate(1.9) brightness(.93)',sauce:'brightness(.85) saturate(1.15)',top:'brightness(.93) saturate(1.2)'};
+ function melt(){cc.save();cc.globalCompositeOperation='source-atop';
+  for(let i=0;i<80;i++){const x=CX+(Math.random()-.5)*2*SR,y=CY+(Math.random()-.5)*2*SR,r=6+Math.random()*16,g=cc.createRadialGradient(x,y,1,x,y,r);g.addColorStop(0,Math.random()<.3?'#C98A2Ccc':'#EFC66Aaa');g.addColorStop(1,'#EFC66A00');cc.fillStyle=g;cc.beginPath();cc.arc(x,y,r,0,7);cc.fill()}
+  cc.restore();
+  const tmp=document.createElement('canvas');tmp.width=tmp.height=520;tmp.getContext('2d').drawImage(cheeseCv,0,0);
+  cheeseCv.style.transition='opacity .8s';const fresh=cheeseCv.cloneNode();const fc=fresh.getContext('2d');
+  fc.filter='blur(3px)';fc.globalAlpha=.9;fc.drawImage(tmp,0,0);fc.filter='none';fc.globalAlpha=1;fc.drawImage(tmp,0,0);
+  fresh.style.opacity=0;fresh.style.transition='opacity 1.6s';cheeseCv.after(fresh);requestAnimationFrame(()=>{fresh.style.opacity=1});
+  setTimeout(()=>{cc.clearRect(0,0,520,520);cc.drawImage(fresh,0,0);fresh.remove()},1700);
+  base.style.transition=sauceCv.style.transition='filter 2.4s';base.style.filter=BAKE.base+' drop-shadow(0 8px 10px #0005)';sauceCv.style.filter=BAKE.sauce;
+  topsEl.style.transition='filter 2.4s';topsEl.style.filter=BAKE.top}
  /* ----- counter: cut into slices, eat or feed ----- */
  function toCounter(){phase='cut';bg.src='img/pz_counter.webp';pizza.style.transition='transform .5s';pizza.style.transform='translateY(-12%) scale(.86)';
   const pals=['dog','cat','bunny','bear','monkey','pig'];for(let i=0;i<2;i++){const a=pals.splice(Math.floor(Math.random()*pals.length),1)[0],f=div('pzFriend '+(i?'r':'l'));f.dataset.animal=a;f.innerHTML=em(a);friendsEl.append(f)}
   say('Tap the pizza to cut it!');pizza.style.cursor='pointer';
   pizza.addEventListener('pointerdown',cutTap)}
  function cutTap(e){if(phase!=='cut')return;phase='eat';pizza.removeEventListener('pointerdown',cutTap);
-  const flat=document.createElement('canvas');flat.width=flat.height=520;const F=flat.getContext('2d');F.save();F.beginPath();F.arc(CX,CY,SR+14,0,7);F.clip();try{F.drawImage(base,0,0,520,520)}catch{}
-  [...topsEl.children].forEach(t=>{const im=t.querySelector('img'),pr=pizza.getBoundingClientRect(),r=im.getBoundingClientRect();try{F.drawImage(im,(r.left-pr.left)/pr.width*520,(r.top-pr.top)/pr.height*520,r.width/pr.width*520,r.height/pr.height*520)}catch{}});F.restore();
+  const flat=document.createElement('canvas');flat.width=flat.height=520;const F=flat.getContext('2d');F.save();F.beginPath();F.arc(CX,CY,DR,0,7);F.clip();
+  F.filter=BAKE.base;try{F.drawImage(base,0,0,520,520)}catch{}F.filter=BAKE.sauce;F.drawImage(sauceCv,0,0);F.filter='none';F.drawImage(cheeseCv,0,0);F.filter=BAKE.top;
+  const pr=pizza.getBoundingClientRect();
+  [...topsEl.children].forEach(t=>{const im=t.querySelector('img');const cx=parseFloat(t.style.left)/100*520,cy=parseFloat(t.style.top)/100*520,w=.15*520;F.save();F.translate(cx,cy);F.rotate((parseFloat(t.style.rotate)||0)*Math.PI/180);try{F.drawImage(im,-w/2,-w/2,w,w)}catch{}F.restore()});F.restore();
   const url=flat.toDataURL();base.style.visibility='hidden';topsEl.replaceChildren();sauceCv.remove();cheeseCv.remove();
   const N=6;slices=[];for(let k=0;k<N;k++){const sl=div('pzSlice');sl.style.backgroundImage=`url(${url})`;
    let pts='50% 50%';for(let j=0;j<=4;j++){const a=((k+j/4)/N)*6.2832-1.5708;pts+=`,${(50+50*Math.cos(a)).toFixed(1)}% ${(50+50*Math.sin(a)).toFixed(1)}%`}
@@ -1076,9 +1151,9 @@ function pizza(){
   thunk();tone(300,{to:150,d:.12,g:.05});if(!calm())slices.forEach(s=>s.animate([{transform:'scale(1)'},{transform:`translate(${s._dx*5}px,${s._dy*5}px) scale(.96)`}],{duration:300,fill:'forwards'}));
   say('Eat a slice, or drag one to a friend!')}
  let drag=null;
- function sliceGrab(e,sl){if(phase!=='eat'||sl.dataset.gone)return;e.preventDefault();e.stopPropagation();const r=sl.getBoundingClientRect();drag={sl,sx:e.clientX,sy:e.clientY,moved:false,ox:r.left,oy:r.top};sl.style.zIndex=20;try{sl.setPointerCapture(e.pointerId)}catch{}}
- addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(Math.hypot(dx,dy)>6)drag.moved=true;drag.sl.style.transform=`translate(${dx}px,${dy}px) scale(1.04)`});
- function sliceUp(e){if(!drag)return;const sl=drag.sl,fr=animalAt(e.clientX,e.clientY);const moved=drag.moved;drag=null;
+ function sliceGrab(e,sl){if(phase!=='eat'||sl.dataset.gone)return;e.preventDefault();e.stopPropagation();drag={sl,sx:e.clientX,sy:e.clientY,moved:false};sl.style.zIndex=20;try{sl.setPointerCapture(e.pointerId)}catch{}}
+ addEventListener('pointermove',e=>{if(S!==session||!drag)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(Math.hypot(dx,dy)>6)drag.moved=true;drag.sl.getAnimations().forEach(a=>a.cancel());drag.sl.style.transform=`translate(${dx}px,${dy}px) scale(1.04)`});
+ function sliceUp(e){if(S!==session||!drag)return;const sl=drag.sl,fr=animalAt(e.clientX,e.clientY);const moved=drag.moved;drag=null;
   if(fr){feed(sl,fr)}else{eatSlice(sl,moved)}}
  addEventListener('pointerup',sliceUp);
  function animalAt(x,y){for(const f of friendsEl.children){const r=f.getBoundingClientRect();if(x>=r.left-20&&x<=r.right+20&&y>=r.top-20&&y<=r.bottom+30)return f}return null}
@@ -1093,88 +1168,215 @@ function pizza(){
   say(praiseLine())}
  }
 
-/* ---------- Mac n Cheese: fill the pot, boil, salt, pasta, stir, strain, cheese, mix, scoop, then eat or feed. Back/next arrows between steps. ---------- */
-const MAC_STEPS=['water','boil','salt','pasta','stir','strain','cheese','mix','scoop','eat'];
+/* ---------- Mac n Cheese: kitchen → sink (fill) → stove (boil, salt, noodles, stir) → sink (drain) → stove (milk, cheese, mix) → table (scoop, eat or feed two friends). ‹ › arrows between steps. ---------- */
+const MAC_STEPS=['start','water','boil','salt','pasta','stir','strain','milk','cheese','mix','scoop','eat'];
+const MAC_SCENES={kitchen:{src:'mac_kitchen',z:1,fx:470,fy:836,ty:.5},sink:{src:'mac_sink',z:1.12,fx:380,fy:860,ty:.56},stove:{src:'mac_stove',z:1.15,fx:300,fy:885,ty:.6},table:{src:'mac_table',z:1,fx:470,fy:960,ty:.5}};
+const MAC_AT={start:'kitchen',water:'sink',boil:'stove',salt:'stove',pasta:'stove',stir:'stove',strain:'sink',milk:'stove',cheese:'stove',mix:'stove',scoop:'table',eat:'table'};
+const MAC_BURNERS=[[267,885],[267,530],[671,530],[671,885]],MAC_KNOBS=[[209,1156],[383,1156],[556,1156],[729,1156]];
+const MAC_POT={water:[400,860,400],strain:[280,790,340],stove:[267,885,390]};
+const MAC_PALS=['dog','cat','bunny','bear','monkey','pig','elephant','hippo'];
 function macncheese(){
  const host=el('gameChoices'),S=session;host.className='macHost';el('gamePrompt').textContent='';el('gameFeedback').textContent='';el('gameProgress').textContent='';
- host.innerHTML=`<div class="macStove"></div>`+
-  `<div class="macStage"><div class="macPot"><div class="macFill"><div class="macWater"></div><div class="macBub"></div><img class="macNood" src="img/mac_dry.webp" alt="" hidden><div class="macOrange"></div></div><img class="macPotImg" src="img/mac_pot.webp" alt="" draggable="false"><div class="macSteam"></div></div><img class="macBowl" src="img/mac_bowl.webp" alt="" hidden></div>`+
-  `<div class="macTool"></div>`+
-  `<button class="pzNav pzBack" aria-label="Go back">‹</button><button class="pzNav pzNext" aria-label="Next step">›</button>`+
-  `<div class="pzFriends"></div>`;
- const bg=host.querySelector('.macStove'),stage=host.querySelector('.macStage'),pot=host.querySelector('.macPot'),fill=host.querySelector('.macFill'),water=host.querySelector('.macWater'),bub=host.querySelector('.macBub'),nood=host.querySelector('.macNood'),orange=host.querySelector('.macOrange'),steam=host.querySelector('.macSteam'),bowl=host.querySelector('.macBowl'),toolBar=host.querySelector('.macTool'),back=host.querySelector('.pzBack'),next=host.querySelector('.pzNext'),friendsEl=host.querySelector('.pzFriends');
- const friend=pick(['dog','cat','bunny','bear','monkey','pig','elephant','hippo']);
- let phase='water',idx=0,taps=0,stir=0,bites=0,feedAnimal=null,friendEl=null,drag=null;
+ host.innerHTML=`<div class="mcScene"><img class="mcBg" alt="" draggable="false"><div class="mcLay"></div></div>`+
+  `<button class="pzNav pzBack" aria-label="Go back">‹</button><button class="pzNav pzNext" aria-label="Next step">›</button>`;
+ const scene=host.querySelector('.mcScene'),bgI=host.querySelector('.mcBg'),lay=host.querySelector('.mcLay'),back=host.querySelector('.pzBack'),next=host.querySelector('.pzNext');
  const say=t=>{speak([t],true);lastPrompt=[t]};
- const PR={water:'Fill the pot with water!',boil:'Turn on the stove to boil!',salt:'Add a little salt!',pasta:'Pour in the pasta!',stir:'Stir it up!',strain:'Pour out the water!',cheese:'Add the cheese!',mix:'Mix it all up!',scoop:'Scoop it into the bowl!',eat:'Eat it, or feed your friend!'};
- const setWater=p=>{water.style.height=(p*100)+'%'};
- function tool(html){toolBar.innerHTML=html}
- function setPhase(ph){phase=ph;idx=MAC_STEPS.indexOf(ph);back.hidden=idx<=0;next.hidden=ph==='eat';toolBar.hidden=ph==='eat';taps=0;stir=0;
-  bub.classList.toggle('on',ph==='boil'||ph==='salt'||ph==='pasta'||ph==='stir');
-  steam.classList.toggle('on',ph!=='water'&&ph!=='scoop'&&ph!=='eat');
-  tool(ph==='pasta'?`<button class="macIng" aria-label="Pasta">${pic('mac_dry')}</button>`
-     :ph==='salt'?`<button class="macIng macSalt" aria-label="Salt"><span>Salt</span></button>`
-     :ph==='cheese'?`<button class="macIng" aria-label="Cheese">${pic('mac_cheese')}</button><button class="macIng" aria-label="Shredded cheese">${pic('mac_shred')}</button>`
-     :(ph==='stir'||ph==='mix')?`<button class="macIng macSpoon" aria-label="Spoon">${pic('mac_spoon')}</button>`
-     :'');
-  if(ph==='pasta'||ph==='cheese'||ph==='stir'||ph==='mix')wireTool(ph);
+ const mk=(cls,html,parent=lay)=>{const d=div(cls,html);parent.append(d);return d};
+ const at=(e,x,y,w,h)=>{e.style.left=(x/9.41)+'%';e.style.top=(y/16.72)+'%';if(w!=null)e.style.width=(w/9.41)+'%';if(h!=null)e.style.height=(h/16.72)+'%'};
+ /* ---------- scene fitting: the background and everything on it scale together ---------- */
+ let sceneName='',fit={s:1,l:0,t:0};
+ function layout(){const sc=MAC_SCENES[sceneName];if(!sc||!scene.isConnected)return;const r=scene.getBoundingClientRect(),W=r.width,H=r.height;
+  const s=Math.max(W/941,H/1672)*sc.z,iw=941*s,ih=1672*s;
+  const l=Math.min(0,Math.max(W-iw,W*.5-sc.fx*s)),t=Math.min(0,Math.max(H-ih,H*sc.ty-sc.fy*s));fit={s,l,t};
+  [bgI,lay].forEach(e=>{e.style.left=l+'px';e.style.top=t+'px';e.style.width=iw+'px';e.style.height=ih+'px'})}
+ addEventListener('resize',()=>{if(S===session)layout()});
+ function showScene(n,instant,apply){if(n===sceneName){apply&&apply();return}const go=()=>{sceneName=n;bgI.src=`img/${MAC_SCENES[n].src}.webp`;scene.dataset.scene=n;apply&&apply();layout()};
+  if(instant||calm()||!sceneName){go();return}
+  scene.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).onfinish=()=>{if(S!==session)return;go();scene.animate([{opacity:0},{opacity:1}],{duration:260,fill:'forwards'})}}
+ /* ---------- objects ---------- */
+ const kPot=mk('mcSpot mcAt kPot');at(kPot,100,745,250,230);kPot.setAttribute('role','button');
+ const faucet=mk('mcSpot mcAt mcFaucet');at(faucet,470,420,340,420);
+ const stream=mk('mcStream');at(stream,372,535,30,0);
+ const drain=mk('mcDrain mcAt');at(drain,470,930,150,150);
+ const outflow=mk('mcOutflow');
+ const knobs=MAC_KNOBS.map(([x,y],i)=>{const k=mk('mcKnob mcAt','<i></i>');at(k,x,y,90,90);k.dataset.i=i;return k});
+ const flames=MAC_BURNERS.map(([x,y])=>{const f=mk('mcFlame mcAt',Array.from({length:16},(_,i)=>`<i style="--a:${i*22.5}deg"></i>`).join(''));at(f,x,y,210,210);return f});
+ const pot=mk('mcPot mcAt',`<svg viewBox="-30 0 260 200" aria-hidden="true"><g stroke="#2B2230" stroke-width="5"><rect x="-27" y="84" width="44" height="32" rx="14" fill="#E2373D"/><rect x="183" y="84" width="44" height="32" rx="14" fill="#E2373D"/><circle cx="100" cy="100" r="96" fill="#E2373D"/><circle cx="100" cy="100" r="84" fill="#C3C8D2"/></g><path d="M30 52 A88 88 0 0 1 98 13" fill="none" stroke="#FF8D92" stroke-width="5" stroke-linecap="round"/></svg><canvas width="360" height="360"></canvas>`);
+ const cv=pot.querySelector('canvas'),g=cv.getContext('2d');
+ /* table scene: front-view pot with the cheesy noodles, the red bowl, two friends on the chairs */
+ const tPot=mk('mcTPot mcAt',`<img src="img/mac_potred.webp" alt="" draggable="false"><b></b>`);at(tPot,250,1215,330);
+ const bowl=mk('mcBowl mcAt',`<img src="img/bk_bowl.webp" alt="" draggable="false"><div class="mcFillClip"><img class="mcFill" src="img/mac_fill.webp" alt="" draggable="false"></div><img src="img/mac_bowlfront.webp" alt="" draggable="false">`);
+ const fillI=bowl.querySelector('.mcFill');
+ const pals=[...MAC_PALS].sort(()=>Math.random()-.5).slice(0,2);
+ const seats=pals.map((a,i)=>{const s=mk('mcSeat',`<img src="img/${a}.webp" alt="" draggable="false">`);const x=i?648:290;at(s,x-170,880,340,278);s.dataset.animal=a;return s});
+ /* stove tools */
+ const TOOLS={salt:{html:pic('salt'),w:130,tilt:150},pasta:{html:`<img src="img/bk_bowl.webp" alt="" draggable="false"><img class="mcDry" src="img/mac_dry.webp" alt="" draggable="false">`,w:180,tilt:-70},stir:{html:pic('mac_spoon'),w:120,tilt:0},mix:{html:pic('mac_spoon'),w:120,tilt:0},milk:{html:pic('milk'),w:150,tilt:-115},cheese:{html:pic('mac_shred'),w:160,tilt:0}};
+ const TOOL_HOME=[575,640];
+ const toolEl=mk('mcTool mcAt');
+ /* ---------- state ---------- */
+ const st={water:0,tap:false,burn:[false,false,false,false],heat:0,boil:false,salt:0,nood:[],cooked:0,spin:0,stirA:0,milk:0,shreds:[],melt:0,mixA:0,fill:0,potLeft:1,bites:0,bubbles:[],ripples:[],grains:[],draining:false};
+ let phase='',idx=0,tapSnd=null;
+ const PR={start:"Let's make mac and cheese! Tap the pot.",water:'Turn on the water!',boil:'Turn on the stove!',salt:'Shake in some salt!',pasta:'Pour in the noodles!',stir:'Stir the noodles!',strain:'Pour out the water!',milk:'Pour in the milk!',cheese:'Sprinkle in the cheese!',mix:'Mix it all up!',scoop:'Scoop it into the bowl!',eat:'Eat it, or feed your friends!'};
+ const I=n=>MAC_STEPS.indexOf(n);
+ /* noodles live in pot-canvas units: centre 180,180, inside radius ~160 */
+ function addNoodle(px,py){const a=Math.random()*6.283,r=Math.sqrt(Math.random())*142;let tx=180+Math.cos(a)*r,ty=180+Math.sin(a)*r;tx=tx*.9+px*.1;ty=ty*.9+py*.1;st.nood.push({x:px,y:py,tx,ty,a:Math.random()*6.283,va:(Math.random()-.5)*.04,w:.9+Math.random()*.25})}
+ function fillNoodles(n=85){while(st.nood.length<n){addNoodle(180,180);const k=st.nood[st.nood.length-1];k.x=k.tx;k.y=k.ty}}
+ function addShred(px,py){const a=Math.random()*6.283,r=Math.random()*46;st.shreds.push({x:Math.max(30,Math.min(330,px+Math.cos(a)*r)),y:Math.max(30,Math.min(330,py+Math.sin(a)*r)),a:Math.random()*6.283,l:14+Math.random()*10})}
+ /* sync state when jumping with the arrows: earlier steps done, this step and later ones fresh */
+ function sync(i){
+  st.water=(i>I('water')&&i<=I('strain'))?1:(i===I('water')?0:0);st.tap=false;stopTap();
+  const on=i>I('boil')&&i<I('strain');st.burn=[on,false,false,false];st.heat=on?1:0;st.boil=on;
+  if(i<=I('pasta'))st.nood=[];else fillNoodles();
+  st.cooked=i>I('stir')?1:0;st.stirA=0;
+  st.milk=i>I('milk')?1:0;
+  if(i<=I('cheese'))st.shreds=[];else if(st.shreds.length<50){for(let k=0;k<60;k++)addShred(60+Math.random()*240,60+Math.random()*240)}
+  st.melt=i>I('mix')?1:0;st.mixA=0;
+  st.fill=i>I('scoop')?1:0;st.potLeft=i>I('scoop')?0:1;st.bites=0;st.salt=0;st.grains=[];st.draining=false;st.pastaDone=st.cookDone=st.mixDone=st.milkDone=st.scooping=false}
+ function setPhase(ph){phase=ph;idx=I(ph);back.hidden=idx<=0;next.hidden=ph==='eat';next.classList.remove('pulse');sync(idx);
+  const T=TOOLS[ph];toolEl.hidden=true;
+  showScene(MAC_AT[ph],false,()=>{if(phase!==ph)return;scene.dataset.step=ph;
+  /* pot placement */
+  const pp=MAC_AT[ph]==='sink'?(ph==='strain'?MAC_POT.strain:MAC_POT.water):MAC_POT.stove;at(pot,pp[0],pp[1],pp[2]*1.3,pp[2]);pot.style.transform='';
+  pot.classList.toggle('hot',st.heat>0);
+  knobs.forEach((k,i)=>{k.classList.toggle('on',st.burn[i]);k.classList.toggle('hint',ph==='boil'&&i===0)});flames.forEach((f,i)=>f.classList.toggle('on',st.burn[i]));
+  faucet.classList.toggle('hint',ph==='water');kPot.classList.toggle('hint',ph==='start');
+  /* tool for this step */
+  toolEl.hidden=!T;if(T){toolEl.innerHTML=T.html;toolEl.dataset.k=ph;homeTool(true)}
+  /* table */
+  tPot.style.opacity=st.potLeft?1:0;tPot.querySelector('b').style.transform=`scale(${.55+.45*st.potLeft})`;
+  setFill(st.fill);at(bowl,ph==='eat'?470:665,ph==='eat'?1185:1175,ph==='eat'?330:270);tPot.style.transition='';
+  tPot.classList.toggle('hint',ph==='scoop');bowl.classList.toggle('hint',ph==='eat')});
   say(PR[ph]||'')}
- /* ---- per-step interactions ---- */
+ const setFill=f=>{fillI.style.transform=`translateY(${((1-f)*46).toFixed(1)}%)`};
+ /* ---------- drawing the pot from above ---------- */
+ const lerp=(a,b,t)=>a+(b-a)*t,mixC=(c1,c2,t)=>`rgb(${c1.map((v,i)=>Math.round(lerp(v,c2[i],t))).join(',')})`;
+ let lastT=performance.now(),steamT=0;
+ function frame(now){if(S!==session)return;requestAnimationFrame(frame);const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+  /* faucet running */
+  if(st.tap){st.water=Math.min(1,st.water+dt*.2);if(Math.random()<.5)st.ripples.push({x:150+Math.random()*10,y:78+Math.random()*8,r:4,l:1});if(st.water>=1){st.tap=false;stopTap();faucet.classList.remove('on');ding();say('The pot is full!');next.classList.add('pulse')}}
+  if(st.heat>0&&st.water>.3&&!st.boil){st.heat+=dt;if(st.heat>2.2){st.boil=true;say("It's boiling!");next.classList.add('pulse')}}
+  if(st.draining){st.water=Math.max(0,st.water-dt*.6)}
+  /* steam */
+  steamT-=dt;const hot=(st.boil&&st.water>.2)||st.draining;if(hot&&steamT<=0&&!calm()&&sceneName!=='table'){steamT=st.draining?.08:.32;puff()}
+  draw(dt)}
+ function draw(dt){const C=g;C.clearRect(0,0,360,360);C.save();C.beginPath();C.arc(180,180,178,0,7);C.clip();
+  /* steel bottom */
+  let gr=C.createRadialGradient(150,140,20,180,180,190);gr.addColorStop(0,'#E4E7ED');gr.addColorStop(1,'#A5ACBA');C.fillStyle=gr;C.fillRect(0,0,360,360);
+  C.strokeStyle='#ffffff55';C.lineWidth=2;[60,110,150].forEach(r=>{C.beginPath();C.arc(180,180,r,0,7);C.stroke()});
+  /* liquid under the noodles */
+  if(st.milk>0||st.melt>0){C.globalAlpha=Math.max(st.milk,st.melt)*.95;C.fillStyle=mixC([250,244,226],[240,150,32],st.melt);C.fillRect(0,0,360,360);C.globalAlpha=1}
+  if(st.water>0){C.fillStyle=`rgba(74,166,232,${.18+.5*st.water})`;C.fillRect(0,0,360,360)}
+  /* noodles */
+  const base=st.melt>0?mixC([251,230,160],[247,164,38],st.melt):mixC([243,211,104],[251,230,160],st.cooked),edge=st.melt>0?mixC([150,105,30],[176,98,14],st.melt):'#8E6418';
+  st.nood.forEach(n=>{n.x+=(n.tx-n.x)*Math.min(1,dt*6);n.y+=(n.ty-n.y)*Math.min(1,dt*6);if(st.boil&&st.water>.3){n.a+=n.va;n.tx+=(Math.random()-.5)*.8;n.ty+=(Math.random()-.5)*.8;const d=Math.hypot(n.tx-180,n.ty-180);if(d>150){n.tx=180+(n.tx-180)*150/d;n.ty=180+(n.ty-180)*150/d}}
+   const c=Math.cos(st.spin),s=Math.sin(st.spin),x=180+(n.x-180)*c-(n.y-180)*s,y=180+(n.x-180)*s+(n.y-180)*c;
+   C.save();C.translate(x,y);C.rotate(n.a+st.spin);const k=n.w*(1+.16*st.cooked);C.scale(k,k);C.lineCap='round';
+   C.beginPath();C.arc(0,0,13,.2,3.35);C.strokeStyle=edge;C.lineWidth=15;C.stroke();C.strokeStyle=base;C.lineWidth=10.5;C.stroke();
+   C.beginPath();C.arc(0,0,14.5,1.1,2.3);C.strokeStyle='#ffffff99';C.lineWidth=2.6;C.stroke();C.restore()});
+  /* water over them */
+  if(st.water>0){C.fillStyle=`rgba(70,160,240,${.06+.12*st.water})`;C.fillRect(0,0,360,360);C.strokeStyle='#ffffff40';C.lineWidth=6;C.beginPath();C.arc(180,180,120,3.6+st.spin,4.6+st.spin);C.stroke()}
+  /* cheese shreds melting */
+  if(st.shreds.length&&st.melt<1){C.globalAlpha=1-st.melt;st.shreds.forEach(h=>{const c=Math.cos(st.spin),s=Math.sin(st.spin),x=180+(h.x-180)*c-(h.y-180)*s,y=180+(h.x-180)*s+(h.y-180)*c;C.save();C.translate(x,y);C.rotate(h.a+st.spin);C.fillStyle='#B86E0E';C.beginPath();C.roundRect?C.roundRect(-3.5,-h.l/2-1,7,h.l+2,3.5):C.rect(-3.5,-h.l/2-1,7,h.l+2);C.fill();C.fillStyle='#FFB52E';C.beginPath();C.roundRect?C.roundRect(-2.5,-h.l/2,5,h.l,2.5):C.rect(-2.5,-h.l/2,5,h.l);C.fill();C.restore()});C.globalAlpha=1}
+  /* bubbles */
+  if(st.boil&&st.water>.3){for(let i=0;i<3;i++)st.bubbles.push({x:30+Math.random()*300,y:30+Math.random()*300,r:2,m:5+Math.random()*9,l:1})}
+  st.bubbles=st.bubbles.filter(b=>{if(Math.hypot(b.x-180,b.y-180)>165)return false;b.r+=(b.m-b.r)*.15;b.l-=dt*1.6;C.strokeStyle=`rgba(255,255,255,${Math.max(0,b.l)*.9})`;C.lineWidth=2.5;C.beginPath();C.arc(b.x,b.y,b.r,0,7);C.stroke();return b.l>0});
+  if(st.melt>.3&&st.heat>0){/* little cheesy blips */}
+  /* ripples where the faucet water lands */
+  st.ripples=st.ripples.filter(r=>{r.r+=dt*70;r.l-=dt*1.8;C.strokeStyle=`rgba(255,255,255,${Math.max(0,r.l)*.8})`;C.lineWidth=2.5;C.beginPath();C.ellipse(r.x,r.y,r.r,r.r*.8,0,0,7);C.stroke();return r.l>0});
+  /* salt grains */
+  st.grains=st.grains.filter(q=>{q.l-=dt*1.3;C.fillStyle=`rgba(255,255,255,${Math.max(0,q.l)})`;C.fillRect(q.x,q.y,3,3);return q.l>0});
+  C.restore();
+  /* rim shadow */
+  gr=C.createRadialGradient(180,180,140,180,180,182);gr.addColorStop(0,'#0000');gr.addColorStop(1,'#0005');C.fillStyle=gr;C.beginPath();C.arc(180,180,180,0,7);C.fill()}
+ function puff(){const p=mk('mcSteamPuff');const pr=pot.getBoundingClientRect(),lr=lay.getBoundingClientRect();const x=pr.left+pr.width/2-lr.left+(Math.random()-.5)*pr.height*.6,y=pr.top+pr.height/2-lr.top+(Math.random()-.5)*pr.height*.5;
+  p.style.left=x+'px';p.style.top=y+'px';const sz=pr.height*(.25+Math.random()*.2);p.style.width=p.style.height=sz+'px';
+  p.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:0},{opacity:.75,offset:.25},{transform:`translate(${-50+(Math.random()-.5)*60}%,-${120+Math.random()*80}%) scale(1.7)`,opacity:0}],{duration:1600+Math.random()*700,easing:'ease-out'}).onfinish=()=>p.remove()}
+ requestAnimationFrame(frame);
+ /* ---------- helpers: pointer → pot canvas ---------- */
+ const potPt=(x,y)=>{const r=cv.getBoundingClientRect();return{x:(x-r.left)/r.width*360,y:(y-r.top)/r.height*360}};
+ const inPot=(x,y)=>{const p=potPt(x,y);return Math.hypot(p.x-180,p.y-180)<190};
+ const potCenter=()=>{const r=cv.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
+ /* ---------- kitchen ---------- */
+ kPot.addEventListener('pointerdown',e=>{if(phase!=='start')return;e.preventDefault();sound('tap');whoosh();setPhase('water')});
+ /* ---------- sink: the faucet ---------- */
+ function stopTap(){if(tapSnd){try{tapSnd.stop()}catch{}tapSnd=null}stream.classList.remove('on')}
+ function setTap(on){if(phase!=='water')return;if(on&&st.water>=1){say('The pot is full!');return}st.tap=on;faucet.classList.toggle('on',on);faucet.classList.remove('hint');
+  if(on){stream.classList.add('on');at(stream,372-15,535,30,225);sound('tap');tapSnd=sfx('shower',{loop:true,g:.35})||sfx('pour',{loop:true,g:.4});noise(.15,{f:900,g:.03})}else{stopTap();thunk()}}
+ faucet.addEventListener('pointerdown',e=>{e.preventDefault();setTap(!st.tap)});
  pot.addEventListener('pointerdown',e=>{
-  if(phase==='water'){taps++;setWater(Math.min(1,taps/3));sound('tap');tone(300+taps*60,{d:.1,g:.04});if(taps>=3)next.classList.add('pulse')}
-  else if(phase==='boil'){bub.classList.add('on');noise(.3,{f:260,fto:360,g:.04});ding();next.classList.add('pulse')}
-  else if(phase==='salt'){saltShake(e)}
-  else if(phase==='strain'){doStrain()}
-  else if(phase==='scoop'){doScoop()}
- });
- function saltShake(e){for(let i=0;i<6;i++){const s=div('macSpeck');const r=fill.getBoundingClientRect();s.style.left=(40+Math.random()*20)+'%';s.style.top='0%';fill.append(s);s.animate([{transform:'translateY(0)',opacity:1},{transform:`translateY(${r.height*.7}px)`,opacity:0}],{duration:500+Math.random()*300,easing:'ease-in'}).onfinish=()=>s.remove()}thunk();next.classList.add('pulse')}
- /* drag an ingredient (pasta/cheese) into the pot, or stir with the spoon */
- function wireTool(ph){[...toolBar.querySelectorAll('.macIng')].forEach(btn=>{
-   btn.addEventListener('pointerdown',e=>{e.preventDefault();
-    if(ph==='stir'||ph==='mix'){startStir(e,ph)}else{startPour(e,ph,btn)}})})}
- function startPour(e,ph,btn){const g=div('pzHeld');g.innerHTML=btn.innerHTML;host.append(g);drag={g,ph,mode:'pour'};moveHeld(e)}
- function moveHeld(e){if(!drag||!drag.g)return;drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px';
-  const pr=pot.getBoundingClientRect(),over=e.clientX>pr.left&&e.clientX<pr.right&&e.clientY>pr.top&&e.clientY<pr.top+pr.height*.6;drag.g.classList.toggle('over',over)}
- function dropHeld(e){if(!drag||!drag.g)return;const pr=pot.getBoundingClientRect(),over=e.clientX>pr.left&&e.clientX<pr.right&&e.clientY>pr.top&&e.clientY<pr.top+pr.height*.7;
-  if(over){if(drag.ph==='pasta'){nood.hidden=false;if(!calm())nood.animate([{transform:'translate(-50%,-80%) scale(.4)',opacity:0},{transform:'translateX(-50%) scale(1)',opacity:1}],{duration:380,easing:'cubic-bezier(.2,1.4,.4,1)'});whoosh();next.classList.add('pulse')}
-   else if(drag.ph==='cheese'){addCheese()}}
-  drag.g.remove();drag=null}
- let cheeseN=0;
- function addCheese(){cheeseN++;const c=div('macCheeseBit');c.style.left=(30+Math.random()*40)+'%';c.innerHTML=pic(Math.random()<.5?'mac_cheese':'mac_shred');fill.append(c);if(!calm())c.animate([{transform:'translateY(-30px) scale(.5)',opacity:0},{transform:'translateY(0) scale(1)',opacity:1}],{duration:360,easing:'cubic-bezier(.2,1.4,.4,1)'});thunk();if(cheeseN>=2)next.classList.add('pulse')}
- /* stir: drag in circles over the pot */
- function startStir(e,ph){const sp=div('macSpoonHeld');sp.innerHTML=pic('mac_spoon');host.append(sp);drag={g:sp,ph,mode:'stir',last:0};moveStir(e)}
- function moveStir(e){if(!drag||drag.mode!=='stir')return;drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px';
-  const pr=pot.getBoundingClientRect();if(e.clientX>pr.left&&e.clientX<pr.right&&e.clientY>pr.top&&e.clientY<pr.bottom){stir++;if(stir%4===0){noise(.08,{f:200,fto:300,g:.03});wobble(fill,.02)}
-   if(drag.ph==='mix'){orange.style.opacity=Math.min(1,stir/40);if(stir>=40&&next.classList)next.classList.add('pulse')}
-   else if(stir>=18)next.classList.add('pulse')}}
- function endDrag(e){if(!drag)return;if(drag.mode==='stir'){if(drag.ph==='mix'&&stir>=25){orange.style.opacity=1;nood.style.filter='saturate(1.4) hue-rotate(-8deg)'}}drag.g&&drag.g.remove();drag=null}
- addEventListener('pointermove',e=>{if(drag&&drag.mode==='stir')moveStir(e);else if(drag)moveHeld(e)});
- addEventListener('pointerup',e=>{if(drag&&drag.mode==='pour')dropHeld(e);else if(drag)endDrag(e)});
- addEventListener('pointercancel',endDrag);
- function doStrain(){if(phase!=='strain')return;whoosh();pot.animate([{transform:'rotate(0)'},{transform:'rotate(-28deg)'},{transform:'rotate(0)'}],{duration:1200,easing:'ease-in-out'});
-  const w=div('macPour');stage.append(w);w.animate([{opacity:0},{opacity:1},{opacity:0}],{duration:1100});setTimeout(()=>w.remove(),1100);
-  setWater(0);bub.classList.remove('on');noise(1,{f:400,fto:200,g:.04});next.classList.add('pulse')}
- function doScoop(){if(phase!=='scoop')return;taps++;sound('tap');chew();
-  nood.style.opacity=Math.max(0,1-taps/3);orange.style.opacity=Math.max(0,orange.style.opacity-.4);
-  bowl.hidden=false;if(taps===1&&!calm())bowl.animate([{transform:'translateX(-50%) scale(.4)',opacity:0},{transform:'translateX(-50%) scale(1)',opacity:1}],{duration:400,easing:'cubic-bezier(.2,1.4,.4,1)'});
-  if(taps>=3){nood.hidden=true;orange.style.opacity=0;next.classList.add('pulse');next.hidden=false}}
- /* nav */
- back.onclick=()=>{if(idx>0){next.classList.remove('pulse');sound('tap');setPhase(MAC_STEPS[idx-1])}};
- next.onclick=()=>{next.classList.remove('pulse');sound('tap');if(idx<MAC_STEPS.length-1){const n=MAC_STEPS[idx+1];if(n==='eat')toEat();else setPhase(n)}};
- /* eat / feed */
- function toEat(){phase='eat';next.hidden=true;back.hidden=true;toolBar.hidden=true;pot.style.display='none';bowl.hidden=false;bowl.classList.add('big');
-  friendEl=div('pzFriend l');friendEl.dataset.animal=friend;friendEl.innerHTML=em(friend);friendsEl.append(friendEl);
-  say('Eat it, or drag it to your friend!');bites=0;bowl.addEventListener('pointerdown',biteTap);
-  makeBowlDraggable()}
- function biteTap(e){if(phase!=='eat'||drag)return;bites++;chew();if(!calm())bowl.animate([{transform:'translateX(-50%) scale(1)'},{transform:'translateX(-50%) scale(.93)'},{transform:'translateX(-50%) scale(1)'}],{duration:260});bowl.style.setProperty('--eat',bites/4);if(bites>=4)finish()}
- function makeBowlDraggable(){bowl.addEventListener('pointerdown',e=>{if(phase!=='eat')return;drag={bowl:true,sx:e.clientX,sy:e.clientY,moved:false}});
-  addEventListener('pointermove',e=>{if(!drag||!drag.bowl)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(Math.hypot(dx,dy)>8)drag.moved=true;bowl.style.transform=`translateX(-50%) translate(${dx}px,${dy}px)`});
-  addEventListener('pointerup',e=>{if(!drag||!drag.bowl)return;const moved=drag.moved,fr=friendEl.getBoundingClientRect(),over=e.clientX>fr.left-20&&e.clientX<fr.right+20&&e.clientY>fr.top-20&&e.clientY<fr.bottom+30;drag=null;bowl.style.transform='translateX(-50%)';
-   if(moved&&over){bites++;animalSnd(friend);chew();if(!calm())friendEl.animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(-14px) scale(1.12) rotate(-5deg)'},{transform:'translateY(0) scale(1.06) rotate(5deg)'},{transform:'translateY(0) scale(1)'}],{duration:600});bowl.style.setProperty('--eat',bites/4);if(bites>=4)finish()}})}
- function finish(){if(phase==='over')return;phase='over';bowl.removeEventListener('pointerdown',biteTap);
-  if(!calm()){bowl.animate([{opacity:1,transform:'translateX(-50%) scale(1)'},{opacity:0,transform:'translateX(-50%) scale(.3)'}],{duration:400,fill:'forwards'});fxConfetti(120);pops(8);friendEl.animate([{transform:'translateY(0)'},{transform:'translateY(-22px)'},{transform:'translateY(0)'}],{duration:700})}
-  sfx('clap',{g:.5})||cheer();stars();animalSnd(friend);say(praiseLine())}
- setPhase('water');lastPrompt=[PR.water];speak(lastPrompt)}
+  if(phase==='water'){e.preventDefault();setTap(!st.tap)}
+  else if(phase==='strain'){e.preventDefault();drainPot()}
+  else if(TOOLS[phase]&&!toolEl.hidden){e.preventDefault();grabTool(e,true)}});
+ /* ---------- stove: knobs and flames ---------- */
+ knobs.forEach((k,i)=>k.addEventListener('pointerdown',e=>{e.preventDefault();if(MAC_AT[phase]!=='stove')return;st.burn[i]=!st.burn[i];k.classList.toggle('on',st.burn[i]);k.classList.remove('hint');flames[i].classList.toggle('on',st.burn[i]);
+  if(st.burn[i]){tone(1800,{d:.04,g:.05});tone(1500,{d:.04,g:.05,t:.06});noise(.5,{type:'bandpass',f:700,fto:300,g:.07,a:.05})}else tone(900,{d:.05,g:.05});
+  if(i===0){st.heat=st.burn[0]?Math.max(st.heat,.01):0;if(!st.burn[0])st.boil=false;pot.classList.toggle('hot',st.burn[0]);if(phase==='boil'&&st.burn[0])say('Now wait for the bubbles!')}}));
+ /* ---------- tools: drag over the pot, or just tap and it does it by itself ---------- */
+ let held=null;
+ function homeTool(instant){toolEl.classList.remove('lift');toolEl.style.rotate='0deg';const T=TOOLS[toolEl.dataset.k];if(!T)return;
+  if(!instant&&!calm()){toolEl.style.transition='left .35s ease,top .35s ease,rotate .25s';setTimeout(()=>{toolEl.style.transition=''},380)}
+  at(toolEl,TOOL_HOME[0],TOOL_HOME[1],T.w);toolEl.style.height='auto'}
+ function placeToolAt(x,y){const lr=lay.getBoundingClientRect();toolEl.style.left=((x-lr.left)/lr.width*100)+'%';toolEl.style.top=((y-lr.top)/lr.height*100)+'%'}
+ function grabTool(e,fromPot){if(!TOOLS[phase]||held)return;const now=performance.now();held={id:e.pointerId,sx:e.clientX,sy:e.clientY,t:now,moved:false,auto:false,x:e.clientX,y:e.clientY,last:null};
+  toolEl.classList.add('lift');sound('tap');if(fromPot){held.moved=true;placeToolAt(e.clientX,e.clientY)}}
+ toolEl.addEventListener('pointerdown',e=>{e.preventDefault();grabTool(e,false)});
+ addEventListener('pointermove',e=>{if(S!==session||!held||held.auto)return;held.x=e.clientX;held.y=e.clientY;if(Math.hypot(e.clientX-held.sx,e.clientY-held.sy)>8)held.moved=true;if(held.moved)placeToolAt(e.clientX,e.clientY)});
+ const toolUp=e=>{if(S!==session||!held||held.auto)return;const quick=!held.moved&&performance.now()-held.t<450;if(quick){autoUse();return}held=null;homeTool()};
+ addEventListener('pointerup',toolUp);addEventListener('pointercancel',toolUp);
+ function autoUse(){held.auto=true;const c=potCenter(),R=cv.getBoundingClientRect().width*.28;let t=0;
+  placeToolAt(c.x,c.y);toolEl.style.transition=calm()?'':'left .35s ease,top .35s ease';
+  const id=setInterval(()=>{if(S!==session||!held){clearInterval(id);return}t+=50;
+   if(t>350){toolEl.style.transition='';const a=(t-350)/1000*Math.PI*2*(phase==='stir'||phase==='mix'?1:.6);const x=c.x+Math.cos(a)*R*(phase==='stir'||phase==='mix'?1:.5),y=c.y+Math.sin(a)*R*(phase==='stir'||phase==='mix'?1:.5);placeToolAt(x,y);held.x=x;held.y=y;useTick(x,y,.05)}
+   if(t>(phase==='stir'||phase==='mix'?3450:2150)){clearInterval(id);held=null;homeTool()}},50)}
+ /* every 50ms while held over the pot */
+ const useIv=setInterval(()=>{if(S!==session){clearInterval(useIv);return}if(!held||held.auto)return;if(held.moved||phase==='cheese')useTick(held.x,held.y,.05)},50);
+ function useTick(x,y,dt){if(!inPot(x,y)){toolEl.style.rotate='0deg';if(held)held.last=null;return}const T=TOOLS[phase];toolEl.style.rotate=T.tilt+'deg';const p=potPt(x,y);
+  if(phase==='salt'){for(let i=0;i<4;i++)st.grains.push({x:p.x+(Math.random()-.5)*40,y:p.y+(Math.random()-.5)*40,l:1});st.salt++;if(st.salt%3===0)noise(.06,{type:'highpass',f:5000,g:.04});if(st.salt===14){next.classList.add('pulse');say('Just a little salt!')}}
+  else if(phase==='pasta'){if(st.nood.length<85){for(let i=0;i<3;i++)addNoodle(p.x,p.y);if(st.nood.length%9===0)tone(700+rand(400),{d:.04,g:.04});toolEl.querySelector('.mcDry').style.transform=`scale(${Math.max(0,1-st.nood.length/85)})`}
+   if(st.nood.length>=85&&!st.pastaDone){st.pastaDone=true;noise(.4,{f:600,g:.04});next.classList.add('pulse')}}
+  else if(phase==='stir'||phase==='mix'){const a=Math.atan2(p.y-180,p.x-180);if(held&&held.last!=null){let d=a-held.last;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;st.spin+=d*.55;const ad=Math.abs(d);
+     if(phase==='stir'){st.stirA+=ad;st.cooked=Math.min(1,st.stirA/(Math.PI*2*3));if(st.cooked>=1&&!st.cookDone){st.cookDone=true;say('The noodles are soft!');next.classList.add('pulse')}}
+     else{st.mixA+=ad;st.melt=Math.min(1,st.mixA/(Math.PI*2*3));if(st.melt>=1&&!st.mixDone){st.mixDone=true;ding();twinkle(6);say('So cheesy!');next.classList.add('pulse')}}
+     if(Math.random()<.25)noise(.07,{f:250,fto:400,g:.035})}
+   if(held)held.last=a}
+  else if(phase==='milk'){st.milk=Math.min(1,st.milk+.035);if(Math.random()<.4)noise(.1,{f:500,g:.03});if(st.milk>=1&&!st.milkDone){st.milkDone=true;next.classList.add('pulse')}}
+  else if(phase==='cheese'){if(st.shreds.length<110){for(let i=0;i<2;i++)addShred(p.x,p.y);if(st.shreds.length===50){next.classList.add('pulse');say('Lots of cheese!')}}}}
+ /* ---------- sink: drain the water, the noodles stay in ---------- */
+ function drainPot(){if(st.draining||st.water<=0)return;st.draining=true;sound('tap');sfx('pour',{g:.5})||noise(1.5,{f:400,fto:200,g:.05});
+  if(!calm()){pot.animate([{transform:'translate(0,0) rotate(0deg)'},{transform:'translate(5%,4%) rotate(-16deg) scale(.97,.9)'}],{duration:500,fill:'forwards',easing:'ease-out'})}
+  at(outflow,424,893,92,52);outflow.classList.add('on');drain.classList.add('on');
+  after(()=>{st.draining=false;st.water=0;outflow.classList.remove('on');drain.classList.remove('on');pot.getAnimations().forEach(a=>a.cancel());next.classList.add('pulse');say('All the water is gone!')},2200)}
+ /* ---------- table: scoop into the bowl, then eat or feed ---------- */
+ let scoopDrag=null;
+ tPot.addEventListener('pointerdown',e=>{if(phase!=='scoop'||st.fill>=1)return;e.preventDefault();scoop()});
+ function spoonful(){const s=div('mcSpoonful',`${pic('mac_spoon')}<i></i>`);host.append(s);return s}
+ function scoop(){if(st.scooping)return;st.scooping=true;tPot.classList.remove('hint');sound('tap');
+  const a=tPot.getBoundingClientRect(),b=bowl.getBoundingClientRect(),s=spoonful();
+  const p0={x:a.left+a.width*.5,y:a.top+a.height*.12},p1={x:b.left+b.width*.5,y:b.top+b.height*.25};
+  const done=()=>{s.remove();st.scooping=false;st.fill=Math.min(1,st.fill+.25);st.potLeft=Math.max(0,1-st.fill);setFill(st.fill);tPot.querySelector('b').style.transform=`scale(${.55+.45*st.potLeft})`;thunk();wobble(bowl,.04);
+   if(st.fill>=1){tPot.style.transition='opacity .5s';tPot.style.opacity=0;next.classList.add('pulse');say('Yum! Ready to eat!')}};
+  if(calm()){done();return}
+  s.animate([{left:p0.x+'px',top:p0.y+'px',transform:'rotate(-20deg)'},{left:(p0.x+p1.x)/2+'px',top:Math.min(p0.y,p1.y)-80+'px',transform:'rotate(0deg)',offset:.5},{left:p1.x+'px',top:p1.y+'px',transform:'rotate(25deg)'}],{duration:650,easing:'ease-in-out',fill:'forwards'}).onfinish=done}
+ bowl.addEventListener('pointerdown',e=>{if(phase!=='eat'||st.bites>=8)return;e.preventDefault();const s=spoonful();s.classList.add('big');s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';scoopDrag={s,sx:e.clientX,sy:e.clientY,moved:false};sound('tap')});
+ addEventListener('pointermove',e=>{if(S!==session||!scoopDrag)return;if(Math.hypot(e.clientX-scoopDrag.sx,e.clientY-scoopDrag.sy)>10)scoopDrag.moved=true;scoopDrag.s.style.left=e.clientX+'px';scoopDrag.s.style.top=e.clientY+'px';
+  seats.forEach(st2=>st2.classList.toggle('over',hitSeat(st2,e.clientX,e.clientY)))});
+ const hitSeat=(s,x,y)=>{const r=s.getBoundingClientRect();return x>r.left&&x<r.right&&y>r.top-20&&y<r.bottom+40};
+ const eatUp=e=>{if(S!==session||!scoopDrag)return;const d=scoopDrag;scoopDrag=null;seats.forEach(s=>s.classList.remove('over'));
+  const seat=seats.find(s=>hitSeat(s,e.clientX,e.clientY));
+  if(d.moved&&seat)feedSeat(seat,d.s);else if(!d.moved)selfBite(d.s);else{d.s.animate([{opacity:1},{opacity:0}],{duration:200}).onfinish=()=>d.s.remove()}};
+ addEventListener('pointerup',eatUp);addEventListener('pointercancel',eatUp);
+ function bite(){st.bites++;setFill(Math.max(0,1-st.bites/8));if(st.bites>=8)finish()}
+ function selfBite(s){chew();if(!calm())s.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:'translate(-50%,40%) scale(2.2)',opacity:0}],{duration:450,easing:'ease-in'}).onfinish=()=>s.remove();else s.remove();bite()}
+ function feedSeat(seat,s){const a=seat.dataset.animal;animalSnd(a);chew();const img=seat.querySelector('img');
+  if(!calm()){img.animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(-8%) scale(1.08) rotate(-5deg)'},{transform:'translateY(0) scale(1.04) rotate(5deg)'},{transform:'translateY(0) scale(1)'}],{duration:650});s.animate([{opacity:1},{opacity:0,transform:'translate(-50%,-50%) scale(.4)'}],{duration:250}).onfinish=()=>s.remove()}else s.remove();
+  bite()}
+ function finish(){if(phase==='over')return;phase='over';next.hidden=true;
+  if(!calm()){fxConfetti(120);pops(8);seats.forEach((s,i)=>s.querySelector('img').animate([{transform:'translateY(0)'},{transform:'translateY(-12%)'},{transform:'translateY(0)'}],{duration:700,delay:i*150}))}
+  sfx('clap',{g:.5})||cheer();stars();say(praiseLine())}
+ /* ---------- nav ---------- */
+ back.onclick=()=>{if(idx>0){sound('tap');held=null;setPhase(MAC_STEPS[idx-1])}};
+ next.onclick=()=>{sound('tap');held=null;if(idx<MAC_STEPS.length-1)setPhase(MAC_STEPS[idx+1])};
+ setPhase('start')}
 
 /* ---------- Christmas Tree: hang ornaments anywhere, then light the star ---------- */
 const X_TIERS=[[70,210,8,95],[160,330,35,135],[280,470,55,170]],X_SLOTS=[40,102,164,226,288,350],X_GREENS=[['#1F7A4D','#258A57','#2C9A62'],['#1C6E72','#22808A','#2A949C'],['#2E7D4F','#3F9A62','#58B77C']];
