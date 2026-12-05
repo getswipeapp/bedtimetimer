@@ -1048,7 +1048,7 @@ function pizza(){
     pizza.animate([{transform:'translate(-2%,-44%) scale(.46) rotate(0)'},{transform:'translate(0,0) scale(1) rotate(0)'}],{duration:800,fill:'forwards',easing:'ease-out'}).onfinish=()=>{if(S===session)toCounter()}},1700)};
   if(calm())fin();else go.onfinish=fin};
  /* ----- counter: cut into slices, eat or feed ----- */
- function toCounter(){phase='cut';bg.src='img/pz_counter.webp';
+ function toCounter(){phase='cut';bg.src='img/pz_counter.webp';pizza.style.transition='transform .5s';pizza.style.transform='translateY(-12%) scale(.86)';
   const pals=['dog','cat','bunny','bear','monkey','pig'];for(let i=0;i<2;i++){const a=pals.splice(Math.floor(Math.random()*pals.length),1)[0],f=div('pzFriend '+(i?'r':'l'));f.dataset.animal=a;f.innerHTML=em(a);friendsEl.append(f)}
   say('Tap the pizza to cut it!');pizza.style.cursor='pointer';
   pizza.addEventListener('pointerdown',cutTap)}

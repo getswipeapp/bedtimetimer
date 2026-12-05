@@ -891,7 +891,7 @@ body.inGame{overflow:hidden}
 .pzBake:active{translate:0 3px;box-shadow:0 2px 0 #B86410}
 .pzOven{position:absolute;inset:-20%;z-index:3;background:radial-gradient(circle at 50% 55%,#6a2708cc,#180a04f2);pointer-events:none}
 .pzFriends{position:absolute;inset:0;z-index:4;pointer-events:none}
-.pzFriend{position:absolute;bottom:3%;width:26%;max-width:150px;height:26%;pointer-events:auto}
-.pzFriend.l{left:1%}.pzFriend.r{right:1%}
+.pzFriend{position:absolute;bottom:15%;width:23%;max-width:140px;height:23%;pointer-events:auto}
+.pzFriend.l{left:20.5%}.pzFriend.r{left:57.5%}
 .pzFriend .em,.pzFriend img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 8px #0005)}
 .pzSlice{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat;touch-action:none;cursor:pointer;will-change:transform;filter:drop-shadow(0 3px 4px #0004)}
