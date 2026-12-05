@@ -10,7 +10,7 @@ const pick=a=>a[rand(a.length)];
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ART=window.GameArt||{};
 /* em(key) draws one picture from art.js, sized by the font-size around it */
-const PICS=new Set('apple b_circle b_diamond b_heart b_oval b_rectangle b_square b_star b_triangle bacon bag bagel baguette ball ball_blue ball_gold ball_orange ball_pink ball_purple ball_red balloon balloons banana barn basket bdaycake beans bear bee bell bg_abc bg_barn bg_barn_open bg_boom bg_bubbles bg_bugs bg_carwash bg_checkout bg_count bg_draw bg_kitchen bg_memory bg_party bg_pop bg_shopfloor bg_splash bg_stage bg_table bg_tree_day bg_tree_night bg_xmas bg_xmas_night bg_zoo bg_zoo_farm bg_zoo_forest bg_zoo_ice bg_zoo_pond bg_zoo_savanna bird bk_batter bk_bowl bk_butter bk_egg bk_flour bk_milk bk_sugar blueberries bow bowl box bread broccoli brush bubblewand bucket bulb bunny burger bush butter butterfly cake candle candle_lit candy cane cardback carrot cart cat caterpillar cereal cheese cherry chest chicken chocolate cloud clownfish cocoa cookie coolsun corn cow crab cream creamcan crocodile croissant crown cucumber cupcake deer dog donut drops duck egg eggs elephant fireworks fish flamingo flower foam fox frog gem gift gingerbread giraffe grapes grocerybag h_hose h_shower h_sponge h_spray h_towel ham hammer happystar hat heart hedgehog hen hippo honey horse hose hotdog ic_abc ic_classic ic_color ic_count ic_draw ic_memory ic_number ic_shape ic_shop ic_tree ic_xmas ic_zoo icecream jar juice kangaroo kite koala ladybug lemon lettuce lilypad lion lobster lollipop mac_bowl mac_cheese mac_dry mac_milk mac_pot mac_shred mac_spoon match medal milk mitt monkey moon mouse mud mushroom net nut orange owl pan pan_baked pan_batter pancakes panda partyhat pasta peach peanuts pear penguin pepper picnicbasket pie pig pineapple piping pizza plaincake plate plum pond popcorn popper potato pretzel pz_cooked pz_dough pz_mozz pz_mushroom pz_pan pz_pepperoni pz_peppers pz_sauce queen raccoon rainbow register rice robot rocket roller rosette rubberduck salt sandwich santahat shaker sheep shelf shootingstar shower shrimp sign smoothie snail snowflake soap sorter soup splat sponge spraybottle sprinkles squirrel star steak stocking strawberry sun sundae t_basecake t_blueberries t_cakemask t_candle t_cherry t_cookie t_cream t_flower t_heart t_lollipop t_orange t_plaincake t_star t_strawberry taco teddy tiger tomato topstar towel tp_bacon tp_basil tp_ham tp_jalapeno tp_olive tp_onion tp_pepperoni tp_pineapple tp_sausage tp_tomato trophy turtle umbrella unicorn v_ambulance v_bulldozer v_bus v_crane v_dump v_excavator v_fire v_garbage v_mixer v_monster v_pickup v_police v_race v_tow v_tractor v_train van waffle wand watermelon wballoon whisk xylophone yoyo zebra'.split(' '));
+const PICS=new Set('apple b_circle b_diamond b_heart b_oval b_rectangle b_square b_star b_triangle bacon bag bagel baguette ball ball_blue ball_gold ball_orange ball_pink ball_purple ball_red balloon balloons banana barn basket bdaycake beans bear bee bell bg_abc bg_barn bg_barn_open bg_boom bg_bubbles bg_bugs bg_carwash bg_checkout bg_count bg_draw bg_kitchen bg_memory bg_party bg_pop bg_shopfloor bg_splash bg_stage bg_table bg_tree_day bg_tree_night bg_xmas bg_xmas_night bg_zoo bg_zoo_farm bg_zoo_forest bg_zoo_ice bg_zoo_pond bg_zoo_savanna bird bk_batter bk_bowl bk_butter bk_egg bk_flour bk_milk bk_sugar blueberries bow bowl box bread broccoli brush bubblewand bucket bulb bunny burger bush butter butterfly cake candle candle_lit candy cane cardback carrot cart cat caterpillar cereal cheese cherry chest chicken chocolate cloud clownfish cocoa cookie coolsun corn cow crab cream creamcan crocodile croissant crown cucumber cupcake deer dog donut drops duck egg eggs elephant fireworks fish flamingo flower foam fox frog gem gift gingerbread giraffe grapes grocerybag h_hose h_shower h_sponge h_spray h_towel ham hammer happystar hat heart hedgehog hen hippo honey horse hose hotdog ic_abc ic_classic ic_color ic_count ic_draw ic_memory ic_number ic_shape ic_shop ic_tree ic_xmas ic_zoo icecream jar juice kangaroo kite koala ladybug lemon lettuce lilypad lion lobster lollipop mac_bowl mac_cheese mac_dry mac_milk mac_pot mac_shred mac_spoon match medal milk mitt monkey moon mouse mud mushroom net nut orange owl pan pan_baked pan_batter pancakes panda partyhat pasta peach peanuts pear penguin pepper picnicbasket pie pig pineapple piping pizza plaincake plate plum pond popcorn popper potato pretzel pz_cooked pz_counter pz_dough pz_mozz pz_mushroom pz_oven pz_pan pz_pepperoni pz_peppers pz_sauce pz_table queen raccoon rainbow register rice robot rocket roller rosette rubberduck salt sandwich santahat shaker sheep shelf shootingstar shower shrimp sign smoothie snail snowflake soap sorter soup splat sponge spraybottle sprinkles squirrel star steak stocking strawberry sun sundae t_basecake t_blueberries t_cakemask t_candle t_cherry t_cookie t_cream t_flower t_heart t_lollipop t_orange t_plaincake t_star t_strawberry taco teddy tiger tomato topstar towel tp_bacon tp_basil tp_ham tp_jalapeno tp_olive tp_onion tp_pepperoni tp_pineapple tp_sausage tp_tomato trophy turtle umbrella unicorn v_ambulance v_bulldozer v_bus v_crane v_dump v_excavator v_fire v_garbage v_mixer v_monster v_pickup v_police v_race v_tow v_tractor v_train van waffle wand watermelon wballoon whisk xylophone yoyo zebra'.split(' '));
 const em=k=>PICS.has(k)?`<img class="em pix" src="img/${k}.webp" alt="" draggable="false">`:`<svg class="em" viewBox="0 0 100 100" aria-hidden="true">${ART[k]||''}</svg>`;
 
 /* ---------- content ---------- */
@@ -82,7 +82,7 @@ const GAME_WORDS={
  cake:["Let's bake a cake! Put everything in the bowl.",'Flour!','Sugar!','Egg!','Milk!','Butter!','Now mix it all up!','Pour it in the pan.','Put it in the oven.','Ding! Take it out.',"Let's decorate the cake!",'Spread the frosting all over the cake!','Hooray!','Now eat the cake!','Happy birthday!','Blow out the candles.','Yummy! Tap the cake to eat it!','All gone!','Yum yum!','Thank you!',...['dog','cat','bunny','bear','monkey','pig','elephant','hippo'].flatMap(a=>[`Feed the ${a}! Tap the cake.`,`Feed the ${a}!`]),...N20.slice(0,10),...praise],
  splash:[...SPL_C.map(c=>`Can you find the color ${c}?`),...N20.slice(0,10).map(n=>`Can you find number ${n.slice(0,-1)}?`),...N20.slice(0,10),...praise],
  shape:['Tap a shape to hear its name.',...shapes.map(x=>`Can you find the ${x}?`),...shapes.map(x=>`A ${x}.`),...praise],
- pizza:['Spoon on the sauce!','Sprinkle the cheese!','Add your toppings!','Into the oven!',"Yum! Eat it, or feed your friend.",'Tap the pizza to eat it!','All gone!','Yummy!','Yum yum!','Thank you!','pepperoni.','olive.','sausage.','bacon.','pineapple.','basil.','onion.','ham.','pepper.','mushroom.','jalapeno.','tomato.',...['dog','cat','bunny','bear','monkey','pig','elephant','hippo'].map(a=>`Feed the ${a}! Tap the pizza.`),...['dog','cat','bunny','bear','monkey','pig','elephant','hippo'].map(a=>`Feed the ${a}!`),...praise],
+ pizza:['Make a pizza! Drag on the sauce.','Spoon on the sauce!','Sprinkle the cheese!','Into the oven!','Tap the pizza to cut it!','Eat a slice, or drag one to a friend!','pepperoni.','olive.','sausage.','bacon.','pineapple.','basil.','onion.','ham.','pepper.','mushroom.','jalapeno.','tomato.',...praise],
  store:['Fill up your cart!','Ready to check out?','All done!',...ALLFOOD.map(f=>f.say),...praise],
  memory:['Find two pictures that match.',...ANIMALS.map(a=>a.say),...ALLFOOD.map(f=>f.say),...praise]
 };
@@ -1003,71 +1003,83 @@ function storeBags(ov,items){const S=session;ov.querySelector('.coPay').remove()
   after(()=>{if(S===session)twinkle(6)},1000)}
  later(()=>{if(S!==session)return;ov.animate([{opacity:1},{opacity:0}],{duration:400}).onfinish=()=>{ov.remove();locked=false;if(STORE){STORE.items=[];STORE.total=0;const h=el('gameChoices');if(h.querySelector('.storeCount')){h.querySelector('.storeCount').textContent='0';h.querySelector('.storeTotal').textContent='$0.00';h.querySelector('.storePay').disabled=true;h.querySelector('.storeCart').classList.remove('has')}}}},4200)}
 
-/* ---------- Pizza: spoon the sauce, sprinkle cheese, pile on toppings, bake it, then eat it or feed a friend. Each step has back/next arrows. ---------- */
-const PZ_TOP=[['pepperoni','tp_pepperoni'],['olive','tp_olive'],['sausage','tp_sausage'],['bacon','tp_bacon'],['pineapple','tp_pineapple'],['basil','tp_basil'],['onion','tp_onion'],['ham','tp_ham'],['pepper','pz_peppers'],['mushroom','pz_mushroom'],['jalapeno','tp_jalapeno'],['tomato','tp_tomato']];
-const PZ_CHEESE=[['Mozzarella','#F6ECC6','#E7D59B'],['Cheddar','#F4A63A','#DB8A1E']];
+/* ---------- Pizza: build it on the table, slide it into the oven, then cut and eat it (or feed your friends) at the counter. ---------- */
+const PZ_TOP=[['pepperoni','tp_pepperoni'],['sausage','tp_sausage'],['pepper','pz_peppers'],['mushroom','pz_mushroom'],['onion','tp_onion'],['ham','tp_ham'],['olive','tp_olive'],['bacon','tp_bacon'],['pineapple','tp_pineapple'],['basil','tp_basil'],['jalapeno','tp_jalapeno'],['tomato','tp_tomato']];
+const PZ_CHEESE=[['mozzarella','pz_mozz','#F6ECC6','#E7D59B'],['cheddar','mac_shred','#F4A63A','#DB8A1E']];
+const PZ_LEFT=[['sauce','pz_sauce'],['cheese0','pz_mozz'],['cheese1','mac_shred'],['pepperoni','tp_pepperoni'],['sausage','tp_sausage'],['pepper','pz_peppers'],['mushroom','pz_mushroom']];
+const PZ_RIGHT=[['onion','tp_onion'],['ham','tp_ham'],['olive','tp_olive'],['bacon','tp_bacon'],['pineapple','tp_pineapple'],['basil','tp_basil'],['tomato','tp_tomato']];
 function pizza(){
  const host=el('gameChoices'),S=session;host.className='pzHost';el('gamePrompt').textContent='';el('gameFeedback').textContent='';el('gameProgress').textContent='';
- host.innerHTML=`<img class="washBg" src="img/bg_kitchen.webp" alt="" draggable="false">`+
-  `<div class="pzArea"><div class="pzPizza"><img class="pzBase" src="img/pz_dough.webp" alt="" draggable="false"><canvas class="pzSauce" width="520" height="520"></canvas><canvas class="pzCheese" width="520" height="520"></canvas><canvas class="pzEat" width="520" height="520" hidden></canvas><div class="pzTops"></div></div></div>`+
-  `<div class="pzTray"></div>`+
-  `<button class="pzNav pzBack" aria-label="Go back">‹</button><button class="pzNav pzNext" aria-label="Next step">›</button>`+
-  `<button class="cakeLight pzEatBtn" aria-label="Eat it" hidden></button><button class="cakeLight cakeFeed pzFeedBtn" aria-label="Feed a friend" hidden></button>`;
- const pizza=host.querySelector('.pzPizza'),base=host.querySelector('.pzBase'),sauceCv=host.querySelector('.pzSauce'),sc=sauceCv.getContext('2d'),cheeseCv=host.querySelector('.pzCheese'),cc=cheeseCv.getContext('2d'),eatCv=host.querySelector('.pzEat'),topsEl=pizza.querySelector('.pzTops'),tray=host.querySelector('.pzTray'),back=host.querySelector('.pzBack'),next=host.querySelector('.pzNext'),eatBtn=host.querySelector('.pzEatBtn'),feedBtn=host.querySelector('.pzFeedBtn');
- const friend=pick(['dog','cat','bunny','bear','monkey','pig','elephant','hippo']);feedBtn.innerHTML=em(friend);eatBtn.innerHTML=pic('pz_cooked');
- let phase='sauce',cheeseType=0,topSel=0,down=false,lastX=-9,lastY=-9,sauceN=0,cheeseN=0,feedAnimal=null,friendEl=null,ecells=null,etotal=0,lastBite=0;
- const CX=260,CY=260,RAD=238,inside=(x,y)=>Math.hypot(x-CX,y-CY)<=RAD;
- sc.save();sc.beginPath();sc.arc(CX,CY,RAD,0,7);sc.clip();     /* paint only lands on the dough */
- cc.save();cc.beginPath();cc.arc(CX,CY,RAD,0,7);cc.clip();
- const pt=e=>{const r=pizza.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*520,y:(e.clientY-r.top)/r.height*520,gx:e.clientX,gy:e.clientY}};
+ host.innerHTML=`<img class="pzBg" src="img/pz_table.webp" alt="" draggable="false">`+
+  `<div class="pzRail left"></div><div class="pzRail right"></div>`+
+  `<div class="pzWrap"><div class="pzPizza"><img class="pzBase" src="img/pz_dough.webp" alt="" draggable="false"><canvas class="pzSauce" width="520" height="520"></canvas><canvas class="pzCheese" width="520" height="520"></canvas><div class="pzTops"></div></div></div>`+
+  `<button class="pzBake" hidden>Bake it!</button>`+
+  `<div class="pzFriends"></div>`;
+ const bg=host.querySelector('.pzBg'),railL=host.querySelector('.pzRail.left'),railR=host.querySelector('.pzRail.right'),wrap=host.querySelector('.pzWrap'),pizza=host.querySelector('.pzPizza'),base=host.querySelector('.pzBase'),sauceCv=host.querySelector('.pzSauce'),sc=sauceCv.getContext('2d'),cheeseCv=host.querySelector('.pzCheese'),cc=cheeseCv.getContext('2d'),topsEl=pizza.querySelector('.pzTops'),bakeBtn=host.querySelector('.pzBake'),friendsEl=host.querySelector('.pzFriends');
+ let phase='build',held=null,sauceN=0,cut=false,slices=[],lastDep=0;
+ const CX=260,CY=260,SR=206,TR=196,inside=(x,y,r=SR)=>Math.hypot(x-CX,y-CY)<=r;
+ sc.save();sc.beginPath();sc.arc(CX,CY,SR,0,7);sc.clip();
+ cc.save();cc.beginPath();cc.arc(CX,CY,SR,0,7);cc.clip();
  const say=t=>{speak([t],true);lastPrompt=[t]};
- function paintSauce(x,y){if(!inside(x,y))return;const g=sc.createRadialGradient(x-10,y-10,4,x,y,44);g.addColorStop(0,'#E8412A');g.addColorStop(.7,'#CE2C1C');g.addColorStop(1,'#B5230F');sc.fillStyle=g;sc.beginPath();sc.arc(x,y,42,0,7);sc.fill();sc.fillStyle='#ffffff22';sc.beginPath();sc.arc(x-14,y-14,12,0,7);sc.fill();sauceN++}
- function sprinkle(x,y){const[,a,b]=PZ_CHEESE[cheeseType];for(let i=0;i<5;i++){const ox=x+(Math.random()-.5)*46,oy=y+(Math.random()-.5)*46;if(!inside(ox,oy))continue;cc.save();cc.translate(ox,oy);cc.rotate(Math.random()*6.28);cc.fillStyle=i%2?a:b;cc.beginPath();const w=5+Math.random()*4,h=15+Math.random()*10;if(cc.roundRect)cc.roundRect(-w/2,-h/2,w,h,w/2);else cc.rect(-w/2,-h/2,w,h);cc.fill();cc.restore();cheeseN++}}
- function placeTop(x,y){if(!inside(x,y))return;const[name,key]=PZ_TOP[topSel],s=document.createElement('span');s.className='pzTop';s.dataset.name=name;s.style.left=(x/520*100)+'%';s.style.top=(y/520*100)+'%';s.innerHTML=pic(key);topsEl.append(s);if(!calm())s.animate([{transform:'translate(-50%,-50%) scale(0) rotate(-20deg)'},{transform:'translate(-50%,-50%) scale(1.15) rotate(5deg)',offset:.7},{transform:'translate(-50%,-50%) scale(1)'}],{duration:300,easing:'cubic-bezier(.2,1.5,.4,1)'});thunk();speak([name+'.'],true)}
- const trayFor=()=>{tray.className='pzTray'+(phase==='top'?'':' pzCtr');tray.replaceChildren();
-  if(phase==='sauce'){const b=document.createElement('button');b.className='pzTool pzSpoon on';b.setAttribute('aria-label','Sauce spoon');b.innerHTML=pic('pz_sauce');tray.append(b)}
-  else if(phase==='cheese'){PZ_CHEESE.forEach(([nm,a],i)=>{const b=document.createElement('button');b.className='pzTool pzCheeseBtn'+(i===cheeseType?' on':'');b.style.setProperty('--c',a);b.setAttribute('aria-label',nm);b.innerHTML=pic(i?'mac_shred':'pz_mozz');b.onclick=()=>{cheeseType=i;[...tray.children].forEach((x,j)=>x.classList.toggle('on',j===i));sound('tap')};tray.append(b)})}
-  else if(phase==='top'){PZ_TOP.forEach(([nm,key],i)=>{const b=document.createElement('button');b.className='pzTool pzTopBtn'+(i===topSel?' on':'');b.setAttribute('aria-label',nm);b.innerHTML=pic(key);b.onclick=()=>{topSel=i;[...tray.children].forEach((x,j)=>x.classList.toggle('on',j===i));sound('tap');speak([nm+'.'],true)};tray.append(b)})}};
- const PR={sauce:"Spoon on the sauce!",cheese:"Sprinkle the cheese!",top:"Add your toppings!"};
- function setPhase(ph){phase=ph;back.hidden=ph==='sauce';next.hidden=false;tray.hidden=false;trayFor();say(PR[ph]||'');}
- function bake(){phase='bake';tray.hidden=true;back.hidden=true;next.hidden=true;
-  whoosh();if(!calm())pizza.animate([{transform:'scale(1)'},{transform:'translateY(40px) scale(.82)'}],{duration:500,fill:'forwards',easing:'ease-in'});
-  const dim=div('pzOven');host.append(dim);if(!calm())dim.animate([{opacity:0},{opacity:1}],{duration:400,fill:'forwards'});
-  say('Into the oven!');noise(1.4,{type:'lowpass',f:200,fto:120,g:.05});
-  after(()=>{if(S!==session)return;base.src='img/pz_cooked.webp';sauceCv.style.transition=cheeseCv.style.transition='opacity .6s';sauceCv.style.opacity=cheeseCv.style.opacity=0;ding();twinkle(8);
-   [...topsEl.children].forEach(t=>{if(!calm())t.animate([{filter:'brightness(1.2)'},{filter:'brightness(1)'}],{duration:500})});
-   dim.animate([{opacity:1},{opacity:0}],{duration:600,fill:'forwards'}).onfinish=()=>dim.remove();
-   if(!calm())pizza.animate([{transform:'translateY(40px) scale(.82)'},{transform:'scale(1.05)',offset:.7},{transform:'scale(1)'}],{duration:600,fill:'forwards'});
-   after(()=>{if(S===session)finish()},800)},2000)}
- function finish(){phase='done';eatBtn.hidden=false;feedBtn.hidden=false;if(!calm()){fxConfetti(120);pops(8)}sfx('clap',{g:.5})||cheer();stars();say("Yum! Eat it, or feed your friend.")}
- function startEat(feed){if(phase!=='done')return;phase='eat';feedAnimal=feed||null;eatBtn.hidden=true;feedBtn.hidden=true;
-  const E=eatCv.getContext('2d');E.clearRect(0,0,520,520);E.save();E.beginPath();E.arc(CX,CY,RAD+6,0,7);E.clip();try{E.drawImage(base,0,0,520,520)}catch{}
-  [...topsEl.children].forEach(t=>{const im=t.querySelector('img'),pr=pizza.getBoundingClientRect(),r=im.getBoundingClientRect();try{E.drawImage(im,(r.left-pr.left)/pr.width*520,(r.top-pr.top)/pr.height*520,r.width/pr.width*520,r.height/pr.height*520)}catch{}});E.restore();
-  topsEl.replaceChildren();base.style.visibility='hidden';eatCv.hidden=false;
-  const d=E.getImageData(0,0,520,520).data;ecells=new Set();for(let y=0;y<20;y++)for(let x=0;x<20;x++){const cx=x*26+13,cy=y*26+13;if(inside(cx,cy)&&d[(cy*520+cx)*4+3]>120)ecells.add(y*20+x)}etotal=ecells.size||1;
-  if(feedAnimal){friendEl=div('cakeFriend',em(feedAnimal));host.append(friendEl);if(!calm())friendEl.animate([{transform:'translateX(120px) scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'ease-out'});animalSnd(feedAnimal,.5);say(`Feed the ${feedAnimal}! Tap the pizza.`)}
-  else say('Tap the pizza to eat it!')}
- function bite(gx,gy){if(phase!=='eat')return;const now=Date.now();if(now-lastBite<180)return;const r=pizza.getBoundingClientRect(),E=eatCv.getContext('2d');let x=(gx-r.left)/r.width*520,y=(gy-r.top)/r.height*520,best=null,bd=1e9;
-  for(const id of ecells){const d=Math.hypot((id%20)*26+13-x,((id/20)|0)*26+13-y);if(d<bd){bd=d;best=id}}if(best===null||bd>150)return;if(bd>50){x=(best%20)*26+13;y=((best/20)|0)*26+13}lastBite=now;
-  E.globalCompositeOperation='destination-out';E.beginPath();E.arc(x,y,62,0,7);E.fill();E.globalCompositeOperation='source-over';
-  for(const id of [...ecells])if(Math.hypot((id%20)*26+13-x,((id/20)|0)*26+13-y)<70)ecells.delete(id);
-  chew();wobble(pizza,.03);if(feedAnimal&&friendEl)wobble(friendEl,.1);
-  if(!calm()){const sx=r.left+x/520*r.width,sy=r.top+y/520*r.height;let tx=0,ty=0,aim=false;if(feedAnimal&&friendEl){const fr=friendEl.getBoundingClientRect();tx=fr.left+fr.width/2;ty=fr.top+fr.height/2;aim=true}for(let i=0;i<8;i++){const vx=aim?(tx-sx)*1.7+(Math.random()-.5)*120:(Math.random()-.5)*320,vy=aim?(ty-sy)*1.7-Math.random()*80:-120-Math.random()*200;rfAdd({kind:'conf',x:sx,y:sy,vx,vy,g:aim?260:1250,drag:.4,life:.8,size:5+Math.random()*4,color:['#E8412A','#F6ECC6','#F4A63A','#C9971F'][i%4]})}}
-  if(ecells.size<=etotal*.12){phase='over';eatCv.style.transition='opacity .35s';eatCv.style.opacity=0;
-   after(()=>{if(S!==session)return;if(feedAnimal&&friendEl){animalSnd(feedAnimal);if(!calm()){friendEl.animate([{transform:'translateY(0)'},{transform:'translateY(-26px)'},{transform:'translateY(0)'},{transform:'translateY(-12px)'},{transform:'translateY(0)'}],{duration:800});fxConfetti(90)}success(friendEl,['Yum yum!','Thank you!'],3400)}else{sfx('giggle',{g:.6});if(!calm())fxConfetti(90);success(pizza,['All gone!','Yummy!'],3400)}},400)}}
- back.onclick=()=>{if(locked)return;sound('tap');if(phase==='cheese')setPhase('sauce');else if(phase==='top')setPhase('cheese')};
- next.onclick=()=>{if(locked)return;sound('tap');if(phase==='sauce')setPhase('cheese');else if(phase==='cheese')setPhase('top');else if(phase==='top')bake()};
- eatBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();startEat()});
- feedBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();startEat(friend)});
- pizza.addEventListener('pointerdown',e=>{if(phase==='bake'||phase==='done'||phase==='over')return;e.preventDefault();try{pizza.setPointerCapture(e.pointerId)}catch{}down=true;const p=pt(e);lastX=p.x;lastY=p.y;
-  if(phase==='sauce')paintSauce(p.x,p.y);else if(phase==='cheese')sprinkle(p.x,p.y);else if(phase==='top')placeTop(p.x,p.y);else if(phase==='eat')bite(p.gx,p.gy)});
- pizza.addEventListener('pointermove',e=>{if(!down)return;const p=pt(e);
-  if(phase==='sauce'){let d=Math.hypot(p.x-lastX,p.y-lastY);const st=Math.max(1,Math.floor(d/20));for(let i=1;i<=st;i++)paintSauce(lastX+(p.x-lastX)*i/st,lastY+(p.y-lastY)*i/st);noise(.05,{f:300,fto:200,g:.03})}
-  else if(phase==='cheese'){if(Math.hypot(p.x-lastX,p.y-lastY)>14){sprinkle(p.x,p.y)}}
-  else if(phase==='eat')bite(p.gx,p.gy);lastX=p.x;lastY=p.y});
- pizza.addEventListener('pointerup',e=>{down=false;try{pizza.releasePointerCapture(e.pointerId)}catch{}});
- pizza.addEventListener('pointercancel',()=>{down=false});
- setPhase('sauce');lastPrompt=[PR.sauce];speak(lastPrompt)}
+ const toCanvas=e=>{const r=pizza.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*520,y:(e.clientY-r.top)/r.height*520}};
+ function paintSauce(x,y){if(!inside(x,y))return;const g=sc.createRadialGradient(x-8,y-8,4,x,y,40);g.addColorStop(0,'#E8412A');g.addColorStop(.7,'#CE2C1C');g.addColorStop(1,'#B5230F');sc.fillStyle=g;sc.beginPath();sc.arc(x,y,38,0,7);sc.fill();sc.fillStyle='#ffffff20';sc.beginPath();sc.arc(x-12,y-12,10,0,7);sc.fill();sauceN++}
+ function sprinkle(x,y,ci){const a=PZ_CHEESE[ci][2],b=PZ_CHEESE[ci][3];for(let i=0;i<5;i++){const ox=x+(Math.random()-.5)*42,oy=y+(Math.random()-.5)*42;if(!inside(ox,oy))continue;cc.save();cc.translate(ox,oy);cc.rotate(Math.random()*6.28);cc.fillStyle=i%2?a:b;const w=5+Math.random()*4,h=14+Math.random()*9;cc.beginPath();if(cc.roundRect)cc.roundRect(-w/2,-h/2,w,h,w/2);else cc.rect(-w/2,-h/2,w,h);cc.fill();cc.restore()}}
+ function placeTop(x,y,name,key){if(!inside(x,y,TR))return;const s=document.createElement('span');s.className='pzTop';s.style.left=(x/520*100)+'%';s.style.top=(y/520*100)+'%';s.innerHTML=pic(key);topsEl.append(s);if(!calm())s.animate([{transform:'translate(-50%,-50%) scale(0) rotate(-20deg)'},{transform:'translate(-50%,-50%) scale(1.15) rotate(5deg)',offset:.7},{transform:'translate(-50%,-50%) scale(1)'}],{duration:300,easing:'cubic-bezier(.2,1.5,.4,1)'});thunk();speak([name+'.'],true)}
+ /* ----- drag an ingredient from a side rail onto the dough ----- */
+ function makeRail(rail,list){list.forEach(([id,key])=>{const b=document.createElement('button');b.className='pzIng';b.setAttribute('aria-label',id.replace(/\d/,''));b.innerHTML=pic(key);
+   b.addEventListener('pointerdown',e=>{if(phase!=='build'||held)return;e.preventDefault();grab(id,key,e)});rail.append(b)})}
+ function grab(id,key,e){const ghost=div('pzHeld');ghost.innerHTML=pic(key);host.append(ghost);
+  const kind=id==='sauce'?{t:'sauce'}:id.startsWith('cheese')?{t:'cheese',ci:+id.slice(6)}:{t:'top',name:id,key};held={ghost,kind,id:e.pointerId};move(e);sound('tap');
+  if(kind.t==='sauce')say('Spoon on the sauce!');else if(kind.t==='cheese')say('Sprinkle the cheese!');else say(kind.name+'.')}
+ function move(e){if(!held)return;held.ghost.style.left=e.clientX+'px';held.ghost.style.top=e.clientY+'px';
+  const c=toCanvas(e),over=inside(c.x,c.y,held.kind.t==='top'?TR:SR);held.ghost.classList.toggle('over',over);
+  if(over&&held.kind.t!=='top'){const now=performance.now();if(now-lastDep>16){lastDep=now;if(held.kind.t==='sauce')paintSauce(c.x,c.y);else sprinkle(c.x,c.y,held.kind.ci);if(sauceN>3&&bakeBtn.hidden)bakeBtn.hidden=false}}}
+ function drop(e){if(!held)return;const c=toCanvas(e);if(held.kind.t==='top')placeTop(c.x,c.y,held.kind.name,held.kind.key);
+  if(sauceN>3&&bakeBtn.hidden)bakeBtn.hidden=false;held.ghost.remove();held=null}
+ addEventListener('pointermove',move);addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
+ makeRail(railL,PZ_LEFT);makeRail(railR,PZ_RIGHT);
+ /* ----- bake: slide into the oven ----- */
+ bakeBtn.onclick=()=>{if(phase!=='build')return;phase='oven';held=null;railL.hidden=railR.hidden=true;bakeBtn.hidden=true;sound('tap');
+  bg.src='img/pz_oven.webp';say('Into the oven!');whoosh();
+  const go=pizza.animate([{transform:'translate(0,0) scale(1) rotate(0)'},{transform:'translate(70%,6%) scale(.72) rotate(6deg)'}],{duration:800,fill:'forwards',easing:'ease-in'});
+  const fin=()=>{const dim=div('pzOven');wrap.append(dim);if(!calm())dim.animate([{opacity:0},{opacity:1}],{duration:400,fill:'forwards'});noise(1.6,{type:'lowpass',f:200,fto:120,g:.05});
+   after(()=>{if(S!==session)return;base.src='img/pz_cooked.webp';sauceCv.style.transition=cheeseCv.style.transition='opacity .6s';sauceCv.style.opacity=cheeseCv.style.opacity=0;ding();twinkle(8);
+    dim.animate([{opacity:1},{opacity:0}],{duration:500,fill:'forwards'}).onfinish=()=>dim.remove();
+    pizza.animate([{transform:'translate(70%,6%) scale(.72) rotate(6deg)'},{transform:'translate(0,0) scale(1) rotate(0)'}],{duration:800,fill:'forwards',easing:'ease-out'}).onfinish=()=>{if(S===session)toCounter()}},1700)};
+  if(calm())fin();else go.onfinish=fin};
+ /* ----- counter: cut into slices, eat or feed ----- */
+ function toCounter(){phase='cut';bg.src='img/pz_counter.webp';
+  const pals=['dog','cat','bunny','bear','monkey','pig'];for(let i=0;i<2;i++){const a=pals.splice(Math.floor(Math.random()*pals.length),1)[0],f=div('pzFriend '+(i?'r':'l'));f.dataset.animal=a;f.innerHTML=em(a);friendsEl.append(f)}
+  say('Tap the pizza to cut it!');pizza.style.cursor='pointer';
+  pizza.addEventListener('pointerdown',cutTap)}
+ function cutTap(e){if(phase!=='cut')return;phase='eat';pizza.removeEventListener('pointerdown',cutTap);
+  const flat=document.createElement('canvas');flat.width=flat.height=520;const F=flat.getContext('2d');F.save();F.beginPath();F.arc(CX,CY,SR+14,0,7);F.clip();try{F.drawImage(base,0,0,520,520)}catch{}
+  [...topsEl.children].forEach(t=>{const im=t.querySelector('img'),pr=pizza.getBoundingClientRect(),r=im.getBoundingClientRect();try{F.drawImage(im,(r.left-pr.left)/pr.width*520,(r.top-pr.top)/pr.height*520,r.width/pr.width*520,r.height/pr.height*520)}catch{}});F.restore();
+  const url=flat.toDataURL();base.style.visibility='hidden';topsEl.replaceChildren();sauceCv.remove();cheeseCv.remove();
+  const N=6;slices=[];for(let k=0;k<N;k++){const sl=div('pzSlice');sl.style.backgroundImage=`url(${url})`;
+   let pts='50% 50%';for(let j=0;j<=4;j++){const a=((k+j/4)/N)*6.2832-1.5708;pts+=`,${(50+50*Math.cos(a)).toFixed(1)}% ${(50+50*Math.sin(a)).toFixed(1)}%`}
+   sl.style.clipPath=`polygon(${pts})`;sl.dataset.k=k;pizza.append(sl);slices.push(sl);
+   const mid=((k+.5)/N)*6.2832-1.5708;sl._dx=Math.cos(mid);sl._dy=Math.sin(mid);
+   sl.addEventListener('pointerdown',ev=>sliceGrab(ev,sl))}
+  thunk();tone(300,{to:150,d:.12,g:.05});if(!calm())slices.forEach(s=>s.animate([{transform:'scale(1)'},{transform:`translate(${s._dx*5}px,${s._dy*5}px) scale(.96)`}],{duration:300,fill:'forwards'}));
+  say('Eat a slice, or drag one to a friend!')}
+ let drag=null;
+ function sliceGrab(e,sl){if(phase!=='eat'||sl.dataset.gone)return;e.preventDefault();e.stopPropagation();const r=sl.getBoundingClientRect();drag={sl,sx:e.clientX,sy:e.clientY,moved:false,ox:r.left,oy:r.top};sl.style.zIndex=20;try{sl.setPointerCapture(e.pointerId)}catch{}}
+ addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(Math.hypot(dx,dy)>6)drag.moved=true;drag.sl.style.transform=`translate(${dx}px,${dy}px) scale(1.04)`});
+ function sliceUp(e){if(!drag)return;const sl=drag.sl,fr=animalAt(e.clientX,e.clientY);const moved=drag.moved;drag=null;
+  if(fr){feed(sl,fr)}else{eatSlice(sl,moved)}}
+ addEventListener('pointerup',sliceUp);
+ function animalAt(x,y){for(const f of friendsEl.children){const r=f.getBoundingClientRect();if(x>=r.left-20&&x<=r.right+20&&y>=r.top-20&&y<=r.bottom+30)return f}return null}
+ function eatSlice(sl,moved){if(sl.dataset.gone)return;sl.dataset.gone=1;chew();if(!calm())sl.animate([{transform:sl.style.transform||'none',opacity:1},{transform:`translate(${sl._dx*40}px,${-60}px) scale(.4)`,opacity:0}],{duration:420,easing:'ease-in'});setTimeout(()=>sl.remove(),400);done()}
+ function feed(sl,fr){if(sl.dataset.gone)return;sl.dataset.gone=1;const a=fr.dataset.animal;animalSnd(a);chew();
+  const fr2=fr.getBoundingClientRect(),pr=pizza.getBoundingClientRect();
+  if(!calm()){sl.animate([{transform:sl.style.transform||'none',opacity:1},{transform:`translate(${fr2.left+fr2.width/2-(pr.left+pr.width/2)}px,${fr2.top+fr2.height/2-(pr.top+pr.height/2)}px) scale(.3)`,opacity:0}],{duration:420,easing:'ease-in'});
+   fr.animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(-10px) scale(1.12) rotate(-5deg)'},{transform:'translateY(0) scale(1.08) rotate(5deg)'},{transform:'translateY(0) scale(1)'}],{duration:600})}
+  setTimeout(()=>sl.remove(),400);done()}
+ function done(){if(slices.some(s=>!s.dataset.gone))return;phase='over';if(!calm()){fxConfetti(120);pops(8)}sfx('clap',{g:.5})||cheer();stars();
+  friendsEl.querySelectorAll('.pzFriend').forEach((f,i)=>{if(!calm())f.animate([{transform:'translateY(0)'},{transform:'translateY(-22px)'},{transform:'translateY(0)'}],{duration:700,delay:i*140})});
+  say(praiseLine())}
+ lastPrompt=['Make a pizza!'];say('Make a pizza! Drag on the sauce.')}
 
 /* ---------- Christmas Tree: hang ornaments anywhere, then light the star ---------- */
 const X_TIERS=[[70,210,8,95],[160,330,35,135],[280,470,55,170]],X_SLOTS=[40,102,164,226,288,350],X_GREENS=[['#1F7A4D','#258A57','#2C9A62'],['#1C6E72','#22808A','#2A949C'],['#2E7D4F','#3F9A62','#58B77C']];

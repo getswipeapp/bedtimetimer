@@ -866,26 +866,32 @@ body.inGame{overflow:hidden}
 .cakeFriend{position:absolute;right:3%;bottom:19%;width:35%;max-width:240px;height:35%;z-index:14;pointer-events:none;filter:drop-shadow(0 8px 10px #0005)}
 .cakeFriend .em,.cakeFriend img{width:100%;height:100%;object-fit:contain}
 
-/* v9.5 Make Pizza */
-.pzHost{position:relative;flex:1;min-height:0;overflow:hidden}
-.pzArea{position:absolute;inset:0;display:grid;place-items:center;padding-bottom:118px}
-.pzPizza{position:relative;width:76%;max-width:440px;aspect-ratio:1;touch-action:none}
-.pzBase{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 7px 9px #0004)}
-.pzSauce,.pzCheese,.pzEat{position:absolute;inset:0;width:100%;height:100%}
-.pzTops{position:absolute;inset:0;pointer-events:none}
-.pzTop{position:absolute;width:16%;height:16%;transform:translate(-50%,-50%)}
-.pzTop img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #0005)}
-.pzTray{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:flex-start;gap:10px;z-index:5;padding:0 10px;overflow-x:auto;scrollbar-width:none}
-.pzTray::-webkit-scrollbar{display:none}
-.pzTray.pzCtr{justify-content:center}
-.pzTool{width:76px;height:76px;flex:none;border:4px solid #fff;border-radius:18px;background:#fff;box-shadow:0 4px 0 #0003;padding:6px;display:grid;place-items:center;min-height:0}
-.pzTool img{width:100%;height:100%;object-fit:contain}
-.pzTool.on{border-color:#FFB21F;transform:translateY(-4px);box-shadow:0 6px 0 #0003}
-.pzCheeseBtn{background:var(--c)}
-.pzNav{position:absolute;top:42%;width:58px;height:58px;border:0;border-radius:50%;background:#ffffffee;color:#C4442A;font:900 36px/1 system-ui,sans-serif;box-shadow:0 4px 0 #0003;z-index:6;display:grid;place-items:center;padding-bottom:4px}
-.pzNav:active{translate:0 3px;box-shadow:0 1px 0 #0003}
-.pzBack{left:10px}.pzNext{right:10px}
-.pzOven{position:absolute;inset:0;background:radial-gradient(circle at 50% 58%,#5a1f08cc,#180a04f2);z-index:4;pointer-events:none}
-.pzEatBtn img,.pzFeedBtn .em,.pzFeedBtn img{width:100%;height:100%;object-fit:contain}
 .t-pizza{background:linear-gradient(160deg,#FF9048,#E8522A);color:#fff;box-shadow:0 6px 0 #B23A18}
-.pzHost .washBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+
+/* v9.9 Make Pizza — table build, oven slide, counter eat */
+.pzHost{position:relative;flex:1;min-height:0;overflow:hidden}
+.pzBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.pzWrap{position:absolute;inset:0;display:grid;place-items:center;z-index:2}
+.pzPizza{position:relative;width:62%;max-width:360px;aspect-ratio:1;touch-action:none}
+.pzBase{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 10px #0005)}
+.pzSauce,.pzCheese{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pzTops{position:absolute;inset:0;pointer-events:none}
+.pzTop{position:absolute;width:15%;height:15%;transform:translate(-50%,-50%)}
+.pzTop img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #0005)}
+.pzRail{position:absolute;top:0;bottom:0;width:74px;display:flex;flex-direction:column;justify-content:center;gap:4px;z-index:5;padding:6px 0}
+.pzRail.left{left:2px}.pzRail.right{right:2px}
+.pzIng{width:60px;height:60px;flex:none;border:0;background:none;padding:2px;min-height:0;touch-action:none;filter:drop-shadow(0 3px 3px #0005)}
+.pzIng img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.pzIng:active{transform:scale(1.15)}
+.pzHeld{position:fixed;left:0;top:0;width:88px;height:88px;margin:-44px;z-index:40;pointer-events:none;transition:none}
+.pzHeld img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 5px #0006)}
+.pzHeld.over{transform:scale(1.08)}
+.pzBake{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;background:linear-gradient(#FFB838,#F08A1E);color:#5A2E00;border:0;border-radius:99px;padding:14px 34px;font:900 22px Nunito,system-ui,sans-serif;box-shadow:0 5px 0 #B86410}
+.pzBake:active{translate:0 3px;box-shadow:0 2px 0 #B86410}
+.pzOven{position:absolute;inset:-20%;z-index:3;background:radial-gradient(circle at 50% 55%,#6a2708cc,#180a04f2);pointer-events:none}
+.pzFriends{position:absolute;inset:0;z-index:4;pointer-events:none}
+.pzFriend{position:absolute;bottom:3%;width:26%;max-width:150px;height:26%;pointer-events:auto}
+.pzFriend.l{left:1%}.pzFriend.r{right:1%}
+.pzFriend .em,.pzFriend img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 8px #0005)}
+.pzSlice{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat;touch-action:none;cursor:pointer;will-change:transform;filter:drop-shadow(0 3px 4px #0004)}
