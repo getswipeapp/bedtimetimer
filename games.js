@@ -1010,24 +1010,26 @@ function storeBags(ov,items){const S=session;ov.querySelector('.coPay').remove()
 /* ---------- Pizza: build it on the table, slide it into the oven, then cut and eat it (or feed your friends) at the counter. ---------- */
 const PZ_TOP=[['pepperoni','tp_pepperoni'],['sausage','tp_sausage'],['pepper','pz_peppers'],['mushroom','pz_mushroom'],['onion','tp_onion'],['ham','tp_ham'],['olive','tp_olive'],['bacon','tp_bacon'],['pineapple','tp_pineapple'],['basil','tp_basil'],['jalapeno','tp_jalapeno'],['tomato','tp_tomato']];
 const PZ_CHEESE=[['mozzarella','pz_mozz','#F6ECC6','#E7D59B'],['cheddar','mac_shred','#F4A63A','#DB8A1E']];
-const PZ_LEFT=[['sauce','pz_sauce'],['cheese0','pz_mozz'],['cheese1','mac_shred'],['pepperoni','tp_pepperoni'],['sausage','tp_sausage'],['pepper','pz_peppers'],['mushroom','pz_mushroom']];
-const PZ_RIGHT=[['onion','tp_onion'],['ham','tp_ham'],['olive','tp_olive'],['bacon','tp_bacon'],['pineapple','tp_pineapple'],['basil','tp_basil'],['tomato','tp_tomato']];
+const PZ_P1L=[['sauce','pz_sauce']];
+const PZ_P1R=[['cheese0','pz_mozz'],['cheese1','mac_shred']];
+const PZ_P2L=PZ_TOP.slice(0,6);
+const PZ_P2R=PZ_TOP.slice(6);
 function pizza(){
  const host=el('gameChoices'),S=session;host.className='pzHost';el('gamePrompt').textContent='';el('gameFeedback').textContent='';el('gameProgress').textContent='';
  host.innerHTML=`<img class="pzBg" src="img/pz_table.webp" alt="" draggable="false">`+
   `<div class="pzRail left"></div><div class="pzRail right"></div>`+
   `<div class="pzWrap"><div class="pzPizza"><img class="pzBase" src="img/pz_dough.webp" alt="" draggable="false"><canvas class="pzSauce" width="520" height="520"></canvas><canvas class="pzCheese" width="520" height="520"></canvas><div class="pzTops"></div></div></div>`+
-  `<button class="pzBake" hidden>Bake it!</button>`+
+  `<button class="pzNav pzBack" aria-label="Go back" hidden>‹</button><button class="pzNav pzNext" aria-label="Next" hidden>›</button>`+
   `<div class="pzFriends"></div>`;
- const bg=host.querySelector('.pzBg'),railL=host.querySelector('.pzRail.left'),railR=host.querySelector('.pzRail.right'),wrap=host.querySelector('.pzWrap'),pizza=host.querySelector('.pzPizza'),base=host.querySelector('.pzBase'),sauceCv=host.querySelector('.pzSauce'),sc=sauceCv.getContext('2d'),cheeseCv=host.querySelector('.pzCheese'),cc=cheeseCv.getContext('2d'),topsEl=pizza.querySelector('.pzTops'),bakeBtn=host.querySelector('.pzBake'),friendsEl=host.querySelector('.pzFriends');
- let phase='build',held=null,sauceN=0,cut=false,slices=[],lastDep=0;
+ const bg=host.querySelector('.pzBg'),railL=host.querySelector('.pzRail.left'),railR=host.querySelector('.pzRail.right'),wrap=host.querySelector('.pzWrap'),pizza=host.querySelector('.pzPizza'),base=host.querySelector('.pzBase'),sauceCv=host.querySelector('.pzSauce'),sc=sauceCv.getContext('2d'),cheeseCv=host.querySelector('.pzCheese'),cc=cheeseCv.getContext('2d'),topsEl=pizza.querySelector('.pzTops'),back=host.querySelector('.pzBack'),next=host.querySelector('.pzNext'),friendsEl=host.querySelector('.pzFriends');
+ let phase='build',pg=1,held=null,sauceN=0,cheeseN=0,cut=false,slices=[],lastDep=0;
  const CX=260,CY=260,SR=206,TR=196,inside=(x,y,r=SR)=>Math.hypot(x-CX,y-CY)<=r;
  sc.save();sc.beginPath();sc.arc(CX,CY,SR,0,7);sc.clip();
  cc.save();cc.beginPath();cc.arc(CX,CY,SR,0,7);cc.clip();
  const say=t=>{speak([t],true);lastPrompt=[t]};
  const toCanvas=e=>{const r=pizza.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*520,y:(e.clientY-r.top)/r.height*520}};
  function paintSauce(x,y){if(!inside(x,y))return;const g=sc.createRadialGradient(x-8,y-8,4,x,y,40);g.addColorStop(0,'#E8412A');g.addColorStop(.7,'#CE2C1C');g.addColorStop(1,'#B5230F');sc.fillStyle=g;sc.beginPath();sc.arc(x,y,38,0,7);sc.fill();sc.fillStyle='#ffffff20';sc.beginPath();sc.arc(x-12,y-12,10,0,7);sc.fill();sauceN++}
- function sprinkle(x,y,ci){const a=PZ_CHEESE[ci][2],b=PZ_CHEESE[ci][3];for(let i=0;i<5;i++){const ox=x+(Math.random()-.5)*42,oy=y+(Math.random()-.5)*42;if(!inside(ox,oy))continue;cc.save();cc.translate(ox,oy);cc.rotate(Math.random()*6.28);cc.fillStyle=i%2?a:b;const w=5+Math.random()*4,h=14+Math.random()*9;cc.beginPath();if(cc.roundRect)cc.roundRect(-w/2,-h/2,w,h,w/2);else cc.rect(-w/2,-h/2,w,h);cc.fill();cc.restore()}}
+ function sprinkle(x,y,ci){const a=PZ_CHEESE[ci][2],b=PZ_CHEESE[ci][3];for(let i=0;i<5;i++){const ox=x+(Math.random()-.5)*42,oy=y+(Math.random()-.5)*42;if(!inside(ox,oy))continue;cc.save();cc.translate(ox,oy);cc.rotate(Math.random()*6.28);cc.fillStyle=i%2?a:b;const w=5+Math.random()*4,h=14+Math.random()*9;cc.beginPath();if(cc.roundRect)cc.roundRect(-w/2,-h/2,w,h,w/2);else cc.rect(-w/2,-h/2,w,h);cc.fill();cc.restore()}cheeseN++}
  function placeTop(x,y,name,key){if(!inside(x,y,TR))return;const s=document.createElement('span');s.className='pzTop';s.style.left=(x/520*100)+'%';s.style.top=(y/520*100)+'%';s.innerHTML=pic(key);topsEl.append(s);if(!calm())s.animate([{transform:'translate(-50%,-50%) scale(0) rotate(-20deg)'},{transform:'translate(-50%,-50%) scale(1.15) rotate(5deg)',offset:.7},{transform:'translate(-50%,-50%) scale(1)'}],{duration:300,easing:'cubic-bezier(.2,1.5,.4,1)'});thunk();speak([name+'.'],true)}
  /* ----- drag an ingredient from a side rail onto the dough ----- */
  function makeRail(rail,list){list.forEach(([id,key])=>{const b=document.createElement('button');b.className='pzIng';b.setAttribute('aria-label',id.replace(/\d/,''));b.innerHTML=pic(key);
@@ -1037,13 +1039,19 @@ function pizza(){
   if(kind.t==='sauce')say('Spoon on the sauce!');else if(kind.t==='cheese')say('Sprinkle the cheese!');else say(kind.name+'.')}
  function move(e){if(!held)return;held.ghost.style.left=e.clientX+'px';held.ghost.style.top=e.clientY+'px';
   const c=toCanvas(e),over=inside(c.x,c.y,held.kind.t==='top'?TR:SR);held.ghost.classList.toggle('over',over);
-  if(over&&held.kind.t!=='top'){const now=performance.now();if(now-lastDep>16){lastDep=now;if(held.kind.t==='sauce')paintSauce(c.x,c.y);else sprinkle(c.x,c.y,held.kind.ci);if(sauceN>3&&bakeBtn.hidden)bakeBtn.hidden=false}}}
- function drop(e){if(!held)return;const c=toCanvas(e);if(held.kind.t==='top')placeTop(c.x,c.y,held.kind.name,held.kind.key);
-  if(sauceN>3&&bakeBtn.hidden)bakeBtn.hidden=false;held.ghost.remove();held=null}
+  if(over&&held.kind.t!=='top'){const now=performance.now();if(now-lastDep>16){lastDep=now;if(held.kind.t==='sauce')paintSauce(c.x,c.y);else sprinkle(c.x,c.y,held.kind.ci);pg1Ready()}}}
+ function drop(e){if(!held)return;const c=toCanvas(e);if(held.kind.t==='top')placeTop(c.x,c.y,held.kind.name,held.kind.key);held.ghost.remove();held=null}
  addEventListener('pointermove',move);addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
- makeRail(railL,PZ_LEFT);makeRail(railR,PZ_RIGHT);
+ /* ----- two pages: 1) sauce + cheese  2) all the toppings ----- */
+ function pg1Ready(){if(pg===1&&sauceN>3&&cheeseN>3)next.classList.add('pulse')}
+ function showPage(n){pg=n;held=null;railL.replaceChildren();railR.replaceChildren();next.classList.remove('pulse');
+  if(n===1){makeRail(railL,PZ_P1L);makeRail(railR,PZ_P1R);back.hidden=true;next.hidden=false;say('Spoon on the sauce, then sprinkle cheese!')}
+  else{makeRail(railL,PZ_P2L);makeRail(railR,PZ_P2R);back.hidden=false;next.hidden=false;next.classList.add('pulse');say('Add as many toppings as you want!')}}
+ back.onclick=()=>{if(phase!=='build'||pg!==2)return;sound('tap');showPage(1)};
+ next.onclick=()=>{if(phase!=='build')return;next.classList.remove('pulse');sound('tap');if(pg===1)showPage(2);else bake()};
+ showPage(1);
  /* ----- bake: slide into the oven ----- */
- bakeBtn.onclick=()=>{if(phase!=='build')return;phase='oven';held=null;railL.hidden=railR.hidden=true;bakeBtn.hidden=true;sound('tap');
+ function bake(){if(phase!=='build')return;phase='oven';held=null;railL.hidden=railR.hidden=true;back.hidden=next.hidden=true;sound('tap');
   bg.src='img/pz_oven.webp';say('Into the oven!');whoosh();
   const go=pizza.animate([{transform:'translate(0,0) scale(1) rotate(0)'},{transform:'translate(0,10%) scale(.56) rotate(0)'}],{duration:850,fill:'forwards',easing:'ease-in'});
   const fin=()=>{const dim=div('pzOven');wrap.append(dim);if(!calm())dim.animate([{opacity:0},{opacity:1}],{duration:400,fill:'forwards'});noise(1.6,{type:'lowpass',f:200,fto:120,g:.05});
@@ -1083,18 +1091,18 @@ function pizza(){
  function done(){if(slices.some(s=>!s.dataset.gone))return;phase='over';if(!calm()){fxConfetti(120);pops(8)}sfx('clap',{g:.5})||cheer();stars();
   friendsEl.querySelectorAll('.pzFriend').forEach((f,i)=>{if(!calm())f.animate([{transform:'translateY(0)'},{transform:'translateY(-22px)'},{transform:'translateY(0)'}],{duration:700,delay:i*140})});
   say(praiseLine())}
- lastPrompt=['Make a pizza!'];say('Make a pizza! Drag on the sauce.')}
+ }
 
 /* ---------- Mac n Cheese: fill the pot, boil, salt, pasta, stir, strain, cheese, mix, scoop, then eat or feed. Back/next arrows between steps. ---------- */
 const MAC_STEPS=['water','boil','salt','pasta','stir','strain','cheese','mix','scoop','eat'];
 function macncheese(){
  const host=el('gameChoices'),S=session;host.className='macHost';el('gamePrompt').textContent='';el('gameFeedback').textContent='';el('gameProgress').textContent='';
- host.innerHTML=`<img class="macBg" src="img/bg_kitchen.webp" alt="" draggable="false">`+
+ host.innerHTML=`<div class="macStove"></div>`+
   `<div class="macStage"><div class="macPot"><div class="macFill"><div class="macWater"></div><div class="macBub"></div><img class="macNood" src="img/mac_dry.webp" alt="" hidden><div class="macOrange"></div></div><img class="macPotImg" src="img/mac_pot.webp" alt="" draggable="false"><div class="macSteam"></div></div><img class="macBowl" src="img/mac_bowl.webp" alt="" hidden></div>`+
   `<div class="macTool"></div>`+
   `<button class="pzNav pzBack" aria-label="Go back">‹</button><button class="pzNav pzNext" aria-label="Next step">›</button>`+
   `<div class="pzFriends"></div>`;
- const bg=host.querySelector('.macBg'),stage=host.querySelector('.macStage'),pot=host.querySelector('.macPot'),fill=host.querySelector('.macFill'),water=host.querySelector('.macWater'),bub=host.querySelector('.macBub'),nood=host.querySelector('.macNood'),orange=host.querySelector('.macOrange'),steam=host.querySelector('.macSteam'),bowl=host.querySelector('.macBowl'),toolBar=host.querySelector('.macTool'),back=host.querySelector('.pzBack'),next=host.querySelector('.pzNext'),friendsEl=host.querySelector('.pzFriends');
+ const bg=host.querySelector('.macStove'),stage=host.querySelector('.macStage'),pot=host.querySelector('.macPot'),fill=host.querySelector('.macFill'),water=host.querySelector('.macWater'),bub=host.querySelector('.macBub'),nood=host.querySelector('.macNood'),orange=host.querySelector('.macOrange'),steam=host.querySelector('.macSteam'),bowl=host.querySelector('.macBowl'),toolBar=host.querySelector('.macTool'),back=host.querySelector('.pzBack'),next=host.querySelector('.pzNext'),friendsEl=host.querySelector('.pzFriends');
  const friend=pick(['dog','cat','bunny','bear','monkey','pig','elephant','hippo']);
  let phase='water',idx=0,taps=0,stir=0,bites=0,feedAnimal=null,friendEl=null,drag=null;
  const say=t=>{speak([t],true);lastPrompt=[t]};
