@@ -1174,7 +1174,7 @@ const MAC_STEPS=['start','water','boil','salt','pasta','stir','strain','milk','c
 const MAC_SCENES={kitchen:{src:'mac_kitchen',ih:1672,E:0,ax:0},sink:{src:'mac_sink',ih:2052,E:380,ax:.5},stove:{src:'mac_stove',ih:2052,E:380,ax:.5},table:{src:'mac_table',ih:1672,E:0,ax:.5}};
 const MAC_AT={start:'kitchen',water:'sink',boil:'stove',salt:'stove',pasta:'stove',stir:'stove',strain:'sink',milk:'stove',cheese:'stove',mix:'stove',scoop:'table',eat:'table'};
 const MAC_BURNERS=[[267,885],[267,530],[671,530],[671,885]],MAC_KNOBS=[[209,1156],[383,1156],[556,1156],[729,1156]];
-const MAC_POT={water:[400,860,400],strain:[280,790,340],stove:[267,885,390]};
+const MAC_POT={water:[400,860,400],strain:[222,880,320],stove:[267,885,390]};
 const MAC_PALS=['dog','cat','bunny','bear','monkey','pig','elephant','hippo'];
 const MAC_DRAIN=[470,930];
 function macncheese(){
@@ -1200,7 +1200,8 @@ function macncheese(){
  const faucet=mk('mcSpot mcAt mcFaucet');at(faucet,470,420,340,420);
  const stream=mk('mcStream');at(stream,357,535,30,240);
  const drain=mk('mcDrain mcAt');at(drain,MAC_DRAIN[0],MAC_DRAIN[1],230,230);
- const outflow=mk('mcOutflow','<i></i>');
+ const outflow=mk('mcOutflow');
+ const fall=mk('mcPour',`<svg viewBox="330 780 210 220" aria-hidden="true"><path class="w" d="M379 826 Q404 880 379 938 C410 946 440 952 466 958 Q486 930 474 904 C448 888 418 862 379 826 Z"/><path class="f" d="M392 850 C420 875 445 895 468 922"/><path class="f" d="M392 905 C420 915 445 925 468 940"/><path class="f" d="M394 878 C422 893 446 908 470 930"/><circle class="s" cx="470" cy="930" r="30"/></svg>`);at(fall,330,780,210,220);
  const knobs=MAC_KNOBS.map(([x,y],i)=>{const k=mk('mcKnob mcAt','<i></i>');at(k,x,y,90,90);return k});
  const flames=MAC_BURNERS.map(([x,y])=>{const f=mk('mcFlame mcAt',Array.from({length:16},(_,i)=>`<i style="--a:${i*22.5}deg"></i>`).join(''));at(f,x,y,210,210);return f});
  const pot=mk('mcPot mcAt',`<svg viewBox="-30 0 260 200" aria-hidden="true"><g stroke="#2B2230" stroke-width="5"><rect x="-27" y="84" width="44" height="32" rx="14" fill="#E2373D"/><rect x="183" y="84" width="44" height="32" rx="14" fill="#E2373D"/><circle cx="100" cy="100" r="96" fill="#E2373D"/><circle cx="100" cy="100" r="84" fill="#C3C8D2"/></g><path d="M30 52 A88 88 0 0 1 98 13" fill="none" stroke="#FF8D92" stroke-width="5" stroke-linecap="round"/></svg><canvas width="360" height="360"></canvas>`);
@@ -1246,7 +1247,7 @@ function macncheese(){
   const T=TOOLS[ph];toolEl.hidden=true;held=null;
   showScene(MAC_AT[ph],()=>{if(phase!==ph)return;scene.dataset.step=ph;
    const pp=MAC_AT[ph]==='sink'?(ph==='strain'?MAC_POT.strain:MAC_POT.water):MAC_POT.stove;at(pot,pp[0],pp[1],pp[2]*1.3,pp[2]);pot.style.transform='';pot.getAnimations().forEach(a=>a.cancel());
-   pot.classList.toggle('hot',st.heat>0);outflow.classList.remove('on');drain.classList.remove('on');
+   pot.classList.toggle('hot',st.heat>0);outflow.classList.remove('on');fall.classList.remove('on');drain.classList.remove('on');
    knobs.forEach((k,i)=>{k.classList.toggle('on',st.burn[i]);k.classList.toggle('hint',ph==='boil'&&i===0)});flames.forEach((f,i)=>f.classList.toggle('on',st.burn[i]));
    faucet.classList.toggle('hint',ph==='water');kPot.classList.toggle('hint',ph==='start');pot.classList.toggle('hint',ph==='strain');
    toolEl.hidden=!T;if(T){toolEl.innerHTML=T.html;toolEl.dataset.k=ph;homeTool(true);toolEl.classList.add('hint')}
@@ -1278,7 +1279,7 @@ function macncheese(){
   if(st.milk>0||st.melt>0){const m=Math.max(st.milk,st.melt),r=40+140*Math.min(1,m*1.15),cx=lerp(st.milkAt[0],180,Math.min(1,m*1.3)),cy=lerp(st.milkAt[1],180,Math.min(1,m*1.3));
    surface(C,r,cx,cy,mixC([250,244,226],[240,150,32],st.melt),st.melt>.5?'#ffd27a':'#ffffff')}
   /* water: the surface grows to the walls as the pot fills; while draining it slides to the pouring side */
-  const wr=st.water>0?50+130*st.water:0,dx=st.draining?Math.cos(.62)*60*st.drain:0,dy=st.draining?Math.sin(.62)*60*st.drain:0;
+  const wr=st.water>0?50+130*st.water:0,dx=st.draining?70*Math.min(1,st.drain*2):0,dy=0;
   if(st.water>0){const a=.3+.35*st.water;surface(C,wr,180+dx,180+dy,`rgba(64,160,232,${a})`,'rgba(255,255,255,.75)')}
   /* noodles */
   const base=st.melt>0?mixC([251,230,160],[247,164,38],st.melt):mixC([243,211,104],[251,230,160],st.cooked),edge=st.melt>0?mixC([150,105,30],[176,98,14],st.melt):'#8E6418';
@@ -1338,22 +1339,17 @@ function macncheese(){
  function grabTool(e,fromPot){if(!TOOLS[phase]||held)return;held={sx:e.clientX,sy:e.clientY,t:performance.now(),moved:!!fromPot,auto:false,x:e.clientX,y:e.clientY,last:null,shake:0};
   toolEl.classList.add('lift');toolEl.classList.remove('hint');sound('tap');placeToolAt(e.clientX,e.clientY);aim(e.clientX,e.clientY)}
  toolEl.addEventListener('pointerdown',e=>{e.preventDefault();grabTool(e,false)});
- addEventListener('pointermove',e=>{if(S!==session||!held||held.auto)return;held.x=e.clientX;held.y=e.clientY;if(Math.hypot(e.clientX-held.sx,e.clientY-held.sy)>8)held.moved=true;placeToolAt(e.clientX,e.clientY);aim(e.clientX,e.clientY)});
- const toolUp=e=>{if(S!==session||!held||held.auto)return;const quick=!held.moved&&performance.now()-held.t<450;if(quick){autoUse();return}held=null;homeTool()};
+ addEventListener('pointermove',e=>{if(S!==session||!held)return;held.x=e.clientX;held.y=e.clientY;if(Math.hypot(e.clientX-held.sx,e.clientY-held.sy)>8)held.moved=true;placeToolAt(e.clientX,e.clientY);aim(e.clientX,e.clientY)});
+ const toolUp=e=>{if(S!==session||!held)return;const quick=!held.moved&&performance.now()-held.t<450;held=null;homeTool();if(quick){wobble(toolEl,.12);say(isSpoon()?'Drag the spoon around the pot!':'Drag it over the pot!')}};
  addEventListener('pointerup',toolUp);addEventListener('pointercancel',toolUp);
- /* how the tool sits in her hand: spoons go bowl-down in the pot with the handle sticking out over the rim; pourers tip over the pot */
+ /* how the tool sits in her hand: the spoon's bowl is in the pot with the handle toward her; pourers tip over the pot */
  function aim(x,y){const over=inPot(x,y);
-  if(isSpoon()){const c=potCenter(),a=Math.atan2(y-c.y,x-c.x)*180/Math.PI;toolEl.style.rotate=((Math.hypot(x-c.x,y-c.y)<8?-60:a)-118)+'deg';return}
+  if(isSpoon()){const c=potCenter(),k=Math.max(-1,Math.min(1,(x-c.x)/c.R));toolEl.style.rotate=(-28+k*22)+'deg';return}
   const tilt={salt:165,pasta:-65,milk:118,cheese:0}[phase]||0;held&&(held.shake^=1);
   toolEl.style.rotate=over?(phase==='salt'?(tilt+(held&&held.shake?12:-12)):tilt)+'deg':'0deg';
   if(phase==='milk'){milkStream.classList.toggle('on',over);if(over){milkStream.style.left=(x-10)+'px';milkStream.style.top=(y-44)+'px'}}}
- function autoUse(){held.auto=true;const c=potCenter(),spoon=isSpoon(),R=c.R*(spoon?.5:.3),dur=spoon?5400:phase==='milk'?2600:2400;let t=0;
-  placeToolAt(c.x,c.y);toolEl.style.transition=calm()?'':'left .35s ease,top .35s ease';
-  const id=setInterval(()=>{if(S!==session||!held){clearInterval(id);return}t+=50;
-   if(t>350){toolEl.style.transition='';const a=(t-350)/1000*Math.PI*2*(spoon?.5:.35);const x=c.x+Math.cos(a)*R,y=c.y+Math.sin(a)*R;placeToolAt(x,y);held.x=x;held.y=y;aim(x,y);useTick(x,y)}
-   if(t>dur){clearInterval(id);held=null;homeTool()}},50)}
  /* every 50ms while it's held over the pot (pressing and holding keeps it going even without moving) */
- const useIv=setInterval(()=>{if(S!==session){clearInterval(useIv);return}if(!held||held.auto)return;aim(held.x,held.y);useTick(held.x,held.y)},50);
+ const useIv=setInterval(()=>{if(S!==session){clearInterval(useIv);return}if(!held)return;aim(held.x,held.y);useTick(held.x,held.y)},50);
  function useTick(x,y){if(!inPot(x,y)){if(held)held.last=null;return}const p=potPt(x,y);armAuto();
   if(phase==='salt'){for(let i=0;i<5;i++){const q=drop('mcGrain',x,y,22,48);const pp=potPt(q.x,q.y);setTimeout(()=>st.grains.push({x:pp.x,y:pp.y,l:1}),300)}st.salt++;if(st.salt%3===0)noise(.06,{type:'highpass',f:5000,g:.04});if(st.salt===22){say('Just a little salt!');stepDone()}}
   else if(phase==='pasta'){if(st.nood.length<80){for(let i=0;i<3;i++){addNoodle(p.x,p.y);if(i<2)drop('mcNoodleFall',x,y,18,50)}if(st.nood.length%8===0)tone(700+rand(400),{d:.04,g:.04});toolEl.querySelector('.mcDry').style.transform=`scale(${Math.max(0,1-st.nood.length/80)})`}
@@ -1367,11 +1363,11 @@ function macncheese(){
   else if(phase==='cheese'){if(st.shreds.length<120){for(let i=0;i<2;i++){const q=drop('mcShredFall',x,y,22,44);const pp=potPt(q.x,q.y);setTimeout(()=>addShred(pp.x,pp.y,6),280)}if(st.shreds.length===56){say('Lots of cheese!');stepDone()}}}}
  /* ---------- sink: tip the pot and pour the water down the drain; the noodles stay in ---------- */
  function drainPot(){if(st.draining||st.water<=0)return;st.draining=true;pot.classList.remove('hint');sound('tap');sfx('pour',{g:.6})||noise(2,{f:400,fto:200,g:.05});
-  if(!calm())pot.animate([{transform:'perspective(700px) rotate3d(0,0,1,0deg)'},{transform:'perspective(700px) translate(6%,4%) rotate3d(-.59,.81,0,-38deg)'}],{duration:600,fill:'forwards',easing:'ease-out'});
-  after(()=>{at(outflow,400,872,150,86);outflow.classList.add('on');drain.classList.add('on');splash()},350);
+  if(!calm())pot.animate([{transform:'perspective(900px) translateX(0) rotateY(0deg)'},{transform:'perspective(900px) translateX(8%) rotateY(38deg)'}],{duration:600,fill:'forwards',easing:'ease-out'});
+  after(()=>{fall.classList.add('on');outflow.classList.add('on');drain.classList.add('on');splash()},450);
   after(()=>{sfx('pour',{g:.5})},1900);
-  after(()=>{st.draining=false;st.water=0;outflow.classList.remove('on');drain.classList.remove('on');pot.getAnimations().forEach(a=>a.cancel());
-   if(!calm())pot.animate([{transform:'perspective(700px) translate(6%,4%) rotate3d(-.59,.81,0,-38deg)'},{transform:'perspective(700px) rotate3d(0,0,1,0deg)'}],{duration:400,easing:'ease-out'});
+  after(()=>{st.draining=false;st.water=0;fall.classList.remove('on');outflow.classList.remove('on');drain.classList.remove('on');pot.getAnimations().forEach(a=>a.cancel());
+   fall.classList.remove('on');if(!calm())pot.animate([{transform:'perspective(900px) translateX(8%) rotateY(38deg)'},{transform:'perspective(900px) translateX(0) rotateY(0deg)'}],{duration:400,easing:'ease-out'});
    say('All the water is gone!');stepDone()},2600)}
  function splash(){if(calm())return;let n=0;const id=setInterval(()=>{if(S!==session||!st.draining||++n>40){clearInterval(id);return}
   const d=mk('mcDrop');const a=Math.random()*6.283,r=40+Math.random()*50;at(d,MAC_DRAIN[0],MAC_DRAIN[1],12,12);d.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*r*.4}px),calc(-50% + ${Math.sin(a)*r*.4}px)) scale(.4)`,opacity:0}],{duration:380,easing:'ease-out'}).onfinish=()=>d.remove()},50)}

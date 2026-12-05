@@ -949,7 +949,7 @@ body.inGame{overflow:hidden}
 .mcDrain{pointer-events:none!important;border-radius:50%;opacity:0;transition:opacity .3s}
 .mcDrain.on{opacity:1;background:radial-gradient(circle,#0000 18%,#9fdcffcc 22%,#c9efffb0 45%,#9fdcff66 62%,#0000 70%);animation:mcPuddle .5s ease-in-out infinite alternate}
 @keyframes mcSpin{to{rotate:360deg}}
-.mcOutflow{pointer-events:none!important;opacity:0;transition:opacity .25s;z-index:4;translate:0 -50%;rotate:37deg;transform-origin:0 50%;border-radius:30% 50% 50% 30%/50%;background:linear-gradient(180deg,#2F8FD6,#BFE8FF 40%,#E9F8FF 55%,#2F8FD6);overflow:hidden;box-shadow:0 0 0 2.5px #1F5E8A,0 0 10px #fff}
+.mcOutflow{pointer-events:none!important;opacity:0;transition:opacity .25s;z-index:1;translate:0 -50%;rotate:29deg;transform-origin:0 50%;border-radius:20% 50% 50% 20%/50%;background:linear-gradient(180deg,#5fb4ec99,#cfeeffcc 50%,#5fb4ec99);overflow:hidden;box-shadow:0 0 0 2px #3E9FE0aa}
 .mcOutflow.on{opacity:1}
 @keyframes mcFlowX{to{background-position:15px 0}}
 /* stove knobs and gas flames */
@@ -976,7 +976,7 @@ body.inGame{overflow:hidden}
 .mcTool img{width:100%;height:auto;display:block;pointer-events:none}
 .mcTool.lift{scale:1.1;translate:-50% -85%;z-index:8}
 .mcTool.lift[data-k=stir],.mcTool.lift[data-k=mix]{translate:-70% -22.6%;transform-origin:70% 22.6%;scale:1.2}
-.mcTool.lift[data-k=cheese]{scale:.55;translate:-50% -95%}
+.mcTool.lift[data-k=cheese]{scale:.75;translate:-50% -90%}
 .mcTool.lift[data-k=salt]{translate:-50% -125%}
 .mcTool.lift[data-k=milk]{translate:calc(-50% - 44px) calc(-50% - 52px)}
 .mcTool.lift[data-k=pasta]{translate:-70% -100%}
@@ -1034,3 +1034,18 @@ body.inGame{overflow:hidden}
 .mcSeat.hint+.mcSeat.hint img{animation-delay:1.3s}
 @keyframes mcAsk{0%,70%,100%{transform:none}80%{transform:translateY(-6%) rotate(-5deg)}90%{transform:translateY(-3%) rotate(5deg)}}
 @keyframes mcPuddle{from{scale:1}to{scale:1.08}}
+.mcFall{pointer-events:none!important;opacity:0;transition:opacity .2s;z-index:3;border-radius:45%/30%;background:linear-gradient(90deg,#4aa6e6,#e8f8ff 35%,#ffffff 50%,#bfe8ff 65%,#4aa6e6);box-shadow:0 0 0 2.5px #2C7FBF,0 0 14px #fff;overflow:hidden}
+.mcFall.on{opacity:1;animation:mcWob .25s ease-in-out infinite alternate}
+.mcFall i{position:absolute;inset:0;background:repeating-linear-gradient(180deg,#fff0 0 10px,#ffffffcc 10px 14px);animation:mcFlow .2s linear infinite}
+.mcScene:not([data-scene=sink]) .mcFall{display:none}
+.mcTool[data-k=stir]:not(.lift),.mcTool[data-k=mix]:not(.lift){rotate:62deg;translate:-50% -70%}
+@keyframes mcWob{from{transform:scale(1,1)}to{transform:scale(1.06,.94)}}
+.mcPour{pointer-events:none!important;opacity:0;transition:opacity .25s;z-index:3}
+.mcPour.on,.mcScene:has(.mcFall.on) .mcPour{opacity:1}
+.mcPour svg{width:100%;height:100%;overflow:visible}
+.mcPour .w{fill:#3C9FE6;fill-opacity:.85;stroke:#1F6FB0;stroke-width:4;stroke-linejoin:round}
+.mcPour .f{fill:none;stroke:#F2FBFF;stroke-width:6;stroke-linecap:round;stroke-dasharray:9 13;animation:mcDash .35s linear infinite}
+.mcPour .s{fill:#E8F8FF;stroke:#4FAEEA;stroke-width:5;animation:mcSplash .3s ease-in-out infinite alternate;transform-origin:470px 930px}
+@keyframes mcDash{to{stroke-dashoffset:-22}}
+@keyframes mcSplash{from{transform:scale(.8)}to{transform:scale(1.25)}}
+.mcScene:not([data-scene=sink]) .mcPour{display:none}
