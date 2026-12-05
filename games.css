@@ -1073,3 +1073,6 @@ body.inGame{overflow:hidden}
 .mcSpoonful.bitten i{transform:scale(0);opacity:0}
 .mcCrumb{position:fixed;left:0;top:0;width:7px;height:7px;border-radius:40%;background:#F7A62E;box-shadow:0 0 0 1px #B86A0C;z-index:42;pointer-events:none}
 .mcSeat img{transform-origin:50% 70%}
+.pzFriend .em,.pzFriend img{width:100%;height:100%}
+.pzSlice{translate:0 0 3px}
+.pzPizza.cutDone{pointer-events:none}.pzPizza.cutDone .pzSlice{pointer-events:auto}

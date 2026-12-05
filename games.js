@@ -1149,11 +1149,17 @@ function pizza(){
   pizza.querySelectorAll('.pzSide').forEach(e=>e.style.filter='brightness(.62) sepia(.6) saturate(1.6)');
   topsEl.style.transition='filter 2.4s';topsEl.style.filter=BAKE.top}
  /* ----- counter: cut into slices, eat or feed ----- */
- function toCounter(){phase='cut';bg.onerror=()=>{bg.onerror=null;bg.src='img/pz_counter.webp'};bg.src='img/pz_counter2.webp';pizza.style.transition='transform .5s';pizza.style.transform='translateY(-12%) scale(.86)';
+ function toCounter(){phase='cut';bg.style.objectPosition='50% 50%';
   const pals=['dog','cat','bunny','bear','monkey','pig'];for(let i=0;i<2;i++){const a=pals.splice(Math.floor(Math.random()*pals.length),1)[0],f=div('pzFriend '+(i?'r':'l'));f.dataset.animal=a;f.innerHTML=em(a);friendsEl.append(f)}
+  /* counter picture (from behind the counter): stool seats at x 265 / 670, y ~800; countertop y 955-1435. Pizza lies on the counter, seen at an angle; friends sit on the stools */
+  const place=()=>{if(S!==session)return;const hr=host.getBoundingClientRect();
+   [...friendsEl.children].forEach((f,i)=>{const p=coverPt(bg,i?670:265,835),w=330*p.s;f.style.cssText=`left:${p.x-hr.left-w/2}px;top:${p.y-hr.top-w*.92}px;width:${w}px;height:${w}px;bottom:auto;max-width:none`});
+   const r=pizza.getBoundingClientRect(),cur=pizza.style.transform;pizza.style.transition='none';pizza.style.transform='none';const r0=pizza.getBoundingClientRect();pizza.style.transform=cur;void pizza.offsetWidth;
+   const p=coverPt(bg,470,1200);CT.k=640*p.s/r0.width;pizza.style.transition='transform .6s ease';pizza.style.transform=`translate(${p.x-(r0.left+r0.width/2)}px,${p.y-(r0.top+r0.height/2)}px) scale(${CT.k}) rotateX(${CT.t}deg)`};
+  bg.onerror=()=>{bg.onerror=null;bg.src='img/pz_counter.webp';CT.t=0};bg.onload=()=>{bg.onload=null;place()};bg.src='img/pz_counter2.webp';addEventListener('resize',()=>{if(phase==='cut'||phase==='eat')place()});
   say('Tap the pizza to cut it!');pizza.style.cursor='pointer';
   pizza.addEventListener('pointerdown',cutTap)}
- function cutTap(e){if(phase!=='cut')return;phase='eat';pizza.removeEventListener('pointerdown',cutTap);pizza.querySelectorAll('.pzSide').forEach(e=>e.remove());
+ function cutTap(e){if(phase!=='cut')return;phase='eat';pizza.removeEventListener('pointerdown',cutTap);pizza.querySelectorAll('.pzSide').forEach(e=>e.remove());pizza.classList.add('cutDone');
   const flat=document.createElement('canvas');flat.width=flat.height=520;const F=flat.getContext('2d');F.save();F.beginPath();F.arc(CX,CY,DR,0,7);F.clip();
   F.filter=BAKE.base;try{F.drawImage(base,0,0,520,520)}catch{}F.filter=BAKE.sauce;F.drawImage(sauceCv,0,0);F.filter='none';F.drawImage(cheeseCv,0,0);F.filter=BAKE.top;
   const pr=pizza.getBoundingClientRect();
@@ -1166,17 +1172,17 @@ function pizza(){
    sl.addEventListener('pointerdown',ev=>sliceGrab(ev,sl))}
   thunk();tone(300,{to:150,d:.12,g:.05});if(!calm())slices.forEach(s=>s.animate([{transform:'scale(1)'},{transform:`translate(${s._dx*5}px,${s._dy*5}px) scale(.96)`}],{duration:300,fill:'forwards'}));
   say('Eat a slice, or drag one to a friend!')}
- let drag=null;
- function sliceGrab(e,sl){if(phase!=='eat'||sl.dataset.gone)return;e.preventDefault();e.stopPropagation();drag={sl,sx:e.clientX,sy:e.clientY,moved:false};sl.style.zIndex=20;try{sl.setPointerCapture(e.pointerId)}catch{}}
- addEventListener('pointermove',e=>{if(S!==session||!drag)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(Math.hypot(dx,dy)>6)drag.moved=true;drag.sl.getAnimations().forEach(a=>a.cancel());drag.sl.style.transform=`translate(${dx}px,${dy}px) scale(1.04)`});
- function sliceUp(e){if(S!==session||!drag)return;const sl=drag.sl,fr=animalAt(e.clientX,e.clientY);const moved=drag.moved;drag=null;
+ let drag=null;const CT={k:1,t:46};const loc=(dx,dy)=>[dx/CT.k,dy/(CT.k*Math.cos(CT.t*Math.PI/180))];
+ function sliceGrab(e,sl){if(phase!=='eat'||sl.dataset.gone)return;e.preventDefault();e.stopPropagation();drag={sl,sx:e.clientX,sy:e.clientY,moved:false};sl.style.zIndex=20;wrap.style.zIndex=6;try{sl.setPointerCapture(e.pointerId)}catch{}}
+ addEventListener('pointermove',e=>{if(S!==session||!drag)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(Math.hypot(dx,dy)>6)drag.moved=true;drag.sl.getAnimations().forEach(a=>a.cancel());const [lx,ly]=loc(dx,dy);drag.sl.style.transform=`translate(${lx}px,${ly}px) scale(1.04)`});
+ function sliceUp(e){if(S!==session||!drag)return;setTimeout(()=>{wrap.style.zIndex=''},500);const sl=drag.sl,fr=animalAt(e.clientX,e.clientY);const moved=drag.moved;drag=null;
   if(fr){feed(sl,fr)}else{eatSlice(sl,moved)}}
  addEventListener('pointerup',sliceUp);
  function animalAt(x,y){for(const f of friendsEl.children){const r=f.getBoundingClientRect();if(x>=r.left-20&&x<=r.right+20&&y>=r.top-20&&y<=r.bottom+30)return f}return null}
- function eatSlice(sl,moved){if(sl.dataset.gone)return;sl.dataset.gone=1;chew();if(!calm())sl.animate([{transform:sl.style.transform||'none',opacity:1},{transform:`translate(${sl._dx*40}px,${-60}px) scale(.4)`,opacity:0}],{duration:420,easing:'ease-in'});setTimeout(()=>sl.remove(),400);done()}
+ function eatSlice(sl,moved){if(sl.dataset.gone)return;sl.dataset.gone=1;chew();if(!calm())sl.animate([{transform:sl.style.transform||'none',opacity:1},{transform:`translate(${loc(0,innerHeight*.35)[0]}px,${loc(0,innerHeight*.35)[1]}px) scale(1.3)`,opacity:0}],{duration:480,easing:'ease-in'});setTimeout(()=>sl.remove(),400);done()}
  function feed(sl,fr){if(sl.dataset.gone)return;sl.dataset.gone=1;const a=fr.dataset.animal;animalSnd(a);chew();
   const fr2=fr.getBoundingClientRect(),pr=pizza.getBoundingClientRect();
-  if(!calm()){sl.animate([{transform:sl.style.transform||'none',opacity:1},{transform:`translate(${fr2.left+fr2.width/2-(pr.left+pr.width/2)}px,${fr2.top+fr2.height/2-(pr.top+pr.height/2)}px) scale(.3)`,opacity:0}],{duration:420,easing:'ease-in'});
+  if(!calm()){const [fx,fy]=loc(fr2.left+fr2.width/2-(pr.left+pr.width/2),fr2.top+fr2.height*.55-(pr.top+pr.height/2));sl.animate([{transform:sl.style.transform||'none',opacity:1},{transform:`translate(${fx}px,${fy}px) scale(.35)`,opacity:0}],{duration:480,easing:'ease-in'});
    fr.animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(-10px) scale(1.12) rotate(-5deg)'},{transform:'translateY(0) scale(1.08) rotate(5deg)'},{transform:'translateY(0) scale(1)'}],{duration:600})}
   setTimeout(()=>sl.remove(),400);done()}
  function done(){if(slices.some(s=>!s.dataset.gone))return;phase='over';if(!calm()){fxConfetti(120);pops(8)}sfx('clap',{g:.5})||cheer();stars();
