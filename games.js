@@ -82,6 +82,7 @@ const GAME_WORDS={
  cake:["Let's bake a cake! Put everything in the bowl.",'Flour!','Sugar!','Egg!','Milk!','Butter!','Now mix it all up!','Pour it in the pan.','Put it in the oven.','Ding! Take it out.',"Let's decorate the cake!",'Spread the frosting all over the cake!','Hooray!','Now eat the cake!','Happy birthday!','Blow out the candles.','Yummy! Tap the cake to eat it!','All gone!','Yum yum!','Thank you!',...['dog','cat','bunny','bear','monkey','pig','elephant','hippo'].flatMap(a=>[`Feed the ${a}! Tap the cake.`,`Feed the ${a}!`]),...N20.slice(0,10),...praise],
  splash:[...SPL_C.map(c=>`Can you find the color ${c}?`),...N20.slice(0,10).map(n=>`Can you find number ${n.slice(0,-1)}?`),...N20.slice(0,10),...praise],
  shape:['Tap a shape to hear its name.',...shapes.map(x=>`Can you find the ${x}?`),...shapes.map(x=>`A ${x}.`),...praise],
+ mac:['Fill the pot with water!','Turn on the stove to boil!','Add a little salt!','Pour in the pasta!','Stir it up!','Pour out the water!','Add the cheese!','Mix it all up!','Scoop it into the bowl!','Eat it, or feed your friend!','Eat it, or drag it to your friend!',...['dog','cat','bunny','bear','monkey','pig','elephant','hippo'].map(a=>`Feed the ${a}!`),...praise],
  pizza:['Make a pizza! Drag on the sauce.','Spoon on the sauce!','Sprinkle the cheese!','Into the oven!','Tap the pizza to cut it!','Eat a slice, or drag one to a friend!','pepperoni.','olive.','sausage.','bacon.','pineapple.','basil.','onion.','ham.','pepper.','mushroom.','jalapeno.','tomato.',...praise],
  store:['Fill up your cart!','Ready to check out?','All done!',...ALLFOOD.map(f=>f.say),...praise],
  memory:['Find two pictures that match.',...ANIMALS.map(a=>a.say),...ALLFOOD.map(f=>f.say),...praise]
@@ -111,6 +112,7 @@ const GAMES={
  draw:{name:'Drawing Pad'},
  store:{name:'Grocery Store'},
  pizza:{name:'Make Pizza'},
+ mac:{name:'Mac & Cheese'},
  pop:{name:'Balloon Pop',fun:1,fx:'Balloon pop'},bubbles:{name:'Bubble Pop',fun:1,fx:'Bubble pop'},boom:{name:'Fireworks',fun:1},bugs:{name:'Bug Garden',fun:1}
 };
 const ICON={shape:'sorter',wash:'sponge',cake:'bdaycake',barn:'barn',splash:'ic_color',pop:'balloons',bubbles:'bubblewand',boom:'fireworks',bugs:'butterfly'};
@@ -149,6 +151,7 @@ function art(g){
  if(g==='classic')return apple();
  if(g==='tree')return svg('<rect x="43" y="56" width="14" height="38" rx="4" fill="#7A4B2C"/><circle cx="50" cy="40" r="34" fill="#2F8F6B"/><circle cx="34" cy="30" r="16" fill="#3AA57C"/><circle cx="64" cy="46" r="18" fill="#3AA57C"/><circle cx="36" cy="34" r="8" fill="#E8505B"/><circle cx="62" cy="28" r="8" fill="#FF9F2E"/><circle cx="54" cy="54" r="8" fill="#FFD93B"/><circle cx="88" cy="12" r="8" fill="#FFD86B"/>');
  if(g==='pizza')return `<div class="tileEm" style="font-size:58px">${em('pizza')}</div>`;
+ if(g==='mac')return `<div class="tileEm storeEm">${pic('mac_bowl')}</div>`;
  if(g==='store')return `<div class="tileEm storeEm">${em('grocerybag')}${em('apple')}${em('bread')}</div>`;
  if(g==='shop')return `<div class="tileEm cartEm">${em('banana')}${em('cheese')}${em('cupcake')}<svg viewBox="0 0 340 150" aria-hidden="true">${CART_SVG}</svg></div>`;
  if(g==='draw')return svg('<rect x="12" y="12" width="76" height="76" rx="13" fill="white"/><path d="M23 65Q40 14 55 54T78 32" fill="none" stroke="#c66aff" stroke-width="8" stroke-linecap="round"/><path d="M69 13 74 25 87 26 77 34 80 47 69 40 58 47 61 34 51 26 64 25Z" fill="#ffcc49"/>');
@@ -345,6 +348,7 @@ function newRound(){
  if(game==='shop'){shopRound();return}
  if(game==='store'){store();return}
  if(game==='pizza'){pizza();return}
+ if(game==='mac'){macncheese();return}
  if(game==='xmas'){xmasRound();return}
  let list=el('gameChoices');list.replaceChildren();list.className='gameChoices';el('gamePrompt').className='gamePrompt';
  if(game==='memory'){memory();return}
@@ -1080,6 +1084,89 @@ function pizza(){
   friendsEl.querySelectorAll('.pzFriend').forEach((f,i)=>{if(!calm())f.animate([{transform:'translateY(0)'},{transform:'translateY(-22px)'},{transform:'translateY(0)'}],{duration:700,delay:i*140})});
   say(praiseLine())}
  lastPrompt=['Make a pizza!'];say('Make a pizza! Drag on the sauce.')}
+
+/* ---------- Mac n Cheese: fill the pot, boil, salt, pasta, stir, strain, cheese, mix, scoop, then eat or feed. Back/next arrows between steps. ---------- */
+const MAC_STEPS=['water','boil','salt','pasta','stir','strain','cheese','mix','scoop','eat'];
+function macncheese(){
+ const host=el('gameChoices'),S=session;host.className='macHost';el('gamePrompt').textContent='';el('gameFeedback').textContent='';el('gameProgress').textContent='';
+ host.innerHTML=`<img class="macBg" src="img/bg_kitchen.webp" alt="" draggable="false">`+
+  `<div class="macStage"><div class="macPot"><div class="macFill"><div class="macWater"></div><div class="macBub"></div><img class="macNood" src="img/mac_dry.webp" alt="" hidden><div class="macOrange"></div></div><img class="macPotImg" src="img/mac_pot.webp" alt="" draggable="false"><div class="macSteam"></div></div><img class="macBowl" src="img/mac_bowl.webp" alt="" hidden></div>`+
+  `<div class="macTool"></div>`+
+  `<button class="pzNav pzBack" aria-label="Go back">‹</button><button class="pzNav pzNext" aria-label="Next step">›</button>`+
+  `<div class="pzFriends"></div>`;
+ const bg=host.querySelector('.macBg'),stage=host.querySelector('.macStage'),pot=host.querySelector('.macPot'),fill=host.querySelector('.macFill'),water=host.querySelector('.macWater'),bub=host.querySelector('.macBub'),nood=host.querySelector('.macNood'),orange=host.querySelector('.macOrange'),steam=host.querySelector('.macSteam'),bowl=host.querySelector('.macBowl'),toolBar=host.querySelector('.macTool'),back=host.querySelector('.pzBack'),next=host.querySelector('.pzNext'),friendsEl=host.querySelector('.pzFriends');
+ const friend=pick(['dog','cat','bunny','bear','monkey','pig','elephant','hippo']);
+ let phase='water',idx=0,taps=0,stir=0,bites=0,feedAnimal=null,friendEl=null,drag=null;
+ const say=t=>{speak([t],true);lastPrompt=[t]};
+ const PR={water:'Fill the pot with water!',boil:'Turn on the stove to boil!',salt:'Add a little salt!',pasta:'Pour in the pasta!',stir:'Stir it up!',strain:'Pour out the water!',cheese:'Add the cheese!',mix:'Mix it all up!',scoop:'Scoop it into the bowl!',eat:'Eat it, or feed your friend!'};
+ const setWater=p=>{water.style.height=(p*100)+'%'};
+ function tool(html){toolBar.innerHTML=html}
+ function setPhase(ph){phase=ph;idx=MAC_STEPS.indexOf(ph);back.hidden=idx<=0;next.hidden=ph==='eat';toolBar.hidden=ph==='eat';taps=0;stir=0;
+  bub.classList.toggle('on',ph==='boil'||ph==='salt'||ph==='pasta'||ph==='stir');
+  steam.classList.toggle('on',ph!=='water'&&ph!=='scoop'&&ph!=='eat');
+  tool(ph==='pasta'?`<button class="macIng" aria-label="Pasta">${pic('mac_dry')}</button>`
+     :ph==='salt'?`<button class="macIng macSalt" aria-label="Salt"><span>Salt</span></button>`
+     :ph==='cheese'?`<button class="macIng" aria-label="Cheese">${pic('mac_cheese')}</button><button class="macIng" aria-label="Shredded cheese">${pic('mac_shred')}</button>`
+     :(ph==='stir'||ph==='mix')?`<button class="macIng macSpoon" aria-label="Spoon">${pic('mac_spoon')}</button>`
+     :'');
+  if(ph==='pasta'||ph==='cheese'||ph==='stir'||ph==='mix')wireTool(ph);
+  say(PR[ph]||'')}
+ /* ---- per-step interactions ---- */
+ pot.addEventListener('pointerdown',e=>{
+  if(phase==='water'){taps++;setWater(Math.min(1,taps/3));sound('tap');tone(300+taps*60,{d:.1,g:.04});if(taps>=3)next.classList.add('pulse')}
+  else if(phase==='boil'){bub.classList.add('on');noise(.3,{f:260,fto:360,g:.04});ding();next.classList.add('pulse')}
+  else if(phase==='salt'){saltShake(e)}
+  else if(phase==='strain'){doStrain()}
+  else if(phase==='scoop'){doScoop()}
+ });
+ function saltShake(e){for(let i=0;i<6;i++){const s=div('macSpeck');const r=fill.getBoundingClientRect();s.style.left=(40+Math.random()*20)+'%';s.style.top='0%';fill.append(s);s.animate([{transform:'translateY(0)',opacity:1},{transform:`translateY(${r.height*.7}px)`,opacity:0}],{duration:500+Math.random()*300,easing:'ease-in'}).onfinish=()=>s.remove()}thunk();next.classList.add('pulse')}
+ /* drag an ingredient (pasta/cheese) into the pot, or stir with the spoon */
+ function wireTool(ph){[...toolBar.querySelectorAll('.macIng')].forEach(btn=>{
+   btn.addEventListener('pointerdown',e=>{e.preventDefault();
+    if(ph==='stir'||ph==='mix'){startStir(e,ph)}else{startPour(e,ph,btn)}})})}
+ function startPour(e,ph,btn){const g=div('pzHeld');g.innerHTML=btn.innerHTML;host.append(g);drag={g,ph,mode:'pour'};moveHeld(e)}
+ function moveHeld(e){if(!drag||!drag.g)return;drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px';
+  const pr=pot.getBoundingClientRect(),over=e.clientX>pr.left&&e.clientX<pr.right&&e.clientY>pr.top&&e.clientY<pr.top+pr.height*.6;drag.g.classList.toggle('over',over)}
+ function dropHeld(e){if(!drag||!drag.g)return;const pr=pot.getBoundingClientRect(),over=e.clientX>pr.left&&e.clientX<pr.right&&e.clientY>pr.top&&e.clientY<pr.top+pr.height*.7;
+  if(over){if(drag.ph==='pasta'){nood.hidden=false;if(!calm())nood.animate([{transform:'translate(-50%,-80%) scale(.4)',opacity:0},{transform:'translateX(-50%) scale(1)',opacity:1}],{duration:380,easing:'cubic-bezier(.2,1.4,.4,1)'});whoosh();next.classList.add('pulse')}
+   else if(drag.ph==='cheese'){addCheese()}}
+  drag.g.remove();drag=null}
+ let cheeseN=0;
+ function addCheese(){cheeseN++;const c=div('macCheeseBit');c.style.left=(30+Math.random()*40)+'%';c.innerHTML=pic(Math.random()<.5?'mac_cheese':'mac_shred');fill.append(c);if(!calm())c.animate([{transform:'translateY(-30px) scale(.5)',opacity:0},{transform:'translateY(0) scale(1)',opacity:1}],{duration:360,easing:'cubic-bezier(.2,1.4,.4,1)'});thunk();if(cheeseN>=2)next.classList.add('pulse')}
+ /* stir: drag in circles over the pot */
+ function startStir(e,ph){const sp=div('macSpoonHeld');sp.innerHTML=pic('mac_spoon');host.append(sp);drag={g:sp,ph,mode:'stir',last:0};moveStir(e)}
+ function moveStir(e){if(!drag||drag.mode!=='stir')return;drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px';
+  const pr=pot.getBoundingClientRect();if(e.clientX>pr.left&&e.clientX<pr.right&&e.clientY>pr.top&&e.clientY<pr.bottom){stir++;if(stir%4===0){noise(.08,{f:200,fto:300,g:.03});wobble(fill,.02)}
+   if(drag.ph==='mix'){orange.style.opacity=Math.min(1,stir/40);if(stir>=40&&next.classList)next.classList.add('pulse')}
+   else if(stir>=18)next.classList.add('pulse')}}
+ function endDrag(e){if(!drag)return;if(drag.mode==='stir'){if(drag.ph==='mix'&&stir>=25){orange.style.opacity=1;nood.style.filter='saturate(1.4) hue-rotate(-8deg)'}}drag.g&&drag.g.remove();drag=null}
+ addEventListener('pointermove',e=>{if(drag&&drag.mode==='stir')moveStir(e);else if(drag)moveHeld(e)});
+ addEventListener('pointerup',e=>{if(drag&&drag.mode==='pour')dropHeld(e);else if(drag)endDrag(e)});
+ addEventListener('pointercancel',endDrag);
+ function doStrain(){if(phase!=='strain')return;whoosh();pot.animate([{transform:'rotate(0)'},{transform:'rotate(-28deg)'},{transform:'rotate(0)'}],{duration:1200,easing:'ease-in-out'});
+  const w=div('macPour');stage.append(w);w.animate([{opacity:0},{opacity:1},{opacity:0}],{duration:1100});setTimeout(()=>w.remove(),1100);
+  setWater(0);bub.classList.remove('on');noise(1,{f:400,fto:200,g:.04});next.classList.add('pulse')}
+ function doScoop(){if(phase!=='scoop')return;taps++;sound('tap');chew();
+  nood.style.opacity=Math.max(0,1-taps/3);orange.style.opacity=Math.max(0,orange.style.opacity-.4);
+  bowl.hidden=false;if(taps===1&&!calm())bowl.animate([{transform:'translateX(-50%) scale(.4)',opacity:0},{transform:'translateX(-50%) scale(1)',opacity:1}],{duration:400,easing:'cubic-bezier(.2,1.4,.4,1)'});
+  if(taps>=3){nood.hidden=true;orange.style.opacity=0;next.classList.add('pulse');next.hidden=false}}
+ /* nav */
+ back.onclick=()=>{if(idx>0){next.classList.remove('pulse');sound('tap');setPhase(MAC_STEPS[idx-1])}};
+ next.onclick=()=>{next.classList.remove('pulse');sound('tap');if(idx<MAC_STEPS.length-1){const n=MAC_STEPS[idx+1];if(n==='eat')toEat();else setPhase(n)}};
+ /* eat / feed */
+ function toEat(){phase='eat';next.hidden=true;back.hidden=true;toolBar.hidden=true;pot.style.display='none';bowl.hidden=false;bowl.classList.add('big');
+  friendEl=div('pzFriend l');friendEl.dataset.animal=friend;friendEl.innerHTML=em(friend);friendsEl.append(friendEl);
+  say('Eat it, or drag it to your friend!');bites=0;bowl.addEventListener('pointerdown',biteTap);
+  makeBowlDraggable()}
+ function biteTap(e){if(phase!=='eat'||drag)return;bites++;chew();if(!calm())bowl.animate([{transform:'translateX(-50%) scale(1)'},{transform:'translateX(-50%) scale(.93)'},{transform:'translateX(-50%) scale(1)'}],{duration:260});bowl.style.setProperty('--eat',bites/4);if(bites>=4)finish()}
+ function makeBowlDraggable(){bowl.addEventListener('pointerdown',e=>{if(phase!=='eat')return;drag={bowl:true,sx:e.clientX,sy:e.clientY,moved:false}});
+  addEventListener('pointermove',e=>{if(!drag||!drag.bowl)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(Math.hypot(dx,dy)>8)drag.moved=true;bowl.style.transform=`translateX(-50%) translate(${dx}px,${dy}px)`});
+  addEventListener('pointerup',e=>{if(!drag||!drag.bowl)return;const moved=drag.moved,fr=friendEl.getBoundingClientRect(),over=e.clientX>fr.left-20&&e.clientX<fr.right+20&&e.clientY>fr.top-20&&e.clientY<fr.bottom+30;drag=null;bowl.style.transform='translateX(-50%)';
+   if(moved&&over){bites++;animalSnd(friend);chew();if(!calm())friendEl.animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(-14px) scale(1.12) rotate(-5deg)'},{transform:'translateY(0) scale(1.06) rotate(5deg)'},{transform:'translateY(0) scale(1)'}],{duration:600});bowl.style.setProperty('--eat',bites/4);if(bites>=4)finish()}})}
+ function finish(){if(phase==='over')return;phase='over';bowl.removeEventListener('pointerdown',biteTap);
+  if(!calm()){bowl.animate([{opacity:1,transform:'translateX(-50%) scale(1)'},{opacity:0,transform:'translateX(-50%) scale(.3)'}],{duration:400,fill:'forwards'});fxConfetti(120);pops(8);friendEl.animate([{transform:'translateY(0)'},{transform:'translateY(-22px)'},{transform:'translateY(0)'}],{duration:700})}
+  sfx('clap',{g:.5})||cheer();stars();animalSnd(friend);say(praiseLine())}
+ setPhase('water');lastPrompt=[PR.water];speak(lastPrompt)}
 
 /* ---------- Christmas Tree: hang ornaments anywhere, then light the star ---------- */
 const X_TIERS=[[70,210,8,95],[160,330,35,135],[280,470,55,170]],X_SLOTS=[40,102,164,226,288,350],X_GREENS=[['#1F7A4D','#258A57','#2C9A62'],['#1C6E72','#22808A','#2A949C'],['#2E7D4F','#3F9A62','#58B77C']];

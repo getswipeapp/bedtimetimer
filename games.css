@@ -895,3 +895,39 @@ body.inGame{overflow:hidden}
 .pzFriend.l{left:20.5%}.pzFriend.r{left:57.5%}
 .pzFriend .em,.pzFriend img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 8px #0005)}
 .pzSlice{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat;touch-action:none;cursor:pointer;will-change:transform;filter:drop-shadow(0 3px 4px #0004)}
+
+/* v10.4 Mac & Cheese */
+.t-mac{background:linear-gradient(160deg,#FFC93C,#EFA017);color:#5A3A00;box-shadow:0 6px 0 #B87A10}
+.macHost{position:relative;flex:1;min-height:0;overflow:hidden}
+.macBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.macStage{position:absolute;inset:0;display:grid;place-items:center;z-index:2;pointer-events:none}
+.macPot{position:relative;width:66%;max-width:400px;aspect-ratio:500/306;touch-action:none;pointer-events:auto}
+.macPotImg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 12px #0005);pointer-events:none}
+.macFill{position:absolute;left:15%;top:6%;width:70%;height:34%;overflow:hidden;border-radius:50%;z-index:1}
+.macWater{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#9fdcff,#45b2ef);opacity:.9;transition:height .3s}
+.macBub{position:absolute;inset:0;opacity:0;transition:opacity .3s;z-index:2}
+.macBub.on::before,.macBub.on::after{content:'';position:absolute;bottom:8%;width:14%;height:22%;border-radius:50%;background:#ffffffbb;animation:macBub 1.1s infinite}
+.macBub.on::before{left:32%}
+.macBub.on::after{left:56%;animation-delay:.5s}
+@keyframes macBub{0%{transform:translateY(0) scale(.5);opacity:0}30%{opacity:1}100%{transform:translateY(-220%) scale(1);opacity:0}}
+.macNood{position:absolute;left:50%;bottom:-8%;transform:translateX(-50%);width:92%;z-index:3}
+.macOrange{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#f7bf52,#e2962a);opacity:0;transition:opacity .25s;mix-blend-mode:multiply;z-index:4;border-radius:50%}
+.macSteam{position:absolute;left:30%;right:30%;top:-24%;height:30%;opacity:0;transition:opacity .4s;z-index:5;pointer-events:none}
+.macSteam.on{opacity:.6}
+.macSteam.on::before{content:'';position:absolute;left:40%;bottom:0;width:18px;height:60%;border-radius:50%;background:#fff8;filter:blur(5px);animation:macSteam 2.4s infinite}
+@keyframes macSteam{0%{transform:translateY(0) scaleX(1);opacity:0}30%{opacity:.7}100%{transform:translateY(-120%) scaleX(1.6);opacity:0}}
+.macSpeck{position:absolute;width:6px;height:6px;background:#fff;border-radius:50%;z-index:4}
+.macCheeseBit{position:absolute;top:2%;width:30%;height:60%;z-index:4}
+.macCheeseBit img{width:100%;height:100%;object-fit:contain}
+.macPour{position:absolute;left:34%;bottom:24%;width:32%;height:34%;background:linear-gradient(#9fdcffcc,#45b2ef00);border-radius:0 0 40% 40%;z-index:3}
+.macBowl{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);width:44%;max-width:260px;z-index:6;touch-action:none;pointer-events:auto;filter:drop-shadow(0 8px 10px #0005)}
+.macBowl.big{bottom:30%;width:58%}
+.macTool{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:16px;z-index:7}
+.macIng{width:80px;height:80px;flex:none;border:0;background:none;padding:4px;min-height:0;touch-action:none;filter:drop-shadow(0 3px 4px #0005)}
+.macIng img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.macIng:active{transform:scale(1.12)}
+.macSalt{background:#fff;border-radius:22px;border:3px solid #cfcfcf;display:grid;place-items:center;font:800 17px Nunito,system-ui,sans-serif;color:#666}
+.macSpoonHeld{position:fixed;left:0;top:0;width:96px;height:96px;margin:-48px;z-index:40;pointer-events:none}
+.macSpoonHeld img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 5px #0006)}
+.pzNav.pulse{animation:navPulse 1s ease-in-out infinite}
+@keyframes navPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
