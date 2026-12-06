@@ -1024,7 +1024,7 @@ function pizza(){
  host.innerHTML=`<img class="pzBg" src="img/pz_table2.webp" alt="" draggable="false">`+
   `<button class="pzSpot pzSauceSpot" aria-label="Sauce"></button><button class="pzSpot pzCheeseSpot" aria-label="Cheese"></button>`+
   `<div class="pzRail left"></div><div class="pzRail right"></div>`+
-  `<div class="pzWrap"><div class="pzPizza"><div class="pzPeel"><i></i></div>${[2,4,6,8,10,12,14].map(z=>`<img class="pzSide" style="transform:translateZ(-${z}px)" src="img/pz_dough.webp" alt="" draggable="false">`).join("")}<img class="pzBase" src="img/pz_dough.webp" alt="" draggable="false"><canvas class="pzSauce" width="520" height="520"></canvas><canvas class="pzCheese" width="520" height="520"></canvas><div class="pzTops"></div></div></div>`+
+  `<div class="pzWrap"><div class="pzPizza"><div class="pzPeel"><i></i></div>${Array.from({length:16},(_,i)=>`<i class="pzSide${i===15?" pzBottom":""}" style="transform:translateZ(-${i+1}px)"></i>`).join("")}<img class="pzBase" src="img/pz_dough.webp" alt="" draggable="false"><canvas class="pzSauce" width="520" height="520"></canvas><canvas class="pzCheese" width="520" height="520"></canvas><div class="pzTops"></div></div></div>`+
   `<button class="pzNav pzBack" aria-label="Go back" hidden>‹</button><button class="pzNav pzNext" aria-label="Next" hidden>›</button>`+
   `<div class="pzFriends"></div>`;
  const q=s=>host.querySelector(s);
@@ -1040,12 +1040,13 @@ function pizza(){
  /* ----- the sauce and cheese bowls painted on the table are the buttons ----- */
  bg.style.objectPosition='50% 100%';
  function placeSpots(){if(!bg.isConnected)return;const hr=host.getBoundingClientRect();
-  /* sauce bowl: rim x 712-941, y 1928-2159 (center 852,2068); cheese bowl: x 0-150, y 1918-2130 (center 35,2025) — in the 941x2159 table picture */
-  const hb=host.getBoundingClientRect(),put=(b,x0,y0,x1,y1,cx,cy,r)=>{const a=coverPt(bg,x0,y0,.5,1,2159),z=coverPt(bg,x1,y1,.5,1,2159),c=coverPt(bg,cx,cy,.5,1,2159);
-   const L=Math.max(hb.left-4,a.x-24),T=a.y-40,R=Math.min(hb.right+4,z.x+24),B=Math.min(innerHeight,z.y+10);
-   b.style.left=(L-hb.left)+'px';b.style.top=(T-hb.top)+'px';b.style.width=(R-L)+'px';b.style.height=(B-T)+'px';
+  /* sauce bowl: x 712-941, y 1928-2159; cheese bowl: x 0-150, y 1918-2130 (941x2159 table picture). Fixed boxes, measured against their own containing block */
+  const put=(b,x0,y0,x1,y1,cx,cy,r)=>{b.style.left=b.style.top='0px';const o=b.getBoundingClientRect();
+   const a=coverPt(bg,x0,y0,.5,1,2159),z=coverPt(bg,x1,y1,.5,1,2159),c=coverPt(bg,cx,cy,.5,1,2159),pad=18;
+   const L=Math.max(0,a.x-pad),T=a.y-pad,R=Math.min(innerWidth,z.x+pad),B=Math.min(innerHeight,z.y+pad);
+   b.style.left=(L-o.left)+'px';b.style.top=(T-o.top)+'px';b.style.width=(R-L)+'px';b.style.height=(B-T)+'px';
    b.style.setProperty('--gx',(c.x-L)+'px');b.style.setProperty('--gy',(c.y-T)+'px');b.style.setProperty('--gr',(r*c.s)+'px')};
-  put(sauceSpot,712,1928,941,2159,852,2068,140);put(cheeseSpot,0,1918,150,2130,35,2025,120)}
+  put(sauceSpot,705,1922,941,2159,852,2068,140);put(cheeseSpot,0,1912,165,2159,35,2025,125)}
  requestAnimationFrame(placeSpots);addEventListener('resize',placeSpots);bg.addEventListener('load',placeSpots);
  /* ----- sauce: smear with the spoon along the finger's path ----- */
  function smear(a,b){const n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/6));
@@ -1110,7 +1111,7 @@ function pizza(){
  function ovenXform(ix,iy,iw,tilt){const p=coverPt(bg,ix,iy),r=pizza.getBoundingClientRect(),w=r.width,cx=r.left+w/2,cy=r.top+r.height/2;
   return `translate(${(p.x-cx).toFixed(1)}px,${(p.y-cy).toFixed(1)}px) scale(${(iw*p.s/w).toFixed(3)}) rotateX(${tilt}deg)`}
  function bake(){if(phase!=='build')return;phase='oven';held=null;dropTool();railL.hidden=railR.hidden=true;back.hidden=next.hidden=true;sauceSpot.hidden=cheeseSpot.hidden=true;wrap.style.transition='none';host.classList.remove('pg2');void wrap.offsetHeight;wrap.style.transition='';sound('tap');
-  pizza.style.transform='none';bg.style.objectPosition='50% 50%';bg.src='img/pz_oven.webp';say('Into the oven!');
+  pizza.classList.add('tilt');pizza.style.transform='none';bg.style.objectPosition='50% 50%';bg.src='img/pz_oven.webp';say('Into the oven!');
   const go=()=>{if(S!==session)return;
    const T0='translate(0,0) scale(1) rotateX(0deg)',T1=ovenXform(470,1220,430,62),T2=ovenXform(OV.x,OV.y,OV.w,70);
    const quick=calm();
@@ -1146,7 +1147,7 @@ function pizza(){
   const fresh=cheeseCv.cloneNode();fresh.getContext('2d').drawImage(m,0,0);fresh.style.opacity=0;fresh.style.transition='opacity 2.2s';cheeseCv.after(fresh);requestAnimationFrame(()=>requestAnimationFrame(()=>{fresh.style.opacity=1}));
   setTimeout(()=>{cc.clearRect(0,0,520,520);cc.drawImage(m,0,0);fresh.remove()},2300);
   base.style.transition=sauceCv.style.transition='filter 2.4s';base.style.filter=BAKE.base+' drop-shadow(0 8px 10px #0005)';sauceCv.style.filter=BAKE.sauce;
-  pizza.querySelectorAll('.pzSide').forEach(e=>e.style.filter='brightness(.62) sepia(.6) saturate(1.6)');
+  pizza.querySelectorAll('.pzSide').forEach(e=>{e.style.transition='filter 2.4s';e.style.filter='brightness(.82) saturate(1.25)'});
   topsEl.style.transition='filter 2.4s';topsEl.style.filter=BAKE.top}
  /* ----- counter: cut into slices, eat or feed ----- */
  function toCounter(){phase='cut';bg.style.objectPosition='50% 50%';

@@ -881,7 +881,7 @@ body.inGame{overflow:hidden}
 .pzTop{position:absolute;width:15%;height:15%;transform:translate(-50%,-50%)}
 .pzTop img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #0005)}
 /* sauce + cheese bowls painted on the table are the buttons: invisible hit circles, a soft glow when it's their turn */
-.pzSpot{position:absolute;z-index:6;border:0;background:none;border-radius:50%;padding:0;min-height:0;touch-action:none}
+.pzSpot{position:fixed;z-index:30;border:0;background:none;border-radius:50%;padding:0;min-height:0;touch-action:none}
 .pzSpot[hidden]{display:none}
 .pzSpot.hint{animation:pzSpot 1.1s ease-in-out infinite}
 .pzSpot.on{box-shadow:0 0 0 5px #fff9,0 0 22px 8px #fff7}
@@ -1054,7 +1054,8 @@ body.inGame{overflow:hidden}
 
 /* v10.9 pizza: crust thickness when it tips onto the peel, bowl glow, bottom rows clear of the swipe-up strip, replay */
 .pzPizza{transform-style:preserve-3d}
-.pzSide{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:brightness(.72) sepia(.35) saturate(1.3);pointer-events:none}
+.pzSide{position:absolute;inset:1.6% 1.1% 1.1% 1.1%;border-radius:50%;background:radial-gradient(circle at 50% 45%,#E7B263 0 72%,#D79A4A 86%,#C4843A 100%);pointer-events:none}
+.pzBottom{background:#A8692B;box-shadow:0 6px 10px #0005}
 .pzBase{transform:translateZ(0)}
 .pzSauce{transform:translateZ(.6px)}.pzCheese{transform:translateZ(1.2px)}.pzCheese+.pzCheese{transform:translateZ(1.4px)}.pzTops{transform:translateZ(1.8px)}
 .pzPeel{transform:translateZ(-16px)}
@@ -1076,3 +1077,4 @@ body.inGame{overflow:hidden}
 .pzFriend .em,.pzFriend img{width:100%;height:100%}
 .pzSlice{translate:0 0 3px}
 .pzPizza.cutDone{pointer-events:none}.pzPizza.cutDone .pzSlice{pointer-events:auto}
+.pzSide{display:none}.pzPizza.tilt .pzSide{display:block}
