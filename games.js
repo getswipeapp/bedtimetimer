@@ -167,7 +167,7 @@ for(let [g,G] of Object.entries(GAMES))el(G.fun?'effectTiles':'learningTiles').a
 
 /* ---------- voice pack storage (wiring unchanged) ---------- */
 function openDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open('rya-game-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('clips');r.onsuccess=()=>{packDB=r.result;resolve()};r.onerror=()=>reject(r.error)})}
-function store(key,value){return new Promise((resolve,reject)=>{let tx=packDB.transaction('clips','readwrite');tx.objectStore('clips').put(value,key);tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(tx.error||Error('Cannot save clip'))})}
+function saveClip(key,value){return new Promise((resolve,reject)=>{let tx=packDB.transaction('clips','readwrite');tx.objectStore('clips').put(value,key);tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(tx.error||Error('Cannot save clip'))})}
 function read(key){return new Promise((resolve,reject)=>{let q=packDB.transaction('clips').objectStore('clips').get(key);q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)})}
 function erase(key){return new Promise((resolve,reject)=>{let tx=packDB.transaction('clips','readwrite');tx.objectStore('clips').delete(key);tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(tx.error||Error('Cannot delete clip'))})}
 function readGameClips(all){return new Promise((resolve,reject)=>{let out={},q=packDB.transaction('clips').objectStore('clips').openCursor(all?null:IDBKeyRange.bound('g:','g:\uffff'));q.onsuccess=()=>{let c=q.result;if(c){out[c.key]=c.value;c.continue()}else resolve(out)};q.onerror=()=>reject(q.error)})}
@@ -180,7 +180,7 @@ const tWords=()=>packFor()?GAME_WORDS[packFor()]:pack;
 const repo=new Map();
 const repoReady=(async()=>{try{const m=await (await fetch('voice/manifest.json',{cache:'no-cache'})).json();await Promise.all(m.files.map(async f=>{try{const j=await (await fetch('voice/'+f)).json();for(const t in j.clips)repo.set(t,j.clips[t])}catch{}}));try{progress()}catch{}}catch{}})();
 const tHas=t=>repo.has(t)||(packFor()?gpacks[packFor()].has(t):cache.has(t));
-async function tSave(g,v,t,a){if(g){await store('g:'+g+'|'+t,a);gpacks[g].set(t,a)}else{await store(v+'|'+t,a);cache.set(t,a)}}
+async function tSave(g,v,t,a){if(g){await saveClip('g:'+g+'|'+t,a);gpacks[g].set(t,a)}else{await saveClip(v+'|'+t,a);cache.set(t,a)}}
 function progress(){const w=tWords(),n=w.filter(tHas).length,g=packFor();el('gameAudioProgress').max=w.length;el('gameAudioProgress').value=n;el('gameAudioStatus').textContent=g?`${GAMES[g].name}: ${n} / ${w.length} clips in its own voice.${n<w.length?' Missing lines use the default voice.':''}`:`${n} / ${w.length} clips saved on this device.`;if(window.WebPack)WebPack.draw()}
 function syncVoices(){let s=el('gameVoice'),old=s.value||voice;s.replaceChildren(...Array.from(el('voice').options).map(o=>new Option(o.textContent,o.value)));if([...s.options].some(o=>o.value===old))s.value=old}
 function refresh(){syncVoices();el('gameUnlock').hidden=!!unlocked;progress()}
@@ -1566,12 +1566,18 @@ el('gameGenerate').onclick=async()=>{if(building||active())return;await ready;if
  if(active()||el('playtime').hidden){building=false;return}
  let chars=missing.reduce((n,t)=>n+t.length,0);if(!confirm(`Generate ${missing.length} clips (${chars} text characters)${g?' for '+GAMES[g].name:''}? ElevenLabs credits will be used once.`)){building=false;return}
  if(!g)localStorage.setItem('rya-game-voice',v);cancelBuild=false;lockUI(true);el('gameStop').disabled=false;let lock=null;try{lock=await navigator.wakeLock?.request('screen')}catch{}
- try{for(let text of missing){if(cancelBuild||active())break;let a=await clip(text,v);await tSave(g,v,text,a);progress()}if(w.every(tHas))el('gameAudioStatus').textContent=`Voice pack ready: all ${w.length} clips saved on this device.`}
+ /* first pull any of these lines that were already made with this voice from the ElevenLabs history (free), then make only what's left */
+ try{let got=0;try{el('gameAudioStatus').textContent='Checking ElevenLabs history for clips already made…';const want=new Map(missing.map(t=>[spokenText(t),t]));let after='';
+   for(let page=0;page<40&&want.size&&!cancelBuild;page++){const r=await request('history',{voice:v,after});const j=await r.json();
+    for(const h of j.items||[]){const t=want.get(h.text);if(!t)continue;want.delete(h.text);try{const ar=await request('historyAudio',{id:h.id});const a=await blobData(await ar.blob());await tSave(g,v,t,a);got++;progress()}catch{}}
+    if(!j.more||!j.last)break;after=j.last}}catch(e){el('gameAudioStatus').textContent='History check skipped ('+e.message+').'}
+  missing=missing.filter(t=>!tHas(t));
+  for(let text of missing){if(cancelBuild||active())break;let a=await clip(text,v);await tSave(g,v,text,a);progress()}if(w.every(tHas))el('gameAudioStatus').textContent=`Voice pack ready: all ${w.length} clips saved on this device.`}
  catch(e){el('gameAudioStatus').textContent=`Stopped: ${explain(e.message)} Saved ${w.filter(tHas).length} of ${w.length} clips; press Prepare voice pack to resume.`}
  finally{building=false;lockUI(false);el('gameStop').disabled=true;try{lock?.release()}catch{}}};
 el('gameTestVoice').onclick=async()=>{if(building||active())return;await ready;let v=el('gameVoice').value;if(!packDB||!unlocked||!v){el('gameAudioStatus').textContent='Unlock and choose a voice first.';return}
  if(!confirm('Test one clip? Only missing audio uses credits.'))return;building=true;cancelBuild=false;lockUI(true);
- try{await loadPack(v);let text=pack[0];if(!cache.has(text)){let a=await clip(text,v);await store(v+'|'+text,a);cache.set(text,a)}localStorage.setItem('rya-game-voice',v);progress();el('gameAudioStatus').textContent+=' Voice test passed.';speak(text)}
+ try{await loadPack(v);let text=pack[0];if(!cache.has(text)){let a=await clip(text,v);await saveClip(v+'|'+text,a);cache.set(text,a)}localStorage.setItem('rya-game-voice',v);progress();el('gameAudioStatus').textContent+=' Voice test passed.';speak(text)}
  catch(e){el('gameAudioStatus').textContent='Voice test failed: '+explain(e.message)}finally{building=false;lockUI(false)}};
 el('gameStop').onclick=()=>{cancelBuild=true;el('gameStop').disabled=true};
 
@@ -1600,14 +1606,14 @@ el('gameStop').onclick=()=>{cancelBuild=true;el('gameStop').disabled=true};
   return {shaky,clips:segs.map(([p,q])=>wav(x.subarray(Math.max(0,(p-6)*F),Math.min(x.length,(q+6)*F)),sr))}}
  el('partFile').onchange=async()=>{const f=el('partFile').files[0],g=packFor();el('partFile').value='';if(!f||!g||building||active())return;await ready;if(!packDB){el('partStatus').textContent='Voice storage unavailable.';return}
   const p=parts(g)[part];el('partStatus').textContent='Cutting the recording into clips…';
-  try{if(f.size>40e6)throw Error('File is too big.');const r=await split(f,p.length);for(let i=0;i<p.length;i++){let a=await blobData(r.clips[i]);await store('g:'+g+'|'+p[i],a);gpacks[g].set(p[i],a)}
+  try{if(f.size>40e6)throw Error('File is too big.');const r=await split(f,p.length);for(let i=0;i<p.length;i++){let a=await blobData(r.clips[i]);await saveClip('g:'+g+'|'+p[i],a);gpacks[g].set(p[i],a)}
    progress();el('partStatus').textContent=`Saved ${p.length} clips. Tap each line below to check it says the right thing.`+(r.shaky?' The pauses were uneven, so check these carefully.':'')}
   catch(e){el('partStatus').textContent='Not saved: '+(e&&e.message||'could not read that audio file.')}};
  el('packRemove').onclick=async()=>{const g=packFor();if(!g||building||!packDB)return;if(!confirm(`Remove the ${GAMES[g].name} voice pack? The game goes back to the default voice.`))return;for(const t of GAME_WORDS[g])await erase('g:'+g+'|'+t);gpacks[g]=new Map();progress()};
  el('packExport').onclick=async()=>{try{await ready;const clips=await readGameClips(true);if(!Object.keys(clips).length){el('gameAudioStatus').textContent='No voice clips to export yet.';return}let url=URL.createObjectURL(new Blob([JSON.stringify({v:2,voice,clips})],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='rya-voice-packs-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){el('gameAudioStatus').textContent='Export failed: '+e.message}};
  el('packImport').onclick=()=>el('packImportFile').click();
  el('packImportFile').onchange=async()=>{const f=el('packImportFile').files[0];el('packImportFile').value='';if(!f||building)return;try{await ready;const j=JSON.parse(await f.text()),ok=k=>{let i=k.indexOf('|'),t=k.slice(i+1);if(i<1)return false;if(k.startsWith('g:')){let g=k.slice(2,i);return !!GAME_WORDS[g]&&GAME_WORDS[g].includes(t)}return /^[a-zA-Z0-9_-]{1,80}$/.test(k.slice(0,i))&&pack.includes(t)};
-   if(!j||typeof j.clips!=='object')throw Error('Not a voice pack file.');let n=0;for(const [k,v] of Object.entries(j.clips)){if(ok(k)&&typeof v==='string'&&/^data:audio\//.test(v)){await store(k,v);n++}}await loadGamePacks();let dv=typeof j.voice==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(j.voice)?j.voice:voice;if(dv){await loadPack(dv);try{localStorage.setItem('rya-game-voice',dv)}catch{}}progress();el('gameAudioStatus').textContent=`Imported ${n} clips. `+el('gameAudioStatus').textContent}catch(e){el('gameAudioStatus').textContent='Import failed: '+e.message}};
+   if(!j||typeof j.clips!=='object')throw Error('Not a voice pack file.');let n=0;for(const [k,v] of Object.entries(j.clips)){if(ok(k)&&typeof v==='string'&&/^data:audio\//.test(v)){await saveClip(k,v);n++}}await loadGamePacks();let dv=typeof j.voice==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(j.voice)?j.voice:voice;if(dv){await loadPack(dv);try{localStorage.setItem('rya-game-voice',dv)}catch{}}progress();el('gameAudioStatus').textContent=`Imported ${n} clips. `+el('gameAudioStatus').textContent}catch(e){el('gameAudioStatus').textContent='Import failed: '+e.message}};
  window.WebPack={draw};draw()}
 return {leave,interrupt,refresh,get words(){return pack},get building(){return building}};
 })();
